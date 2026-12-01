@@ -21,6 +21,7 @@ import {
 import React from "react";
 import { useIntl } from "react-intl";
 import type { DetailAnswer } from "./equipmentDetails";
+import { useFocusPressedOnEntry } from "../../Shared/hooks/useFocusPressedOnEntry";
 
 const YES = "yes";
 const ICON_SIZE = 20;
@@ -46,6 +47,7 @@ export const EquipmentDetailRow = ({
   onChange,
 }: EquipmentDetailRowProps) => {
   const { formatMessage } = useIntl();
+  const focusPressedOnEntry = useFocusPressedOnEntry();
   const label = formatMessage({ id: labelId });
   const selected = answer === null ? null : answer ? YES : NO;
 
@@ -78,6 +80,7 @@ export const EquipmentDetailRow = ({
         value={selected}
         disabled={disabled}
         aria-label={label}
+        onFocus={focusPressedOnEntry}
         onChange={(_event, value: string | null) =>
           onChange(value === null ? null : value === YES)
         }
