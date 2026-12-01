@@ -13,5 +13,3 @@
  limitations under the Licence. */
 
 export { StopPlaceMembership } from "./StopPlaceMembership";
-export { MEMBERSHIP_VARIANTS, isMembershipVariant } from "./types";
-export type { MembershipVariant } from "./types";
