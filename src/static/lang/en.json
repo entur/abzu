@@ -859,7 +859,7 @@
   "tag_added_by": "Added by {name}",
   "tag_removed": "Tag «{name}» removed",
   "tags": "Tags",
-  "tags_saved_immediately": "Tags are saved as soon as you add or remove them. They are stored separately from the stop place, so they need no Save — and Undo will not revert them.",
+  "tags_saved_immediately": "Tags are saved at once, separately from the stop place. They need no Save, and Discard on the stop place won't revert them. A removed tag can be undone for a few seconds.",
   "target": "Target",
   "tariffZones": "Tariff zones",
   "tariffZonesDeprecated": "Tariff zones (deprecated)",

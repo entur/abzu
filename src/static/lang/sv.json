@@ -860,7 +860,7 @@
   "tag_added_by": "Tillagd av {name}",
   "tag_removed": "Taggen «{name}» har tagits bort",
   "tags": "Taggar",
-  "tags_saved_immediately": "Taggar sparas så snart du lägger till eller tar bort dem. De lagras separat från hållplatsen, så de kräver ingen sparning – och Ångra återställer dem inte.",
+  "tags_saved_immediately": "Taggar sparas direkt, separat från hållplatsen. De behöver ingen sparning, och Förkasta på hållplatsen återställer dem inte. En borttagen tagg kan ångras i några sekunder.",
   "target": "Mål",
   "tariffZones": "Tariffzoner",
   "tariffZonesDeprecated": "Tariffzoner (utfasad)",

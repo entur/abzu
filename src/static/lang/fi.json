@@ -859,7 +859,7 @@
   "tag_added_by": "Lisännyt {name}",
   "tag_removed": "Tagi «{name}» poistettu",
   "tags": "Tunnisteet",
-  "tags_saved_immediately": "Tunnisteet tallennetaan heti, kun lisäät tai poistat niitä. Ne tallennetaan erillään pysäkkialueesta, joten ne eivät vaadi Tallenna-toimintoa – eikä Kumoa palauta niitä.",
+  "tags_saved_immediately": "Tunnisteet tallennetaan heti, erillään pysäkkialueesta. Ne eivät tarvitse tallennusta, eikä pysäkkialueen Hylkää muutokset palauta niitä. Poistetun tunnisteen voi palauttaa muutaman sekunnin ajan.",
   "target": "Kohde",
   "tariffZones": "Tariffivyöhykkeet",
   "tariffZonesDeprecated": "Tariffivyöhykkeet (poistumassa)",

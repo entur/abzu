@@ -859,7 +859,7 @@
   "tag_added_by": "Lagt til av {name}",
   "tag_removed": "Taggen «{name}» er fjernet",
   "tags": "Tagger",
-  "tags_saved_immediately": "Tagger lagres med en gang du legger til eller fjerner dem. De lagres separat fra stoppestedet, så de krever ikke Lagre – og Angre tilbakestiller dem ikke.",
+  "tags_saved_immediately": "Tagger lagres med en gang, separat fra stoppestedet. De trenger ikke Lagre, og Forkast på stoppestedet tilbakestiller dem ikke. En fjernet tagg kan angres i noen sekunder.",
   "target": "Mål",
   "tariffZones": "Tariffsoner",
   "tariffZonesDeprecated": "Tariffsoner (avviklet)",

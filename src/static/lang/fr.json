@@ -859,7 +859,7 @@
   "tag_added_by": "Ajouté par {name}",
   "tag_removed": "Étiquette «{name}» supprimée",
   "tags": "Etiquettes",
-  "tags_saved_immediately": "Les étiquettes sont enregistrées dès que vous en ajoutez ou en supprimez. Elles sont stockées séparément du point d'arrêt : elles ne nécessitent donc pas d'enregistrement, et Annuler ne les rétablira pas.",
+  "tags_saved_immediately": "Les étiquettes sont enregistrées immédiatement, séparément du point d'arrêt. Elles n'ont pas besoin d'être enregistrées, et Annuler sur le point d'arrêt ne les rétablit pas. La suppression d'une étiquette peut être annulée pendant quelques secondes.",
   "target": "Cible",
   "tariffZones": "Zones tarifaires",
   "tariffZonesDeprecated": "Zones tarifaires (obsolète)",
