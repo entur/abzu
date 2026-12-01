@@ -44,7 +44,6 @@ export const initialState = {
   activeElementTab: 0,
   activeBaselayer: Settings.getMapLayer(),
   uiMode: Settings.getUIMode(),
-  membershipDisplay: Settings.getMembershipDisplay(),
   elementStatusDisplay: Settings.getElementStatusDisplay(),
   activeOverlays: Settings.getActiveOverlays(),
   showEditQuayAdditional: false,
@@ -358,12 +357,6 @@ const userReducer = (state = initialState, action) => {
       return {
         ...state,
         uiMode: action.payload,
-      };
-
-    case types.CHANGED_MEMBERSHIP_DISPLAY:
-      return {
-        ...state,
-        membershipDisplay: action.payload,
       };
 
     case types.CHANGED_ELEMENT_STATUS_DISPLAY:

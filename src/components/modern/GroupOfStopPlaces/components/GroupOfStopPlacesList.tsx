@@ -81,6 +81,7 @@ export const GroupOfStopPlacesList: React.FC<GroupOfStopPlacesListProps> = ({
         <Tooltip title={formatMessage({ id: "add_stop_place_to_group" })}>
           <span>
             <IconButton
+              aria-label={formatMessage({ id: "add_stop_place_to_group" })}
               size="small"
               onClick={(e) => {
                 e.stopPropagation();
