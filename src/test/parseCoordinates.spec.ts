@@ -68,7 +68,24 @@ describe("parseCoordinates (F-94)", () => {
     ["out of range", "123.4 456.7"],
     ["latitude over 90 in DMS", `95°0'0"N 10°0'0"E`],
     ["empty", "   "],
+    ["minutes without degrees", `12' 6°E`],
+    ["a stray degree sign", `° 59N 10E`],
+    ["three coordinates", "59N 10E 11E"],
+    ["a letter with no number", "59N E"],
   ])("not coordinates: %s", (_name, text) => {
     expect(parseCoordinates(text)).toBeNull();
+  });
+
+  test("degrees without the ° sign, followed by minutes", () => {
+    expect(parseCoordinates(`62 12'N 6 8'E`)).toEqual([62.2, 6.133333]);
+  });
+
+  test("long digit runs are read in linear time (no regex backtracking)", () => {
+    const LONG_INPUT_LENGTH = 50_000;
+    const MAX_DURATION_MS = 500;
+    const input = `${"1".repeat(LONG_INPUT_LENGTH)}' x`;
+    const startedAt = performance.now();
+    expect(parseCoordinates(input)).toBeNull();
+    expect(performance.now() - startedAt).toBeLessThan(MAX_DURATION_MS);
   });
 });

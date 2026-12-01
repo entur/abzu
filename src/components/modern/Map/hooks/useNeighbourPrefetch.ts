@@ -67,7 +67,7 @@ export const useNeighbourPrefetch = (
 
       prefetchedAreaRef.current = area;
       const { currentStopId, showExpiredStops } = queryStateRef.current;
-      dispatch(getNeighbourStops(currentStopId, area, showExpiredStops));
+      void dispatch(getNeighbourStops(currentStopId, area, showExpiredStops));
     },
     [dispatch, mapRef, queryStateRef],
   );

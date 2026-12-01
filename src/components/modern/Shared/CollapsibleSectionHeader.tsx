@@ -17,7 +17,9 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { Box, Button, Chip, Tooltip, Typography } from "@mui/material";
 import React from "react";
 
-const TOGGLE_KEYS = ["Enter", " "];
+const TOGGLE_KEYS = new Set(["Enter", " "]);
+/** Marks the action, so a click on it (even when disabled) doesn't toggle. */
+const ACTION_SELECTOR = "[data-section-action]";
 
 interface SectionAction {
   /** Visible text, e.g. "Koble til": attaching isn't creating (F-33). */
@@ -53,9 +55,15 @@ export const CollapsibleSectionHeader = ({
   onToggle,
   action,
 }: CollapsibleSectionHeaderProps) => {
+  const handleClick = (event: React.MouseEvent) => {
+    const target = event.target as Element;
+    if (target.closest(ACTION_SELECTOR)) return;
+    onToggle();
+  };
+
   const handleKeyDown = (event: React.KeyboardEvent) => {
     if (event.target !== event.currentTarget) return;
-    if (!TOGGLE_KEYS.includes(event.key)) return;
+    if (!TOGGLE_KEYS.has(event.key)) return;
     event.preventDefault();
     onToggle();
   };
@@ -65,7 +73,7 @@ export const CollapsibleSectionHeader = ({
       role="button"
       tabIndex={0}
       aria-expanded={expanded}
-      onClick={onToggle}
+      onClick={handleClick}
       onKeyDown={handleKeyDown}
       sx={{
         display: "flex",
@@ -90,7 +98,7 @@ export const CollapsibleSectionHeader = ({
       <Chip label={count} size="small" />
       {action && (
         <Tooltip title={action.tooltip}>
-          <span onClick={(event) => event.stopPropagation()}>
+          <span data-section-action>
             <Button
               size="small"
               variant="outlined"

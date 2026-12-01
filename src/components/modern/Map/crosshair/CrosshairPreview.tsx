@@ -38,7 +38,7 @@ export const CrosshairPreview: React.FC<PreviewSvgProps> = ({
 
   if (type === "none") {
     return (
-      <svg width={s} height={s} viewBox={`0 0 ${s} ${s}`}>
+      <svg width={s} height={s} viewBox={`0 0 ${s} ${s}`} aria-hidden>
         <line
           x1={c}
           y1={2}
@@ -73,7 +73,7 @@ export const CrosshairPreview: React.FC<PreviewSvgProps> = ({
   }
 
   return (
-    <svg width={s} height={s} viewBox={`0 0 ${s} ${s}`}>
+    <svg width={s} height={s} viewBox={`0 0 ${s} ${s}`} aria-hidden>
       {type === "classic" && (
         <>
           <line x1={c} y1={0} x2={c} y2={s} stroke={color} strokeWidth={0.75} />
