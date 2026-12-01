@@ -26,6 +26,10 @@ import { AddElementFab } from "./controls/AddElementFab";
 import { MapControls } from "./controls/MapControls";
 import { useMapComponentLayers } from "./hooks/useMapComponentLayers";
 import { useMapCurrentStop } from "./hooks/useMapCurrentStop";
+import {
+  NeighbourQueryState,
+  useNeighbourPrefetch,
+} from "./hooks/useNeighbourPrefetch";
 import { maplibreLib } from "./maplibreLib";
 import { FareZonesLayer } from "./layers/FareZonesLayer";
 import { GroupEdgesLayer } from "./layers/GroupEdgesLayer";
@@ -88,10 +92,19 @@ export const ModernEditStopMap = () => {
   );
 
   // Ref so the stable debounce callback always reads the latest values
-  const neighbourStateRef = useRef({ currentStopId, showExpiredStops });
+  const neighbourStateRef = useRef<NeighbourQueryState>({
+    currentStopId,
+    showExpiredStops,
+  });
   useEffect(() => {
     neighbourStateRef.current = { currentStopId, showExpiredStops };
   }, [currentStopId, showExpiredStops]);
+  const currentLocationRef = useRef(currentLocation);
+  currentLocationRef.current = currentLocation;
+  const { prefetchAround, takeIsCoveredByPrefetch } = useNeighbourPrefetch(
+    mapRef,
+    neighbourStateRef,
+  );
 
   // Re-fetch neighbour stops immediately when showExpiredStops changes,
   // in case the map is already zoomed in and the user is not moving it.
@@ -118,6 +131,8 @@ export const ModernEditStopMap = () => {
     const previousStopId = previousStopIdRef.current;
     previousStopIdRef.current = currentStopId;
     if (!previousStopId || previousStopId === currentStopId) return;
+    // Switching to another stop: the fly-to below queries where it lands.
+    if (currentStopId && currentLocationRef.current) return;
 
     const map = mapRef.current?.getMap();
     if (!map || map.getZoom() <= NEIGHBOUR_STOPS_MIN_ZOOM) return;
@@ -145,8 +160,6 @@ export const ModernEditStopMap = () => {
      the classic UI) never changes currentStopId, so the fly-to effect below
      doesn't run: start on the stop. The jump's moveend loads its neighbours
      (F-122). */
-  const currentLocationRef = useRef(currentLocation);
-  currentLocationRef.current = currentLocation;
   const handleMapLoad = useCallback(() => {
     if (!mapRef.current) return;
     dispatch(StopPlaceActions.setActiveMap(mapRef.current.getMap()));
@@ -154,7 +167,8 @@ export const ModernEditStopMap = () => {
     if (!openStopLocation) return;
     const [lat, lng] = openStopLocation;
     mapRef.current.jumpTo({ center: [lng, lat], zoom: STOP_PLACE_FLY_TO_ZOOM });
-  }, [dispatch]);
+    prefetchAround(lat, lng, STOP_PLACE_FLY_TO_ZOOM);
+  }, [dispatch, prefetchAround]);
 
   const handleMoveEnd = useMemo(
     () =>
@@ -164,7 +178,7 @@ export const ModernEditStopMap = () => {
 
         if (newZoom > NEIGHBOUR_STOPS_MIN_ZOOM) {
           const map = mapRef.current?.getMap();
-          if (map) {
+          if (map && !takeIsCoveredByPrefetch(map.getBounds())) {
             const {
               currentStopId: ignoreId,
               showExpiredStops: includeExpired,
@@ -179,7 +193,7 @@ export const ModernEditStopMap = () => {
       }, 500),
     // mapRef and neighbourStateRef are stable refs — intentionally excluded
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [dispatch],
+    [dispatch, takeIsCoveredByPrefetch],
   );
 
   useEffect(() => {
@@ -196,6 +210,7 @@ export const ModernEditStopMap = () => {
       zoom: STOP_PLACE_FLY_TO_ZOOM,
       duration: 800,
     });
+    prefetchAround(lat, lng, STOP_PLACE_FLY_TO_ZOOM);
   }, [currentStopId]);
 
   /* The group view fits its own members: GroupOfStopPlaces/hooks/
