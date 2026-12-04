@@ -220,7 +220,7 @@ describe("mapParkingToVariables - a park-and-ride save sends every capacity row"
     );
   });
 
-  test("removing every row sends an empty list, so Tiamat clears the stored entries", () => {
+  test("removing every row sends no group, so Tiamat removes the stored entries", () => {
     const saved = saveParkAndRide({
       capacityEntries: [],
       parkingProperties: [
@@ -228,7 +228,7 @@ describe("mapParkingToVariables - a park-and-ride save sends every capacity row"
       ],
     });
 
-    expect(saved.parkingProperties).toEqual([{ spaces: [] }]);
+    expect(saved.parkingProperties).toEqual([]);
   });
 
   test("an added row that holds no count is not sent", () => {
@@ -300,7 +300,7 @@ describe("mapParkingToVariables - a park-and-ride save sends every capacity row"
   });
 
   // Regression guard: passes with and without the change. The test named
-  // "removing every row sends an empty list" covers removal of stored entries.
+  // "removing every row sends no group" covers removal of stored entries.
   test("a parking with no stored entry and one added row with a count sends that entry", () => {
     const saved = saveParkAndRide({
       totalCapacity: 40,
@@ -790,5 +790,102 @@ describe("mapParkingToVariables - a car parking with no stored type", () => {
     )[0];
 
     expect(saved).not.toHaveProperty("parkingType");
+  });
+});
+
+describe("mapParkingToVariables - a save never sends a group with empty spaces", () => {
+  // Tiamat's NeTEx export fails on an empty spaces element (#1814). Tiamat
+  // keeps only the groups a save sends, so a group left out is removed.
+  const saveBicycle = (fields) =>
+    helpers.mapParkingToVariables(
+      [
+        {
+          parkingType: PARKING_TYPE.BIKE_PARKING,
+          hasFullFieldSet: false,
+          ...fields,
+        },
+      ],
+      "NSR:StopPlace:7",
+    )[0];
+
+  const saveAfterLoad = (tiamatParking) =>
+    helpers.mapParkingToVariables(
+      [new Parking(tiamatParking).toClient()],
+      "NSR:StopPlace:7",
+    )[0];
+
+  const staffGroup = {
+    id: "second",
+    spaces: [{ parkingUserType: "staff", numberOfSpaces: 2 }],
+  };
+
+  test("a blank added row in place of every stored row sends no group", () => {
+    const saved = saveParkAndRide({
+      capacityEntries: [entry({ parkingUserType: "allUsers", isNew: true })],
+      parkingProperties: [
+        { spaces: [{ parkingUserType: "allUsers", numberOfSpaces: 40 }] },
+      ],
+    });
+
+    expect(saved.parkingProperties).toEqual([]);
+  });
+
+  test("removing every row sends only the other stored groups", () => {
+    const saved = saveParkAndRide({
+      capacityEntries: [],
+      parkingProperties: [
+        {
+          id: "first",
+          spaces: [{ parkingUserType: "allUsers", numberOfSpaces: 40 }],
+        },
+        staffGroup,
+      ],
+    });
+
+    expect(saved.parkingProperties).toEqual([staffGroup]);
+  });
+
+  test("a stored group with empty spaces and no row is removed", () => {
+    const saved = saveParkAndRide({
+      capacityEntries: [],
+      parkingProperties: [{ id: "empty", spaces: [] }],
+    });
+
+    expect(saved.parkingProperties).toEqual([]);
+  });
+
+  test("a stored group with empty spaces is removed and the other groups stay", () => {
+    const saved = saveParkAndRide({
+      capacityEntries: [],
+      parkingProperties: [{ id: "empty", spaces: [] }, staffGroup],
+    });
+
+    expect(saved.parkingProperties).toEqual([staffGroup]);
+  });
+
+  test("a loaded park-and-ride with empty stored spaces saves no group", () => {
+    const saved = saveAfterLoad({
+      parkingType: PARKING_TYPE.PARK_AND_RIDE,
+      parkingVehicleTypes: ["car"],
+      totalCapacity: null,
+      parkingProperties: [{ id: "empty", spaces: [] }],
+    });
+
+    expect(saved.parkingProperties).toEqual([]);
+  });
+
+  test("a new bicycle parking with no capacity sends no group", () => {
+    const saved = saveBicycle({ totalCapacity: null });
+
+    expect(saved.parkingProperties).toEqual([]);
+  });
+
+  test("a bicycle parking with empty stored spaces and no capacity removes the group", () => {
+    const saved = saveBicycle({
+      totalCapacity: null,
+      parkingProperties: [{ id: "empty", spaces: [] }],
+    });
+
+    expect(saved.parkingProperties).toEqual([]);
   });
 });
