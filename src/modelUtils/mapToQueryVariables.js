@@ -388,7 +388,9 @@ helpers.capacityEntriesToProperties = (capacityEntries, existingProperties) => {
     ),
   }));
 
-  return [{ ...first, spaces }, ...rest];
+  // An empty spaces list produces invalid NeTEx. Remove the edited
+  // group instead, while preserving the other stored groups.
+  return spaces.length > 0 ? [{ ...first, spaces }, ...rest] : rest;
 };
 
 helpers.toCount = (value) => {
@@ -497,14 +499,14 @@ helpers.mapParkingToVariables = (parkingArr, parentRef) => {
     parking.organisationRef = organisationRef || null;
 
     const capacityEntries = source.capacityEntries || [];
-    const storedSpaces = source.parkingProperties?.[0]?.spaces || [];
+    const storedProperties = source.parkingProperties || [];
 
-    // Without a kept row and without a stored entry, the save has nothing to
-    // replace, so Tiamat keeps the stored total.
+    // Send existing groups even when they contain no spaces, so an empty
+    // group can be removed. With no groups or kept rows, omit the field.
     if (
       source.hasFullFieldSet &&
       (helpers.keptCapacityEntries(capacityEntries).length > 0 ||
-        storedSpaces.length > 0)
+        storedProperties.length > 0)
     ) {
       parking.parkingProperties = helpers.capacityEntriesToProperties(
         capacityEntries,

@@ -220,7 +220,7 @@ describe("mapParkingToVariables - a park-and-ride save sends every capacity row"
     );
   });
 
-  test("removing every row sends an empty list, so Tiamat clears the stored entries", () => {
+  test("removing every row removes the stored parking properties group", () => {
     const saved = saveParkAndRide({
       capacityEntries: [],
       parkingProperties: [
@@ -228,7 +228,41 @@ describe("mapParkingToVariables - a park-and-ride save sends every capacity row"
       ],
     });
 
-    expect(saved.parkingProperties).toEqual([{ spaces: [] }]);
+    expect(saved.parkingProperties).toEqual([]);
+  });
+
+  test("removes a previously stored empty properties group", () => {
+    const saved = saveParkAndRide({
+      capacityEntries: [],
+      parkingProperties: [{ id: "first", spaces: [] }],
+    });
+
+    expect(saved.parkingProperties).toEqual([]);
+  });
+
+  test("replacing all stored rows with a blank new row removes the group", () => {
+    const saved = saveParkAndRide({
+      capacityEntries: [entry({ parkingUserType: "allUsers", isNew: true })],
+      parkingProperties: [{ id: "first", spaces: [{ numberOfSpaces: 40 }] }],
+    });
+
+    expect(saved.parkingProperties).toEqual([]);
+  });
+
+  test("removing the first group preserves other stored capacity groups", () => {
+    const remaining = {
+      id: "second",
+      spaces: [{ parkingUserType: "staff", numberOfSpaces: 5 }],
+    };
+    const saved = saveParkAndRide({
+      capacityEntries: [],
+      parkingProperties: [
+        { id: "first", spaces: [{ numberOfSpaces: 40 }] },
+        remaining,
+      ],
+    });
+
+    expect(saved.parkingProperties).toEqual([remaining]);
   });
 
   test("an added row that holds no count is not sent", () => {
