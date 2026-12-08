@@ -145,7 +145,7 @@ describe("rasterSourceFromTileLayer", () => {
       tiles: [URL_LAYER.url],
       scheme: "tms",
       maxzoom: 16,
-      attribution: "&copy; Source",
+      attribution: "© Source",
     });
   });
 

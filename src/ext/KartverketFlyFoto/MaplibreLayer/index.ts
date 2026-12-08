@@ -1,3 +1,1 @@
-import { KartverketFlyFotoMaplibreLayer } from "./KartverketFlyFotoMaplibreLayer";
-
-export default KartverketFlyFotoMaplibreLayer;
+export { KartverketFlyFotoMaplibreLayer as default } from "./KartverketFlyFotoMaplibreLayer";

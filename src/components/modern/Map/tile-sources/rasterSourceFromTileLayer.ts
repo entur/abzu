@@ -21,7 +21,6 @@ const SUBDOMAIN_PLACEHOLDER = "{s}";
 // OSM and most public tile servers use subdomains a, b, c
 const SUBDOMAINS = ["a", "b", "c"];
 const PROTOCOL_RELATIVE_PREFIX = /^\/\//;
-const HTML_TAG = /<[^>]*>/g;
 
 /**
  * Turns a Leaflet-style tile URL from the config into MapLibre tile URLs:
@@ -36,6 +35,10 @@ export const tileUrlsFromTemplate = (urlTemplate: string): string[] => {
   );
 };
 
+/** The plain text of an HTML attribution, e.g. "&copy; <a>OSM</a>" → "© OSM". */
+const textOfHtml = (html: string): string =>
+  new DOMParser().parseFromString(html, "text/html").body.textContent ?? "";
+
 /**
  * The MapLibre raster source for a configured tile layer. Pass `tiles` when
  * the layer builds its own URLs (e.g. with a token); otherwise they come from
@@ -49,6 +52,6 @@ export const rasterSourceFromTileLayer = (
   tiles: tiles ?? (layer.url ? tileUrlsFromTemplate(layer.url) : []),
   tileSize: TILE_SIZE,
   scheme: layer.tms ? "tms" : "xyz",
-  attribution: (layer.attribution ?? "").replace(HTML_TAG, ""),
+  attribution: textOfHtml(layer.attribution ?? ""),
   maxzoom: layer.maxNativeZoom ?? layer.maxZoom ?? DEFAULT_MAX_NATIVE_ZOOM,
 });
