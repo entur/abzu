@@ -14,18 +14,17 @@ limitations under the Licence. */
 
 import debounce from "lodash.debounce";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useCallback, useContext, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import Map, { MapRef, ViewStateChangeEvent } from "react-map-gl/maplibre";
 import { Box } from "@mui/material";
 import { appChromeTop } from "../Header/headerMetrics";
 import { StopPlaceActions, UserActions } from "../../../actions";
 import { getNeighbourStops } from "../../../actions/TiamatActions.modern";
-import { ConfigContext, MapConfig } from "../../../config/ConfigContext";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import { AddElementFab } from "./controls/AddElementFab";
 import { MapControls } from "./controls/MapControls";
-import { useMapComponentLayers } from "./hooks/useMapComponentLayers";
 import { useMapCurrentStop } from "./hooks/useMapCurrentStop";
+import { useTileLayers } from "./hooks/useTileLayers";
 import { maplibreLib } from "./maplibreLib";
 import { FareZonesLayer } from "./layers/FareZonesLayer";
 import { GroupEdgesLayer } from "./layers/GroupEdgesLayer";
@@ -39,39 +38,23 @@ import { NeighbourQuayMarkers } from "./markers/NeighbourQuayMarkers";
 import { ParkingMarkers } from "./markers/ParkingMarkers";
 import { QuayMarkers } from "./markers/QuayMarkers";
 import { StopPlaceMarker } from "./markers/StopPlaceMarker";
-import { buildMaplibreStyle } from "./tile-sources/buildMaplibreStyle";
+import { BASE_MAP_STYLE } from "./tile-sources/baseMapStyle";
+import { MapTileLayers } from "./tile-sources/MapTileLayers";
 
 const NEIGHBOUR_STOPS_MIN_ZOOM = 13;
 const STOP_PLACE_FLY_TO_ZOOM = 17;
 const GROUP_FLY_TO_ZOOM = 16;
-
-const DEFAULT_MAP_CONFIG: MapConfig = {
-  baseLayers: [
-    {
-      name: "OpenStreetMap",
-      url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-      attribution: "© OpenStreetMap contributors",
-      maxZoom: 19,
-    },
-  ],
-  defaultBaseLayer: "OpenStreetMap",
-  center: [64.349421, 16.809082],
-  zoom: 6,
-};
+const DEFAULT_MAX_ZOOM = 20;
 
 export const ModernEditStopMap = () => {
   const dispatch = useAppDispatch();
   const mapRef = useRef<MapRef>(null);
-  const { mapConfig } = useContext(ConfigContext);
-  const config = mapConfig ?? DEFAULT_MAP_CONFIG;
+  const { activeBaseLayer } = useTileLayers();
 
   const centerPosition = useAppSelector(
     (state) => state.stopPlace.centerPosition as [number, number],
   );
   const zoom = useAppSelector((state) => state.stopPlace.zoom as number);
-  const activeBaseLayer = useAppSelector(
-    (state) => (state.user as any).activeBaselayer as string,
-  );
 
   // Group-aware (F-88): in the group view the previous stop is a neighbour
   // again, so it is no longer left out of the neighbour query.
@@ -93,11 +76,6 @@ export const ModernEditStopMap = () => {
   );
   const showExpiredStops = useAppSelector(
     (state) => (state.stopPlace as any).showExpiredStops as boolean,
-  );
-
-  const { resolvedComponentUrl, transformRequest } = useMapComponentLayers(
-    config,
-    activeBaseLayer,
   );
 
   // Ref so the stable debounce callback always reads the latest values
@@ -218,18 +196,6 @@ export const ModernEditStopMap = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentGroupId, groupCenterPosition]);
 
-  const mapStyle = useMemo(
-    () => buildMaplibreStyle(config, activeBaseLayer, resolvedComponentUrl),
-    [config, activeBaseLayer, resolvedComponentUrl],
-  );
-
-  const activeLayerMaxZoom = useMemo(() => {
-    const layer =
-      config.baseLayers.find((l) => l.name === activeBaseLayer) ??
-      config.baseLayers[0];
-    return layer?.maxZoom ?? 20;
-  }, [config, activeBaseLayer]);
-
   return (
     <Box
       sx={{
@@ -246,14 +212,14 @@ export const ModernEditStopMap = () => {
         mapLib={maplibreLib}
         initialViewState={initialViewState}
         style={{ width: "100%", height: "100%" }}
-        mapStyle={mapStyle}
-        transformRequest={transformRequest}
+        mapStyle={BASE_MAP_STYLE}
         onLoad={handleMapLoad}
         onMoveEnd={handleMoveEnd}
-        maxZoom={activeLayerMaxZoom}
+        maxZoom={activeBaseLayer.maxZoom ?? DEFAULT_MAX_ZOOM}
         pitchWithRotate={false}
         dragRotate={false}
       >
+        <MapTileLayers />
         <MapControls />
         <AddElementFab />
         <FareZonesLayer />

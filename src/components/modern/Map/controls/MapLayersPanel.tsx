@@ -12,72 +12,79 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import {
-  ListItemIcon,
-  ListItemText,
-  MenuItem,
-  MenuList,
-  useTheme,
-} from "@mui/material";
-import React, { useContext } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { ListSubheader, MenuList } from "@mui/material";
+import React from "react";
+import { useIntl } from "react-intl";
 import { UserActions } from "../../../../actions";
-import { ConfigContext } from "../../../../config/ConfigContext";
-import { defaultOSMTileLayer } from "../../../../config/mapDefaults";
-import { SettingIndicator } from "../../Shared";
+import { useAppDispatch } from "../../../../store/hooks";
+import { useTileLayers } from "../hooks/useTileLayers";
+import { TileLayerMenuItem } from "./TileLayerMenuItem";
+
+const SUBHEADER_FONT_SIZE = "0.75rem";
+const SUBHEADER_LINE_HEIGHT = "32px";
+
+const toggleName = (names: string[], name: string): string[] =>
+  names.includes(name)
+    ? names.filter((existing) => existing !== name)
+    : [...names, name];
+
+const SectionHeader = ({ label }: { label: string }) => (
+  <ListSubheader
+    disableSticky
+    sx={{
+      px: 1.5,
+      fontSize: SUBHEADER_FONT_SIZE,
+      lineHeight: SUBHEADER_LINE_HEIGHT,
+      color: "text.secondary",
+      backgroundColor: "transparent",
+    }}
+  >
+    {label}
+  </ListSubheader>
+);
 
 export const MapLayersPanel: React.FC = () => {
-  const theme = useTheme();
-  const dispatch = useDispatch() as any;
-  const { mapConfig } = useContext(ConfigContext);
+  const { formatMessage } = useIntl();
+  const dispatch = useAppDispatch();
+  const { baseLayers, overlays, activeBaseLayer, activeOverlayNames } =
+    useTileLayers();
+  const hasOverlays = overlays.length > 0;
 
-  const activeBaselayer = useSelector(
-    (state: any) => state.user.activeBaselayer,
-  );
-
-  const defaultTiles = [defaultOSMTileLayer];
-  const tiles = mapConfig?.baseLayers || defaultTiles;
-
-  const handleLayerChange = (layerName: string) => {
+  const handleBaseLayerChange = (layerName: string) => {
     dispatch(UserActions.changeActiveBaselayer(layerName));
   };
 
-  const settingItemStyle = {
-    py: 1,
-    px: 1.5,
-    borderRadius: 1,
-    mb: 0.5,
-    fontSize: "0.875rem",
-    minHeight: 40,
-    display: "flex",
-    alignItems: "center",
-    "&:hover": {
-      backgroundColor: theme.palette.action.hover,
-    },
+  const handleOverlayToggle = (overlayName: string) => {
+    dispatch(
+      UserActions.changeActiveOverlays(
+        toggleName(activeOverlayNames, overlayName),
+      ),
+    );
   };
 
   return (
     <MenuList sx={{ p: 0 }}>
-      {tiles.map((tile: any) => (
-        <MenuItem
-          key={tile.name}
-          onClick={() => handleLayerChange(tile.name)}
-          sx={settingItemStyle}
-        >
-          <ListItemIcon sx={{ minWidth: 32 }}>
-            <SettingIndicator checked={activeBaselayer === tile.name} />
-          </ListItemIcon>
-          <ListItemText
-            primary={tile.name}
-            slotProps={{
-              primary: {
-                sx: {
-                  fontSize: "0.875rem",
-                },
-              },
-            }}
-          />
-        </MenuItem>
+      {hasOverlays && (
+        <SectionHeader label={formatMessage({ id: "map_base_layers" })} />
+      )}
+      {baseLayers.map((layer) => (
+        <TileLayerMenuItem
+          key={layer.name}
+          name={layer.name}
+          checked={layer.name === activeBaseLayer.name}
+          onClick={() => handleBaseLayerChange(layer.name)}
+        />
+      ))}
+      {hasOverlays && (
+        <SectionHeader label={formatMessage({ id: "map_overlays" })} />
+      )}
+      {overlays.map((overlay) => (
+        <TileLayerMenuItem
+          key={overlay.name}
+          name={overlay.name}
+          checked={activeOverlayNames.includes(overlay.name)}
+          onClick={() => handleOverlayToggle(overlay.name)}
+        />
       ))}
     </MenuList>
   );
