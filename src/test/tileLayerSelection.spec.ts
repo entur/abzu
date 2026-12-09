@@ -121,6 +121,32 @@ describe("resolveActiveTileLayers", () => {
     );
     expect(activeOverlays).toEqual([URL_OVERLAY]);
   });
+
+  it("falls back to the default base layer when it is a URL layer", () => {
+    const streetsAsDefault = {
+      ...available,
+      baseLayers: [PORTED_LAYER, URL_LAYER],
+    };
+    expect(
+      resolveActiveTileLayers(streetsAsDefault, "Streets", "Photo", [])
+        .fallbackBaseLayer,
+    ).toBe(URL_LAYER);
+  });
+
+  it("falls back to the first URL base layer when the default is a component", () => {
+    expect(
+      resolveActiveTileLayers(available, "Photo", "Photo", [])
+        .fallbackBaseLayer,
+    ).toBe(URL_LAYER);
+  });
+
+  it("falls back to OpenStreetMap when there is no URL base layer", () => {
+    const onlyComponents = { ...available, baseLayers: [PORTED_LAYER] };
+    expect(
+      resolveActiveTileLayers(onlyComponents, "Photo", "Photo", [])
+        .fallbackBaseLayer,
+    ).toBe(defaultOSMTileLayer);
+  });
 });
 
 describe("rasterSourceFromTileLayer", () => {

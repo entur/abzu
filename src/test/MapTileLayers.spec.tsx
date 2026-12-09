@@ -15,7 +15,13 @@ limitations under the Licence. */
 import { ComponentToggleProvider } from "@entur/react-component-toggle";
 import { configureStore, UnknownAction } from "@reduxjs/toolkit";
 import "@testing-library/jest-dom/vitest";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import React from "react";
 import { IntlProvider } from "react-intl";
 import { Provider } from "react-redux";
@@ -173,19 +179,26 @@ describe("MapTileLayers", () => {
       user: { activeBaselayer: "Flyfoto" },
     });
 
-    const source = await screen.findByTestId("source");
-    expect(source.dataset.id).toBe("base-layer:Flyfoto");
+    await waitFor(() => expect(sourceIds()).toEqual(["base-layer:Flyfoto"]));
+    const [source] = screen.getAllByTestId("source");
     expect(source.dataset.tiles).toContain("?token=secret%20token");
   });
 
-  it("draws nothing for the Kartverket layer until it has a token", async () => {
+  it("draws the default base layer while Kartverket has no token", async () => {
     renderWithMap(<MapTileLayers />, {
       user: { activeBaselayer: "Flyfoto" },
     });
 
     // Let the lazy Kartverket chunk load, so this checks the component itself
     await act(() => import("../ext/KartverketFlyFoto/MaplibreLayer/index"));
-    expect(sourceIds()).toEqual([]);
+    expect(sourceIds()).toEqual(["fallback-base-layer:Streets"]);
+    expect(screen.getByTestId("layer").dataset.before).toBe(BASE_LAYER_SLOT_ID);
+  });
+
+  it("draws no fallback under a plain URL base layer", () => {
+    renderWithMap(<MapTileLayers />, { user: { activeBaselayer: "Topo" } });
+
+    expect(sourceIds()).toEqual(["base-layer:Topo"]);
   });
 
   it("falls back to the default base layer when the flag is off", () => {

@@ -29,7 +29,11 @@ To port a component layer to the modern map:
 2. Render the layer with `RasterTileLayer`, passing on `layerId` and
    `beforeId`, and build its source with `rasterSourceFromTileLayer`, which
    reads `tms`, `maxZoom`, `maxNativeZoom` and `attribution` from the config.
-3. Return `null` until the layer can be drawn (e.g. while a token loads).
+3. Return the `fallback` prop until the layer can be drawn, e.g. while a
+   token loads or the user isn't logged in. For a base layer it is the
+   deployment's default plain base layer, so the map isn't left blank; for an
+   overlay it is nothing. The map also shows it while the layer's code
+   downloads.
 
 The same component is used whether the layer is configured as a base layer
 or an overlay. See `KartverketFlyFoto/MaplibreLayer/` for an example.

@@ -23,6 +23,8 @@ export interface AvailableTileLayers {
 export interface ActiveTileLayers {
   activeBaseLayer: TileLayer;
   activeOverlays: TileLayer[];
+  /** Drawn while a component base layer can't draw itself yet. */
+  fallbackBaseLayer: TileLayer;
 }
 
 type NamePredicate = (name: string) => boolean;
@@ -56,9 +58,13 @@ export const selectAvailableTileLayers = (
   };
 };
 
+const isUrlLayer = (layer: TileLayer): boolean =>
+  !layer.component && !!layer.url;
+
 /**
  * The chosen base layer, falling back to the configured default and then to
- * the first available one; and the chosen overlays that are available here.
+ * the first available one; the chosen overlays that are available here; and
+ * the plain base layer to show while a component base layer isn't ready.
  */
 export const resolveActiveTileLayers = (
   { baseLayers, overlays }: AvailableTileLayers,
@@ -76,5 +82,11 @@ export const resolveActiveTileLayers = (
     activeOverlays: overlays.filter((overlay) =>
       activeOverlayNames.includes(overlay.name),
     ),
+    fallbackBaseLayer:
+      baseLayers.find(
+        (layer) => isUrlLayer(layer) && layer.name === defaultBaseLayerName,
+      ) ??
+      baseLayers.find(isUrlLayer) ??
+      defaultOSMTileLayer,
   };
 };

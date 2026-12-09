@@ -12,6 +12,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
+import type { ReactNode } from "react";
 import { TileLayer } from "../../../../config/ConfigContext";
 
 /**
@@ -26,4 +27,11 @@ export interface MaplibreTileLayerProps {
   layerId: string;
   /** Draw the layer just below this one, to keep the stacking order. */
   beforeId: string;
+  /**
+   * Render this instead while the layer can't be drawn yet, e.g. while a
+   * token loads or the user isn't logged in, so the map isn't left blank.
+   * For a base layer it is the deployment's default plain base layer; for an
+   * overlay it is nothing.
+   */
+  fallback: ReactNode;
 }

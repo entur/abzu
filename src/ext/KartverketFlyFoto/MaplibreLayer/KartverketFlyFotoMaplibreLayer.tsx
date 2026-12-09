@@ -12,9 +12,10 @@ export const KartverketFlyFotoMaplibreLayer = ({
   layer,
   layerId,
   beforeId,
+  fallback,
 }: MaplibreTileLayerProps) => {
   const token = useNibToken();
-  if (!token) return null;
+  if (!token) return fallback;
 
   const tileUrl = `${NIB_TILE_URL}?token=${encodeURIComponent(token)}`;
   return (

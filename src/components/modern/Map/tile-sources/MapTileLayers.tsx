@@ -15,15 +15,26 @@ limitations under the Licence. */
 import { useTileLayers } from "../hooks/useTileLayers";
 import { BASE_LAYER_SLOT_ID, OVERLAY_SLOT_ID } from "./baseMapStyle";
 import { ConfiguredTileLayer } from "./ConfiguredTileLayer";
+import { RasterTileLayer } from "./RasterTileLayer";
+import { rasterSourceFromTileLayer } from "./rasterSourceFromTileLayer";
 
 // Prefixed so a layer configured both as base layer and overlay gets two ids
 const BASE_LAYER_ID_PREFIX = "base-layer:";
 const OVERLAY_ID_PREFIX = "overlay:";
+const FALLBACK_ID_PREFIX = "fallback-base-layer:";
 
 /** The chosen base layer and overlays, drawn under Abzu's own map layers. */
 export const MapTileLayers = () => {
-  const { activeBaseLayer, activeOverlays } = useTileLayers();
+  const { activeBaseLayer, activeOverlays, fallbackBaseLayer } =
+    useTileLayers();
   const baseLayerId = BASE_LAYER_ID_PREFIX + activeBaseLayer.name;
+  const baseLayerFallback = (
+    <RasterTileLayer
+      layerId={FALLBACK_ID_PREFIX + fallbackBaseLayer.name}
+      beforeId={BASE_LAYER_SLOT_ID}
+      source={rasterSourceFromTileLayer(fallbackBaseLayer)}
+    />
+  );
 
   return (
     <>
@@ -32,6 +43,7 @@ export const MapTileLayers = () => {
         layer={activeBaseLayer}
         layerId={baseLayerId}
         beforeId={BASE_LAYER_SLOT_ID}
+        fallback={baseLayerFallback}
       />
       {activeOverlays.map((overlay) => {
         const overlayId = OVERLAY_ID_PREFIX + overlay.name;
@@ -41,6 +53,7 @@ export const MapTileLayers = () => {
             layer={overlay}
             layerId={overlayId}
             beforeId={OVERLAY_SLOT_ID}
+            fallback={null}
           />
         );
       })}

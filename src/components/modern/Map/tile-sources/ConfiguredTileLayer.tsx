@@ -20,13 +20,15 @@ import { MaplibreTileLayerProps } from "./tileLayerContract";
 
 /**
  * Draws one configured layer: a plain URL layer directly, a component layer
- * through its deployment's implementation in src/ext/. Only layers that
- * useTileLayers reported as available reach here, so the flag is already on.
+ * through its deployment's implementation in src/ext/, showing `fallback`
+ * while that code downloads. Only layers that useTileLayers reported as
+ * available reach here, so the flag is already on.
  */
 export const ConfiguredTileLayer = ({
   layer,
   layerId,
   beforeId,
+  fallback,
 }: MaplibreTileLayerProps) => {
   if (!layer.component) {
     if (!layer.url) return null;
@@ -42,11 +44,16 @@ export const ConfiguredTileLayer = ({
   const ComponentTileLayer = layer.componentName
     ? getMaplibreTileLayer(layer.componentName)
     : undefined;
-  if (!ComponentTileLayer) return null;
+  if (!ComponentTileLayer) return fallback;
 
   return (
-    <Suspense fallback={null}>
-      <ComponentTileLayer layer={layer} layerId={layerId} beforeId={beforeId} />
+    <Suspense fallback={fallback}>
+      <ComponentTileLayer
+        layer={layer}
+        layerId={layerId}
+        beforeId={beforeId}
+        fallback={fallback}
+      />
     </Suspense>
   );
 };
