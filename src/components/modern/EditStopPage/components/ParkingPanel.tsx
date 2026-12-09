@@ -16,7 +16,6 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import DeleteIcon from "@mui/icons-material/DeleteForever";
 import DirectionsBikeIcon from "@mui/icons-material/DirectionsBike";
 import LocalParkingIcon from "@mui/icons-material/LocalParking";
-import SaveIcon from "@mui/icons-material/Save";
 import {
   Box,
   Button,
@@ -29,16 +28,16 @@ import {
 } from "@mui/material";
 import React from "react";
 import { useIntl } from "react-intl";
-import {
-  getStopPlaceWithAll,
-  saveParking,
-} from "../../../../actions/TiamatActions.modern";
-import PARKING_TYPE from "../../../../models/parkingType";
-import mapToMutationVariables from "../../../../modelUtils/mapToQueryVariables";
-import { useAppDispatch } from "../../../../store/hooks";
+import { capacityEntriesTotal } from "../../../../models/parkingCapacity";
+import { parkingTitleMessageId } from "../../../../models/parkingType";
+import { parkingVehicleTypeLabel } from "../../../../models/parkingVehicleType";
 import { CenterMapButton, CopyIdButton } from "../../Shared";
 import { ParkingPanelProps } from "../types";
+import { CycleStorageFields } from "./CycleStorageFields";
 import { ParkAndRideFields } from "./ParkAndRideFields";
+import { ParkingCoveredField } from "./ParkingCoveredField";
+import { ParkingOrganisationRefField } from "./ParkingOrganisationRefField";
+import { OpeningHoursFields } from "./OpeningHoursFields";
 import { StopPlaceBreadcrumb } from "./StopPlaceBreadcrumb";
 
 const STEP_FREE_VALUES = ["TRUE", "FALSE", "UNKNOWN"];
@@ -46,11 +45,15 @@ const STEP_FREE_VALUES = ["TRUE", "FALSE", "UNKNOWN"];
 /**
  * Full parking editor panel.
  *
- * Renders a different field set depending on `parkingType`:
- * - parkAndRide: layout, payment process, recharging, space counts, step-free accessibility
- * - bikeParking: total capacity only
+ * Renders a different field set depending on which fields Tiamat holds:
+ * - full field set: layout, payment process, recharging, space counts, step-free accessibility
+ * - reduced field set: total capacity only
  *
- * Saves directly via saveParking mutation (no ConfirmSaveDialog).
+ * The header icon follows the vehicle types, not the field set. A parking can
+ * hold the full field set and still be for bicycles.
+ *
+ * Save opens the stop's save dialog: parking is saved as part of the whole
+ * stop version, so other unsaved edits are never discarded (F-24a).
  */
 export const ParkingPanel: React.FC<ParkingPanelProps> = ({
   parkingIndex,
@@ -63,39 +66,27 @@ export const ParkingPanel: React.FC<ParkingPanelProps> = ({
   onCapacityChange,
 }) => {
   const { formatMessage } = useIntl();
-  const dispatch = useAppDispatch();
 
   const parking = stopPlace.parking?.[parkingIndex];
   if (!parking) return null;
 
-  const isParkAndRide = parking.parkingType === PARKING_TYPE.PARK_AND_RIDE;
+  const hasFullFieldSet = Boolean(parking.hasFullFieldSet);
+  const isForPedalCycle = Boolean(parking.isForPedalCycle);
+  const vehicleTypeLabels = (parking.parkingVehicleTypes ?? []).map((type) =>
+    parkingVehicleTypeLabel(type, formatMessage),
+  );
 
   const displayName =
     parking.name ||
     parking.id?.split(":").pop() ||
     `${formatMessage({ id: "parking" })} ${parkingIndex + 1}`;
 
-  // Derived total capacity for parkAndRide
-  const derivedCapacity = (() => {
-    if (!isParkAndRide) return null;
-    const n = Number(parking.numberOfSpaces) || 0;
-    const d = Number(parking.numberOfSpacesForRegisteredDisabledUserType) || 0;
-    return n + d;
-  })();
+  const derivedCapacity = hasFullFieldSet
+    ? capacityEntriesTotal(parking)
+    : null;
 
   const stepFreeAccess =
     parking.accessibilityAssessment?.limitations?.stepFreeAccess ?? "";
-
-  const handleSave = () => {
-    if (!stopPlace.id) return;
-    const variables = mapToMutationVariables.mapParkingToVariables(
-      [parking],
-      stopPlace.id,
-    );
-    dispatch(saveParking(variables)).then(() => {
-      dispatch(getStopPlaceWithAll(stopPlace.id!, true));
-    });
-  };
 
   const isExpired = !!parking.hasExpired;
   const fieldDisabled = !canEdit || isExpired;
@@ -122,10 +113,10 @@ export const ParkingPanel: React.FC<ParkingPanelProps> = ({
             <ArrowBackIcon fontSize="small" />
           </IconButton>
         </Tooltip>
-        {isParkAndRide ? (
-          <LocalParkingIcon sx={{ fontSize: "1.3rem", flexShrink: 0 }} />
-        ) : (
+        {isForPedalCycle ? (
           <DirectionsBikeIcon sx={{ fontSize: "1.3rem", flexShrink: 0 }} />
+        ) : (
+          <LocalParkingIcon sx={{ fontSize: "1.3rem", flexShrink: 0 }} />
         )}
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography variant="subtitle1" sx={{ fontWeight: 600 }} noWrap>
@@ -134,7 +125,7 @@ export const ParkingPanel: React.FC<ParkingPanelProps> = ({
           <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
             <Typography variant="caption" color="text.secondary">
               {formatMessage({
-                id: `parking_item_title_${parking.parkingType || "parkAndRide"}`,
+                id: parkingTitleMessageId(parking.parkingType),
               })}
             </Typography>
             {isExpired && (
@@ -181,13 +172,39 @@ export const ParkingPanel: React.FC<ParkingPanelProps> = ({
           fullWidth
         />
 
-        {isParkAndRide ? (
+        {/* Operator reference — common to every variant */}
+        <ParkingOrganisationRefField
+          organisationRef={parking.organisationRef}
+          organisationRefChanged={parking.organisationRefChanged}
+          parkingIndex={parkingIndex}
+          disabled={fieldDisabled}
+        />
+
+        {/* Vehicle types — read-only. Tiamat owns this field. */}
+        {vehicleTypeLabels.length > 0 && (
+          <TextField
+            label={formatMessage({ id: "parking_vehicle_types" })}
+            value={vehicleTypeLabels.join(", ")}
+            slotProps={{ input: { readOnly: true } }}
+            size="small"
+            fullWidth
+          />
+        )}
+
+        {/* Covered — common to every parking variant */}
+        <ParkingCoveredField
+          covered={parking.covered}
+          parkingIndex={parkingIndex}
+          disabled={fieldDisabled}
+        />
+
+        {hasFullFieldSet ? (
           <ParkAndRideFields
             parking={parking}
             parkingIndex={parkingIndex}
             canEdit={canEdit}
             fieldDisabled={fieldDisabled}
-            derivedCapacity={derivedCapacity ?? 0}
+            derivedCapacity={derivedCapacity}
           />
         ) : (
           /* ── bikeParking: capacity only ── */
@@ -209,44 +226,47 @@ export const ParkingPanel: React.FC<ParkingPanelProps> = ({
             />
           </Box>
         )}
+
+        <OpeningHoursFields
+          parking={parking}
+          parkingIndex={parkingIndex}
+          fieldDisabled={fieldDisabled}
+        />
+
+        <CycleStorageFields
+          parking={parking}
+          parkingIndex={parkingIndex}
+          disabled={fieldDisabled}
+        />
       </Box>
 
-      {/* Footer */}
-      <Divider />
-      <Box
-        sx={{
-          display: "flex",
-          gap: 1,
-          px: 2,
-          py: 1.5,
-          bgcolor: "background.paper",
-          flexWrap: "wrap",
-        }}
-      >
-        {canEdit && (
-          <Button
-            variant="outlined"
-            color="error"
-            size="small"
-            startIcon={<DeleteIcon />}
-            onClick={() => onDelete(parkingIndex)}
+      {/* Footer, only with something in it: an empty one left a blank band
+          on read-only views (older version, F-96). */}
+      {canEdit && (
+        <>
+          <Divider />
+          <Box
+            sx={{
+              display: "flex",
+              gap: 1,
+              px: 2,
+              py: 1.5,
+              bgcolor: "background.paper",
+              flexWrap: "wrap",
+            }}
           >
-            {formatMessage({ id: "delete_parking" })}
-          </Button>
-        )}
-        {canEdit && (
-          <Button
-            variant="contained"
-            color="primary"
-            size="small"
-            startIcon={<SaveIcon />}
-            onClick={handleSave}
-            sx={{ ml: "auto" }}
-          >
-            {formatMessage({ id: "save" })}
-          </Button>
-        )}
-      </Box>
+            <Button
+              variant="outlined"
+              color="error"
+              size="small"
+              startIcon={<DeleteIcon />}
+              onClick={() => onDelete(parkingIndex)}
+            >
+              {formatMessage({ id: "delete_parking" })}
+            </Button>
+          </Box>
+        </>
+      )}
     </Box>
   );
 };

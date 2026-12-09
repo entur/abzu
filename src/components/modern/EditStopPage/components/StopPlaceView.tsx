@@ -20,6 +20,7 @@ import { useAppDispatch } from "../../../../store/hooks";
 import AccessibilityStopTab from "../../../EditStopPage/AccessibilityAssessment/AccessibilityStopTab";
 import AssistanceStopTab from "../../../EditStopPage/Assistance/AssistanceStopTab";
 import FacilitiesStopTab from "../../../EditStopPage/Facility/FacilitiesStopTab";
+import PARKING_TYPE from "../../../../models/parkingType";
 import { StopPlaceViewProps } from "../types";
 import { StopPlaceMembership } from "../../Shared";
 import { KeyValuesTab } from "./KeyValuesTab";
@@ -44,6 +45,10 @@ export const StopPlaceView: React.FC<StopPlaceViewProps> = ({
   stopName,
   activeTab,
   onTabChange,
+  openLists,
+  onOpenListsChange,
+  returnTarget,
+  onReturnTargetScrolled,
   canEdit,
   canDelete,
   isModified,
@@ -106,6 +111,12 @@ export const StopPlaceView: React.FC<StopPlaceViewProps> = ({
             <QuaysSection
               quays={stopPlace.quays || []}
               canEdit={canEdit}
+              expanded={openLists.quays}
+              onExpandedChange={(quays) => onOpenListsChange({ quays })}
+              scrollToIndex={
+                returnTarget?.type === "quay" ? returnTarget.index : null
+              }
+              onScrolled={onReturnTargetScrolled}
               onDeleteQuay={onDeleteQuay}
               onNavigateToQuay={(index) =>
                 dispatch(StopPlaceActions.setElementFocus(index, "quay"))
@@ -114,11 +125,21 @@ export const StopPlaceView: React.FC<StopPlaceViewProps> = ({
             <ParkingSection
               parking={stopPlace.parking || []}
               canEdit={canEdit}
+              expanded={openLists.parking}
+              onExpandedChange={(parking) => onOpenListsChange({ parking })}
+              scrollToIndex={
+                returnTarget?.type === "parking" ? returnTarget.index : null
+              }
+              onScrolled={onReturnTargetScrolled}
               onDeleteParking={onDeleteParking}
               onNavigateToParking={(index) => {
-                const parkingType =
-                  stopPlace.parking?.[index]?.parkingType ?? "parkAndRide";
-                dispatch(StopPlaceActions.setElementFocus(index, parkingType));
+                // The focus type is an internal enum with two values. It
+                // reuses two parking type constants, but it is not the NeTEx
+                // parking type.
+                const focusType = stopPlace.parking?.[index]?.isForPedalCycle
+                  ? PARKING_TYPE.BIKE_PARKING
+                  : PARKING_TYPE.PARK_AND_RIDE;
+                dispatch(StopPlaceActions.setElementFocus(index, focusType));
               }}
             />
             {/* Only renders for the "stack" variant — the other membership
@@ -150,8 +171,8 @@ export const StopPlaceView: React.FC<StopPlaceViewProps> = ({
       </Box>
 
       {/* Footer */}
-      <Divider />
       <StopPlaceActionBar
+        withDivider
         stopPlace={stopPlace}
         canEdit={canEdit}
         canDelete={canDelete}

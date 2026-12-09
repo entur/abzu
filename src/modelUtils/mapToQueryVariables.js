@@ -17,7 +17,7 @@ import {
   AccessibilityLimitationType,
   defaultLimitations,
 } from "../models/AccessibilityLimitation";
-import PARKING_TYPE from "../models/parkingType";
+import { availabilityConditionToInput } from "../models/availabilityCondition";
 import PARKING_USER_TYPE from "../models/parkingUserType";
 import {
   netexifyBoardingPositions,
@@ -231,7 +231,8 @@ helpers.mapStopToVariables = (original, userInput) => {
     facilities: stop.facilities,
     alternativeNames: stop.alternativeNames,
     weighting: stop.weighting,
-    submode: stop.submode,
+    // "" is not a SubmodeType value; Tiamat rejects it with HTTP 400 (F-19).
+    submode: stop.submode || null,
     transportMode: stop.transportMode,
     tariffZones: (stop.tariffZones || []).map((tz) => ({
       ref: tz.id,
@@ -357,6 +358,95 @@ helpers.mergeParkingSpaces = (existingProperties, updates) => {
   return properties;
 };
 
+// A stored row stays even when it holds no count. A row the editor added and
+// left without a count is dropped, as it carries no value.
+helpers.keptCapacityEntries = (capacityEntries) =>
+  capacityEntries.filter(
+    (entry) =>
+      !(
+        entry.isNew === true &&
+        helpers.toCount(entry.numberOfSpaces) === null &&
+        helpers.toCount(entry.numberOfSpacesWithRechargePoint) === null
+      ),
+  );
+
+// Tiamat replaces every stored entry with the entries a save sends. So send
+// each row the editor keeps, in order, and keep every field of the row.
+helpers.capacityEntriesToProperties = (capacityEntries, existingProperties) => {
+  const [first, ...rest] = existingProperties?.length
+    ? existingProperties
+    : [{}];
+  const spaces = helpers.keptCapacityEntries(capacityEntries).map((entry) => ({
+    // A row without a stored id is new, so it is sent without an id key.
+    ...(entry.id ? { id: entry.id } : {}),
+    parkingVehicleType: entry.parkingVehicleType ?? null,
+    parkingUserType: entry.parkingUserType ?? null,
+    parkingStayType: entry.parkingStayType ?? null,
+    numberOfSpaces: helpers.toCount(entry.numberOfSpaces),
+    numberOfSpacesWithRechargePoint: helpers.toCount(
+      entry.numberOfSpacesWithRechargePoint,
+    ),
+  }));
+
+  return [{ ...first, spaces }, ...rest];
+};
+
+helpers.toCount = (value) => {
+  if (value === null || value === undefined || value === "") {
+    return null;
+  }
+
+  const count = Number(value);
+
+  return isNaN(count) ? null : count;
+};
+
+helpers.cycleStorageToInput = (entry) => {
+  const input = {};
+
+  if (entry.id) {
+    input.id = entry.id;
+  }
+
+  if (entry.cycleStorageType) {
+    input.cycleStorageType = entry.cycleStorageType;
+  }
+
+  const numberOfSpaces = helpers.toCount(entry.numberOfSpaces);
+
+  if (numberOfSpaces !== null) {
+    input.numberOfSpaces = numberOfSpaces;
+  }
+
+  return input;
+};
+
+// Every kind that holds an entry goes back as it came, with its ids, so the
+// replace keeps it. Cycle storage always goes, even when empty, because an
+// empty list is how the editor removes the last entry.
+helpers.placeEquipmentsToInput = (placeEquipments) => {
+  const { id, cycleStorageEquipment, ...kinds } = JSON.parse(
+    JSON.stringify(placeEquipments),
+  );
+  const input = {};
+
+  if (id) {
+    input.id = id;
+  }
+
+  Object.entries(kinds).forEach(([kind, entries]) => {
+    if (Array.isArray(entries) && entries.length > 0) {
+      input[kind] = entries;
+    }
+  });
+
+  input.cycleStorageEquipment = (cycleStorageEquipment || []).map(
+    helpers.cycleStorageToInput,
+  );
+
+  return input;
+};
+
 helpers.mapParkingToVariables = (parkingArr, parentRef) => {
   return parkingArr.map((source) => {
     let parking = {
@@ -375,12 +465,20 @@ helpers.mapParkingToVariables = (parkingArr, parentRef) => {
       parking.id = source.id;
     }
 
-    if (source.parkingLayout) {
-      parking.parkingLayout = source.parkingLayout;
+    // An empty value is sent as null so that Tiamat clears the stored value.
+    // Only the full field set shows layout and lighting, so a reduced parking
+    // sends neither and keeps what Tiamat stores.
+    if (source.hasFullFieldSet) {
+      parking.parkingLayout = source.parkingLayout || null;
+      parking.lighting = source.lighting || null;
     }
 
     if (source.parkingPaymentProcess) {
       parking.parkingPaymentProcess = source.parkingPaymentProcess;
+    }
+
+    if (source.paymentMethods) {
+      parking.paymentMethods = source.paymentMethods;
     }
 
     if (source.rechargingAvailable !== undefined) {
@@ -391,31 +489,33 @@ helpers.mapParkingToVariables = (parkingArr, parentRef) => {
       parking.secure = source.secure;
     }
 
-    if (source.lighting) {
-      parking.lighting = source.lighting;
-    }
+    // An empty value is sent as null so that Tiamat clears the stored value.
+    parking.covered = source.covered || null;
 
+    // Tiamat stores an empty string as a reference, so a blank value is not
+    // sent as it is.
+    const organisationRef =
+      typeof source.organisationRef === "string"
+        ? source.organisationRef.trim()
+        : "";
+    // A blank reference is sent as null so that Tiamat clears the stored value.
+    parking.organisationRef = organisationRef || null;
+
+    const capacityEntries = source.capacityEntries || [];
+    const storedSpaces = source.parkingProperties?.[0]?.spaces || [];
+
+    // Without a kept row and without a stored entry, the save has nothing to
+    // replace, so Tiamat keeps the stored total.
     if (
-      source.numberOfSpaces ||
-      source.numberOfSpacesWithRechargePoint ||
-      source.numberOfSpacesForRegisteredDisabledUserType
+      source.hasFullFieldSet &&
+      (helpers.keptCapacityEntries(capacityEntries).length > 0 ||
+        storedSpaces.length > 0)
     ) {
-      parking.parkingProperties = helpers.mergeParkingSpaces(
+      parking.parkingProperties = helpers.capacityEntriesToProperties(
+        capacityEntries,
         source.parkingProperties,
-        [
-          {
-            parkingUserType: PARKING_USER_TYPE.ALL_USERS,
-            numberOfSpaces: source.numberOfSpaces,
-            numberOfSpacesWithRechargePoint:
-              source.numberOfSpacesWithRechargePoint,
-          },
-          {
-            parkingUserType: PARKING_USER_TYPE.REGISTERED_DISABLED,
-            numberOfSpaces: source.numberOfSpacesForRegisteredDisabledUserType,
-          },
-        ],
       );
-    } else if (source.parkingType === PARKING_TYPE.BIKE_PARKING) {
+    } else if (source.hasFullFieldSet === false) {
       // The bicycle editor edits one "capacity" number, and it shows the value
       // Tiamat stores in totalCapacity. Tiamat derives totalCapacity from the
       // sum of every space entry, and it ignores the totalCapacity the client
@@ -459,7 +559,33 @@ helpers.mapParkingToVariables = (parkingArr, parentRef) => {
       parking.geometry = null;
     }
 
-    parking.accessibilityAssessment = source.accessibilityAssessment;
+    parking.accessibilityAssessment = source.accessibilityAssessment
+      ? formatAccessibilityAssessments(
+          JSON.parse(JSON.stringify(source.accessibilityAssessment)),
+        )
+      : source.accessibilityAssessment;
+
+    // Tiamat replaces the whole set of equipment when the input carries one,
+    // and keeps the stored set when the input omits it. Send the set only
+    // after a cycle storage edit, so a save never rewrites equipment the
+    // editor did not touch.
+    if (source.placeEquipmentsChanged && source.placeEquipments) {
+      parking.placeEquipments = helpers.placeEquipmentsToInput(
+        source.placeEquipments,
+      );
+    }
+
+    // Tiamat replaces its whole list when the input carries one, and keeps the
+    // stored list when the input omits it. Send the list only after an edit,
+    // so a save never rewrites hours the editor did not touch.
+    if (
+      source.availabilityConditionsChanged &&
+      Array.isArray(source.availabilityConditions)
+    ) {
+      parking.availabilityConditions = source.availabilityConditions.map(
+        availabilityConditionToInput,
+      );
+    }
 
     const variables = JSON.parse(JSON.stringify(parking));
     helpers.removeTypeNameRecursively(variables);

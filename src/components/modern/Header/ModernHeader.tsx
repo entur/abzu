@@ -18,15 +18,16 @@ import React from "react";
 import { Helmet } from "react-helmet";
 import { useIntl } from "react-intl";
 import { useSelector } from "react-redux";
-import { push } from "redux-first-history";
+import { useNavigate } from "react-router-dom";
 import { UserActions } from "../../../actions";
-import AppRoutes from "../../../routes";
 import { useAuth } from "../../../auth/auth";
 import { useAppDispatch } from "../../../store/hooks";
+import { stripBasePath } from "../../../utils/stripBasePath";
+import { resolveThemeAssetUrl } from "../../../theme/assets";
 import { useEnvironmentStyles, useResponsive } from "../../../theme/hooks";
 import { useTheme as useAbzuTheme } from "../../../theme/ThemeProvider";
-import ConfirmDialog from "../../Dialogs/ConfirmDialog";
 import "../modern.css";
+import { useConfirmLeave } from "../Shared/UnsavedChangesGuard";
 import {
   headerLogoContainer,
   headerSearchContainer,
@@ -44,7 +45,9 @@ import {
   UserSection,
 } from "./components";
 import { useHeaderSlotContent } from "./HeaderSlotContext";
+import { useIsReportsRoute } from "./hooks/useIsReportsRoute";
 import { useLastMapLocation } from "./hooks/useLastMapLocation";
+import { useLastReportsLocation } from "./hooks/useLastReportsLocation";
 
 interface ModernHeaderProps {
   config: {
@@ -64,58 +67,13 @@ export const ModernHeader: React.FC<ModernHeaderProps> = ({ config }) => {
   const { themeConfig } = useAbzuTheme();
   const headerSlotContent = useHeaderSlotContent();
   const getLastMapLocation = useLastMapLocation();
+  const getLastReportsLocation = useLastReportsLocation();
 
-  /* Stop places and parent stop places share one dirty flag and one route
-     prefix; groups have their own of each. Both have to be consulted, or
-     leaving a half-edited group discards it without asking. */
-  const stopHasBeenModified = useSelector(
-    (state: any) => state.stopPlace.stopHasBeenModified,
-  );
-  const groupHasBeenModified = useSelector(
-    (state: any) => state.stopPlacesGroup.isModified,
-  );
-  const pathname = useSelector((state: any) => state.router.location.pathname);
+  const navigate = useNavigate();
+  const confirmLeave = useConfirmLeave();
 
-  const isDisplayingReports = pathname === `/${AppRoutes.REPORTS}`;
-  const isEditingStopPlace = pathname.includes(`/${AppRoutes.STOP_PLACE}/`);
-  const isEditingGroup = pathname.includes(
-    `/${AppRoutes.GROUP_OF_STOP_PLACE}/`,
-  );
-
-  const hasUnsavedChanges =
-    (isEditingStopPlace && stopHasBeenModified) ||
-    (isEditingGroup && groupHasBeenModified);
+  const isDisplayingReports = useIsReportsRoute();
   const preferredName = useSelector((state: any) => state.user.preferredName);
-
-  const [isConfirmDialogOpen, setIsConfirmDialogOpen] = React.useState(false);
-  const [actionOnDone, setActionOnDone] = React.useState<string>("GoToMain");
-
-  const handleConfirmChangeRoute = (nextAction: () => void, action: string) => {
-    if (!hasUnsavedChanges) {
-      nextAction();
-      return;
-    }
-    setIsConfirmDialogOpen(true);
-    setActionOnDone(action);
-  };
-
-  const handleConfirm = () => {
-    setIsConfirmDialogOpen(false);
-
-    switch (actionOnDone) {
-      case "GoToMain":
-        goToMain();
-        break;
-      case "GoToReports":
-        goToReports();
-        break;
-      case "ReturnToMap":
-        returnToMap();
-        break;
-      default:
-        break;
-    }
-  };
 
   const goToMain = () => {
     dispatch(UserActions.navigateTo("/", ""));
@@ -123,20 +81,23 @@ export const ModernHeader: React.FC<ModernHeaderProps> = ({ config }) => {
 
   /* Switching between the map and Reports is a tab change, not "go home":
      pushing the route directly skips the NAVIGATE_TO reset, so the map
-     position and the open stop place or group survive the round trip. */
+     position and the open stop place or group survive the round trip. The
+     router adds the deployment base path to the target. */
   const goToReports = () => {
-    dispatch(push(import.meta.env.BASE_URL + AppRoutes.REPORTS));
+    // Back to the last report search, not a blank Reports page (F-65).
+    navigate(getLastReportsLocation());
   };
 
   const returnToMap = () => {
-    dispatch(push(getLastMapLocation()));
+    navigate(getLastMapLocation());
   };
 
   const handleLogin = () => {
     if (auth) {
       sessionStorage.setItem(
         "redirectAfterLogin",
-        window.location.pathname + window.location.search,
+        stripBasePath(window.location.pathname, import.meta.env.BASE_URL) +
+          window.location.search,
       );
       auth.login();
     }
@@ -149,7 +110,7 @@ export const ModernHeader: React.FC<ModernHeaderProps> = ({ config }) => {
   };
 
   const title = formatMessage({ id: "_title" });
-  const logo = themeConfig?.assets?.logo || "/logo.png";
+  const logo = resolveThemeAssetUrl(themeConfig?.assets?.logo || "/logo.png");
   const logoHeight = themeConfig?.assets?.logoHeight;
 
   return (
@@ -171,7 +132,7 @@ export const ModernHeader: React.FC<ModernHeaderProps> = ({ config }) => {
             <AppLogo
               logo={logo}
               logoHeight={logoHeight}
-              onClick={() => handleConfirmChangeRoute(goToMain, "GoToMain")}
+              onClick={() => confirmLeave(goToMain)}
               isMobile={isMobile}
             />
           </Box>
@@ -214,27 +175,10 @@ export const ModernHeader: React.FC<ModernHeaderProps> = ({ config }) => {
         </Toolbar>
 
         <NavigationLine
-          onReturnToMap={() =>
-            handleConfirmChangeRoute(returnToMap, "ReturnToMap")
-          }
-          onNavigateToReports={() =>
-            handleConfirmChangeRoute(goToReports, "GoToReports")
-          }
+          onReturnToMap={() => confirmLeave(returnToMap)}
+          onNavigateToReports={() => confirmLeave(goToReports)}
         />
       </AppBar>
-
-      <ConfirmDialog
-        open={isConfirmDialogOpen}
-        handleClose={() => setIsConfirmDialogOpen(false)}
-        handleConfirm={handleConfirm}
-        messagesById={{
-          title: "discard_changes_title",
-          body: "discard_changes_body",
-          confirm: "discard_changes_confirm",
-          cancel: "discard_changes_cancel",
-        }}
-        intl={{ formatMessage }}
-      />
     </>
   );
 };

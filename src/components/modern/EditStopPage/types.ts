@@ -12,6 +12,8 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
+import type { Ref } from "react";
+import { AvailabilityConditionRow } from "../../../models/availabilityCondition";
 import { ElementChangeStatus } from "../Shared/ElementStatus";
 
 // --- Core domain types ---
@@ -57,20 +59,47 @@ export interface Quay {
   facilities?: any[];
 }
 
+export interface CapacityEntry {
+  id?: string;
+  parkingVehicleType: string | null;
+  parkingUserType: string | null;
+  parkingStayType: string | null;
+  numberOfSpaces: number | string | null;
+  numberOfSpacesWithRechargePoint: number | string | null;
+  isNew?: boolean;
+}
+
+export interface CycleStorageEntry {
+  id?: string;
+  cycleStorageType?: string | null;
+  numberOfSpaces?: number | string | null;
+}
+
 export interface Parking {
   id?: string;
   name?: string;
   parkingType?: string;
+  hasFullFieldSet?: boolean;
+  isForPedalCycle?: boolean;
   parkingLayout?: string;
   parkingPaymentProcess?: string[];
+  paymentMethods?: string[];
   rechargingAvailable?: boolean | null;
   secure?: boolean | null;
   lighting?: string | null;
-  totalCapacity?: number | string;
+  covered?: string | null;
+  organisationRef?: string | null;
+  organisationRefChanged?: boolean;
+  totalCapacity?: number | string | null;
   parkingVehicleTypes?: string[];
-  numberOfSpaces?: number | string;
-  numberOfSpacesWithRechargePoint?: number | string;
-  numberOfSpacesForRegisteredDisabledUserType?: number | string;
+  capacityEntries?: CapacityEntry[];
+  parkingProperties?: { spaces?: Partial<CapacityEntry>[] | null }[] | null;
+  /** Every equipment kind as loaded. The editor changes cycle storage only. */
+  placeEquipments?: {
+    id?: string;
+    cycleStorageEquipment?: CycleStorageEntry[] | null;
+  } | null;
+  placeEquipmentsChanged?: boolean;
   hasExpired?: boolean;
   validBetween?: ValidBetween;
   accessibilityAssessment?: {
@@ -79,14 +108,30 @@ export interface Parking {
     };
   };
   notSaved?: boolean;
+  availabilityConditions?: AvailabilityConditionRow[];
+  availabilityConditionsChanged?: boolean;
 }
 
 export interface StopPlace {
+  /** Behind the StopPlaceUrl feature flag. */
+  url?: string | null;
+  /** Stop-level codes, shown when enabled in the settings. */
+  publicCode?: string;
+  privateCode?: string;
   id?: string;
   name: string;
   description?: string;
   stopPlaceType?: string;
-  submode?: string;
+  submode?: string | null;
+  /** Tiamat's per-stop (or, for a new stop, per-location) permissions. */
+  permissions?: {
+    canEdit?: boolean;
+    canDelete?: boolean;
+    allowedStopPlaceTypes?: string[];
+    bannedStopPlaceTypes?: string[];
+    allowedSubmodes?: string[];
+    bannedSubmodes?: string[];
+  };
   quays?: Quay[];
   parking?: Parking[];
   tags?: Tag[];
@@ -121,7 +166,7 @@ export interface StopPlaceGeneralSectionProps {
   onNameChange: (value: string) => void;
   onDescriptionChange: (value: string) => void;
   /** Single atomic modality change — sets stop type + submode together. */
-  onModalityChange: (stopPlaceType: string, submode: string) => void;
+  onModalityChange: (stopPlaceType: string, submode: string | null) => void;
   onWeightingChange: (value: string) => void;
   version?: number;
   onOpenVersions: () => void;
@@ -130,9 +175,27 @@ export interface StopPlaceGeneralSectionProps {
   onOpenAltNames: () => void;
 }
 
+/** Which element lists of the stop panel are open. */
+export interface OpenLists {
+  quays: boolean;
+  parking: boolean;
+}
+
+/** The element row the stop panel scrolls into view after Back. */
+export interface ReturnTarget {
+  type: "quay" | "parking";
+  index: number;
+}
+
 export interface QuaysSectionProps {
   quays: Quay[];
   canEdit: boolean;
+  /** Controlled by EditStopPage so the list survives a visit to a quay panel. */
+  expanded: boolean;
+  onExpandedChange: (expanded: boolean) => void;
+  /** Index of the quay row to scroll into view once, or null. */
+  scrollToIndex?: number | null;
+  onScrolled?: () => void;
   onDeleteQuay: (index: number) => void;
   onNavigateToQuay: (index: number) => void;
 }
@@ -144,6 +207,8 @@ export interface QuayItemProps {
   focused: boolean;
   onDelete: () => void;
   onNavigate: () => void;
+  /** Receives the row element, so the section can scroll it into view. */
+  rowRef?: Ref<HTMLDivElement>;
   /** Pending-change state; `deleted` renders a non-interactive ghost row */
   status?: ElementChangeStatus;
 }
@@ -151,6 +216,12 @@ export interface QuayItemProps {
 export interface ParkingSectionProps {
   parking: Parking[];
   canEdit: boolean;
+  /** Controlled by EditStopPage so the list survives a visit to a parking panel. */
+  expanded: boolean;
+  onExpandedChange: (expanded: boolean) => void;
+  /** Index of the parking row to scroll into view once, or null. */
+  scrollToIndex?: number | null;
+  onScrolled?: () => void;
   onDeleteParking: (index: number) => void;
   onNavigateToParking: (index: number) => void;
 }
@@ -162,6 +233,8 @@ export interface ParkingItemProps {
   focused: boolean;
   onDelete: () => void;
   onNavigate: () => void;
+  /** Receives the row element, so the section can scroll it into view. */
+  rowRef?: Ref<HTMLDivElement>;
   /** Pending-change state; `deleted` renders a non-interactive ghost row */
   status?: ElementChangeStatus;
 }
@@ -172,7 +245,6 @@ export interface QuayPanelProps {
   canEdit: boolean;
   onBack: () => void;
   onDelete: (index: number) => void;
-  onSave: () => void;
   onPublicCodeChange: (index: number, value: string) => void;
   onPrivateCodeChange: (index: number, value: string) => void;
   onDescriptionChange: (index: number, value: string) => void;
@@ -196,6 +268,12 @@ export interface StopPlaceViewProps {
   /** Index of the selected editor tab; owned by EditStopPage. */
   activeTab: number;
   onTabChange: (tabIndex: number) => void;
+  /** Open state of the quay and parking lists; owned by EditStopPage. */
+  openLists: OpenLists;
+  onOpenListsChange: (lists: Partial<OpenLists>) => void;
+  /** The element row to scroll into view after Back, or null. */
+  returnTarget: ReturnTarget | null;
+  onReturnTargetScrolled: () => void;
   canEdit: boolean;
   canDelete: boolean;
   isModified: boolean;
@@ -205,7 +283,7 @@ export interface StopPlaceViewProps {
   onDeleteParking: (index: number) => void;
   onNameChange: (value: string) => void;
   onDescriptionChange: (value: string) => void;
-  onSubmodeChange: (stopPlaceType: string, submode: string) => void;
+  onSubmodeChange: (stopPlaceType: string, submode: string | null) => void;
   onWeightingChange: (value: string) => void;
   onOpenSaveDialog: () => void;
   onOpenUndoDialog: () => void;
@@ -232,7 +310,7 @@ export interface StopPlaceDialogsProps {
   versionsDialogOpen: boolean;
   versions: any[];
   versionsLoading: boolean;
-  handleSave: (userInput: any) => void;
+  handleSave: (userInput: { comment: string }) => Promise<void>;
   handleCloseSaveDialog: () => void;
   handleGoBack: () => void;
   handleCancelGoBack: () => void;
@@ -290,7 +368,7 @@ export interface UseEditStopPageReturn {
   // Dialog handlers
   handleOpenSaveDialog: () => void;
   handleCloseSaveDialog: () => void;
-  handleSave: (userInput: any) => void;
+  handleSave: (userInput: { comment: string }) => Promise<void>;
   handleAllowUserToGoBack: () => void;
   handleGoBack: () => void;
   handleCancelGoBack: () => void;
@@ -324,7 +402,7 @@ export interface UseEditStopPageReturn {
   handleNameChange: (value: string) => void;
   handleDescriptionChange: (value: string) => void;
   handleTypeChange: (type: string) => void;
-  handleSubmodeChange: (stopPlaceType: string, submode: string) => void;
+  handleSubmodeChange: (stopPlaceType: string, submode: string | null) => void;
   handleWeightingChange: (value: string) => void;
   handleAddTag: (idReference: string, name: string, comment: string) => any;
   handleGetTags: (idReference: string) => any;

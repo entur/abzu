@@ -12,10 +12,10 @@
  * See the Licence for the specific language governing permissions and
  * limitations under the Licence. */
 
-import AccessibleIcon from "@mui/icons-material/Accessible";
-import LocalParkingIcon from "@mui/icons-material/LocalParking";
+import AddCircleIcon from "@mui/icons-material/AddCircle";
 import {
   Box,
+  Button,
   Checkbox,
   FormControl,
   FormControlLabel,
@@ -33,19 +33,21 @@ import { StopPlaceActions } from "../../../../actions";
 import { LightingEnum } from "../../../../models/Lighting";
 import { parkingLayouts } from "../../../../models/parkingLayout";
 import { parkingPaymentProcesses } from "../../../../models/parkingPaymentProcess";
+import { paymentMethods } from "../../../../models/paymentMethod";
 import { useAppDispatch } from "../../../../store/hooks";
 import { Parking } from "../types";
+import { CapacityEntryRow } from "./CapacityEntryRow";
 
 interface ParkAndRideFieldsProps {
   parking: Parking;
   parkingIndex: number;
   canEdit: boolean;
   fieldDisabled: boolean;
-  derivedCapacity: number;
+  derivedCapacity: number | null;
 }
 
 /**
- * All Park-and-Ride–specific fields: layout, payment process, capacity, recharging, accessibility.
+ * All Park-and-Ride–specific fields: layout, payment process, payment methods, capacity, recharging, accessibility.
  * Extracted from ParkingPanel to keep that component within the file size limit.
  */
 export const ParkAndRideFields: React.FC<ParkAndRideFieldsProps> = ({
@@ -67,9 +69,13 @@ export const ParkAndRideFields: React.FC<ParkAndRideFieldsProps> = ({
     <>
       {/* Layout */}
       <FormControl fullWidth size="small" disabled={fieldDisabled}>
-        <InputLabel>{formatMessage({ id: "parking_layout" })}</InputLabel>
+        <InputLabel shrink>
+          {formatMessage({ id: "parking_layout" })}
+        </InputLabel>
         <Select
           value={parking.parkingLayout || ""}
+          displayEmpty
+          notched
           label={formatMessage({ id: "parking_layout" })}
           renderValue={(selected: string) =>
             selected ? (
@@ -125,9 +131,13 @@ export const ParkAndRideFields: React.FC<ParkAndRideFieldsProps> = ({
       />
 
       <FormControl fullWidth size="small" disabled={fieldDisabled}>
-        <InputLabel>{formatMessage({ id: "parking_lighting" })}</InputLabel>
+        <InputLabel shrink>
+          {formatMessage({ id: "parking_lighting" })}
+        </InputLabel>
         <Select
           value={parking.lighting || ""}
+          displayEmpty
+          notched
           label={formatMessage({ id: "parking_lighting" })}
           renderValue={(selected: string) =>
             selected ? (
@@ -136,7 +146,7 @@ export const ParkAndRideFields: React.FC<ParkAndRideFieldsProps> = ({
                 defaultMessage: selected,
               })
             ) : (
-              <em>—</em>
+              <em>{formatMessage({ id: "parking_lighting_undefined" })}</em>
             )
           }
           onChange={(e) =>
@@ -148,6 +158,9 @@ export const ParkAndRideFields: React.FC<ParkAndRideFieldsProps> = ({
             )
           }
         >
+          <MenuItem value="">
+            <em>{formatMessage({ id: "parking_lighting_undefined" })}</em>
+          </MenuItem>
           {Object.values(LightingEnum).map((value) => (
             <MenuItem key={value} value={value}>
               {formatMessage({
@@ -173,7 +186,14 @@ export const ParkAndRideFields: React.FC<ParkAndRideFieldsProps> = ({
               ? formatMessage({ id: "parking_payment_process_undefined" })
               : selected
                   .map((k) =>
-                    formatMessage({ id: `parking_payment_process_${k}` }),
+                    // defaultMessage falls back to the raw enum value so a
+                    // stop place holding a value with no translated label
+                    // still renders something readable instead of an empty
+                    // string.
+                    formatMessage({
+                      id: `parking_payment_process_${k}`,
+                      defaultMessage: k,
+                    }),
                   )
                   .join(", ")
           }
@@ -197,6 +217,7 @@ export const ParkAndRideFields: React.FC<ParkAndRideFieldsProps> = ({
               <ListItemText
                 primary={formatMessage({
                   id: `parking_payment_process_${key}`,
+                  defaultMessage: key,
                 })}
                 secondary={
                   key === "payByPrepaidToken"
@@ -211,65 +232,89 @@ export const ParkAndRideFields: React.FC<ParkAndRideFieldsProps> = ({
         </Select>
       </FormControl>
 
+      {/* Payment methods (multi-select) */}
+      <FormControl fullWidth size="small" disabled={fieldDisabled}>
+        <InputLabel>
+          {formatMessage({ id: "parking_payment_methods" })}
+        </InputLabel>
+        <Select
+          multiple
+          value={parking.paymentMethods || []}
+          label={formatMessage({ id: "parking_payment_methods" })}
+          renderValue={(selected: string[]) =>
+            selected.length === 0
+              ? formatMessage({ id: "parking_payment_methods_undefined" })
+              : selected
+                  .map((k) =>
+                    // defaultMessage falls back to the raw enum value so a
+                    // stop place holding a value with no translated label
+                    // still renders something readable instead of an empty
+                    // string.
+                    formatMessage({
+                      id: `parking_payment_methods_${k}`,
+                      defaultMessage: k,
+                    }),
+                  )
+                  .join(", ")
+          }
+          onChange={(e) =>
+            dispatch(
+              StopPlaceActions.changeParkingPaymentMethods(
+                parkingIndex,
+                e.target.value as string[],
+              ),
+            )
+          }
+        >
+          {paymentMethods.map((key) => (
+            <MenuItem key={key} value={key}>
+              <Checkbox
+                checked={(parking.paymentMethods || []).indexOf(key) > -1}
+                size="small"
+              />
+              <ListItemText
+                primary={formatMessage({
+                  id: `parking_payment_methods_${key}`,
+                  defaultMessage: key,
+                })}
+              />
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+
       {/* Capacity */}
       <Box>
         <Typography variant="caption" color="text.secondary">
           {formatMessage({
             id: "parking_parkAndRide_capacity_sub_header",
           })}{" "}
-          ({derivedCapacity})
+          ({derivedCapacity ?? formatMessage({ id: "not_assigned" })})
         </Typography>
 
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 1 }}>
-          <LocalParkingIcon fontSize="small" color="action" />
-          <TextField
-            label={formatMessage({ id: "parking_number_of_spaces" })}
-            value={
-              parking.numberOfSpaces !== undefined
-                ? String(parking.numberOfSpaces)
-                : ""
-            }
-            onChange={(e) => {
-              const val = Math.max(0, Number(e.target.value));
-              dispatch(
-                StopPlaceActions.changeParkingNumberOfSpaces(parkingIndex, val),
-              );
-            }}
-            disabled={fieldDisabled}
-            size="small"
-            type="number"
-            fullWidth
-            slotProps={{ htmlInput: { min: 0 } }}
-          />
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, mt: 1 }}>
+          {(parking.capacityEntries ?? []).map((entry, entryIndex) => (
+            <CapacityEntryRow
+              key={entryIndex}
+              entry={entry}
+              parkingIndex={parkingIndex}
+              entryIndex={entryIndex}
+              disabled={fieldDisabled}
+              rechargingAvailable={!!parking.rechargingAvailable}
+            />
+          ))}
         </Box>
-
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 1 }}>
-          <AccessibleIcon fontSize="small" color="action" />
-          <TextField
-            label={formatMessage({
-              id: "parking_number_of_spaces_for_registered_disabled_user_type",
-            })}
-            value={
-              parking.numberOfSpacesForRegisteredDisabledUserType !== undefined
-                ? String(parking.numberOfSpacesForRegisteredDisabledUserType)
-                : ""
-            }
-            onChange={(e) => {
-              const val = Math.max(0, Number(e.target.value));
-              dispatch(
-                StopPlaceActions.changeParkingNumberOfSpacesForRegisteredDisabledUserType(
-                  parkingIndex,
-                  val,
-                ),
-              );
-            }}
-            disabled={fieldDisabled}
-            size="small"
-            type="number"
-            fullWidth
-            slotProps={{ htmlInput: { min: 0 } }}
-          />
-        </Box>
+        <Button
+          startIcon={<AddCircleIcon />}
+          disabled={fieldDisabled}
+          onClick={() =>
+            dispatch(StopPlaceActions.addParkingCapacityEntry(parkingIndex))
+          }
+          size="small"
+          sx={{ mt: 1 }}
+        >
+          {formatMessage({ id: "parking_capacity_entry_add" })}
+        </Button>
       </Box>
 
       {/* Recharging */}
@@ -289,14 +334,21 @@ export const ParkAndRideFields: React.FC<ParkAndRideFieldsProps> = ({
           control={
             <Switch
               checked={!!parking.rechargingAvailable}
-              onChange={(e) =>
+              onChange={(e) => {
                 dispatch(
                   StopPlaceActions.changeParkingRechargingAvailable(
                     parkingIndex,
                     e.target.checked,
                   ),
-                )
-              }
+                );
+                if (!e.target.checked) {
+                  dispatch(
+                    StopPlaceActions.clearParkingRechargePointCounts(
+                      parkingIndex,
+                    ),
+                  );
+                }
+              }}
               disabled={fieldDisabled}
               size="small"
             />
@@ -306,32 +358,6 @@ export const ParkAndRideFields: React.FC<ParkAndRideFieldsProps> = ({
               ? "parking_recharging_available_true"
               : "parking_recharging_available_false",
           })}
-        />
-
-        <TextField
-          label={formatMessage({
-            id: "parking_number_of_spaces_with_recharge_point",
-          })}
-          value={
-            parking.numberOfSpacesWithRechargePoint !== undefined
-              ? String(parking.numberOfSpacesWithRechargePoint)
-              : ""
-          }
-          onChange={(e) => {
-            const val = Math.max(0, Number(e.target.value));
-            dispatch(
-              StopPlaceActions.changeParkingNumberOfSpacesWithRechargePoint(
-                parkingIndex,
-                val,
-              ),
-            );
-          }}
-          disabled={!parking.rechargingAvailable || fieldDisabled}
-          size="small"
-          type="number"
-          fullWidth
-          slotProps={{ htmlInput: { min: 0 } }}
-          sx={{ mt: 1 }}
         />
       </Box>
 
@@ -359,9 +385,6 @@ export const ParkAndRideFields: React.FC<ParkAndRideFieldsProps> = ({
               )
             }
           >
-            <MenuItem value="">
-              <em>—</em>
-            </MenuItem>
             {STEP_FREE_VALUES.map((v) => (
               <MenuItem key={v} value={v}>
                 {formatMessage({

@@ -40,12 +40,17 @@ import {
 } from "./components";
 import { useEditStopPage } from "./hooks/useEditStopPage";
 import { DEFAULT_STOP_PLACE_TAB } from "./stopPlaceTabs";
-import { EditStopPageProps } from "./types";
+import { EditStopPageProps, OpenLists, ReturnTarget } from "./types";
 import { appChromeTop, belowAppChromeHeight } from "../Header/headerMetrics";
+import { getModalityAllowance } from "../Shared/StopNameAndType";
+import { StopStatusBanner } from "../Shared/StopStatus";
 
 const DRAWER_WIDTH_DESKTOP = 450;
 const DRAWER_WIDTH_TABLET = 380;
 const DRAWER_WIDTH_MOBILE = "100%";
+/** The tab that renders the quay and parking lists. */
+const LISTS_TAB = 0;
+const ALL_LISTS_CLOSED: OpenLists = { quays: false, parking: false };
 
 type View =
   | { type: "stopPlace" }
@@ -76,6 +81,10 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
   /* Owned here rather than in StopPlaceView so a collapsed shortcut can select a
    * tab and expand the panel in one action. */
   const [activeTab, setActiveTab] = useState(DEFAULT_STOP_PLACE_TAB);
+  /* Owned here too: StopPlaceView unmounts while a quay or parking panel shows,
+   * so state held in the lists would reset to closed on every Back. */
+  const [openLists, setOpenLists] = useState<OpenLists>(ALL_LISTS_CLOSED);
+  const [returnTarget, setReturnTarget] = useState<ReturnTarget | null>(null);
   const [wizardConfirmed, setWizardConfirmed] = useState(false);
 
   const focusedElement = useAppSelector(
@@ -129,6 +138,7 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
    * instead of in a dialog floating over a collapsed bar.
    */
   const handleOpenTab = useCallback((tabIndex: number) => {
+    setReturnTarget(null);
     setActiveTab(tabIndex);
     /* Keep the same object when already on the stop place view, so re-selecting
        the current tab doesn't trigger a pointless re-render. */
@@ -146,6 +156,37 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
     dispatch(StopPlaceActions.setElementFocus(-1, "quay"));
     setView({ type: "stopPlace" });
   }, [dispatch]);
+
+  /**
+   * The back arrow of a quay or parking panel. It opens the list of the element
+   * and, when the lists are on screen, scrolls the element's row into view.
+   * Delete and Discard use handleBackToStopPlace: they remove an element, so an
+   * index taken before the removal could point at a different row.
+   */
+  const handleBackFromElement = useCallback(
+    (target: ReturnTarget) => {
+      handleBackToStopPlace();
+      setOpenLists((current) => ({
+        ...current,
+        [target.type === "quay" ? "quays" : "parking"]: true,
+      }));
+      setReturnTarget(activeTab === LISTS_TAB ? target : null);
+    },
+    [handleBackToStopPlace, activeTab],
+  );
+
+  const handleOpenListsChange = useCallback((lists: Partial<OpenLists>) => {
+    setOpenLists((current) => ({ ...current, ...lists }));
+  }, []);
+
+  const handleReturnTargetScrolled = useCallback(() => {
+    setReturnTarget(null);
+  }, []);
+
+  const handleTabChange = useCallback((tabIndex: number) => {
+    setReturnTarget(null);
+    setActiveTab(tabIndex);
+  }, []);
 
   const {
     stopPlace,
@@ -191,7 +232,6 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
     handleCloseVersionsDialog,
     handleNameChange,
     handleDescriptionChange,
-    handleTypeChange,
     handleSubmodeChange,
     handleWeightingChange,
     handleAddTag,
@@ -215,7 +255,18 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
   const currentStopId = stopPlace?.id;
   useEffect(() => {
     setView({ type: "stopPlace" });
+    setOpenLists(ALL_LISTS_CLOSED);
+    setReturnTarget(null);
   }, [currentStopId]);
+
+  // Discard can remove the element a panel shows (an unsaved quay or
+  // parking); go back to the stop instead of rendering an empty panel.
+  const isShownElementMissing =
+    (view.type === "quay" && !stopPlace?.quays?.[view.index]) ||
+    (view.type === "parking" && !stopPlace?.parking?.[view.index]);
+  useEffect(() => {
+    if (isShownElementMissing) handleBackToStopPlace();
+  }, [isShownElementMissing, handleBackToStopPlace]);
 
   if (!stopPlace) return null;
 
@@ -243,36 +294,62 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
     handleBackToStopPlace();
   };
 
+  /* The whole stop is saved as one version, so quay and parking views use the
+     stop's own Discard/Save, not a panel button that looked element-scoped
+     (F-24). Deactivating the stop isn't offered next to "Delete quay".
+     The stop's status banner comes along, so a quay of an older version says
+     so too (F-96). */
+  const withStopActions = (panel: React.ReactNode) => (
+    <Box sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
+      <StopStatusBanner stopPlace={stopPlace} />
+      <Box sx={{ flex: 1, minHeight: 0 }}>{panel}</Box>
+      <StopPlaceActionBar
+        withDivider
+        stopPlace={stopPlace}
+        canEdit={canEdit}
+        canDelete={canDelete}
+        showTerminate={false}
+        isModified={isModified}
+        onOpenTerminateDialog={handleOpenTerminateDialog}
+        onOpenUndoDialog={handleOpenUndoDialog}
+        onOpenSaveDialog={handleOpenSaveDialog}
+      />
+    </Box>
+  );
+
   const renderDrawerContent = () => {
     if (view.type === "quay") {
-      return (
+      return withStopActions(
         <QuayPanel
           quayIndex={view.index}
           stopPlace={stopPlace}
           canEdit={canEdit}
-          onBack={handleBackToStopPlace}
+          onBack={() =>
+            handleBackFromElement({ type: "quay", index: view.index })
+          }
           onDelete={handleDeleteQuay}
-          onSave={handleOpenSaveDialog}
           onPublicCodeChange={handleQuayPublicCodeChange}
           onPrivateCodeChange={handleQuayPrivateCodeChange}
           onDescriptionChange={handleQuayDescriptionChange}
           onCompassBearingChange={handleQuayCompassBearingChange}
-        />
+        />,
       );
     }
 
     if (view.type === "parking") {
-      return (
+      return withStopActions(
         <ParkingPanel
           parkingIndex={view.index}
           stopPlace={stopPlace}
           canEdit={canEdit}
-          onBack={handleBackToStopPlace}
+          onBack={() =>
+            handleBackFromElement({ type: "parking", index: view.index })
+          }
           onDelete={handleDeleteParking}
           onNameChange={handleParkingNameChange}
           onTypeChange={handleParkingTypeChange}
           onCapacityChange={handleParkingCapacityChange}
-        />
+        />,
       );
     }
 
@@ -281,7 +358,11 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
         stopPlace={stopPlace}
         stopName={stopName}
         activeTab={activeTab}
-        onTabChange={setActiveTab}
+        onTabChange={handleTabChange}
+        openLists={openLists}
+        onOpenListsChange={handleOpenListsChange}
+        returnTarget={returnTarget}
+        onReturnTargetScrolled={handleReturnTargetScrolled}
         canEdit={canEdit}
         canDelete={canDelete}
         isModified={isModified}
@@ -401,9 +482,11 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
       {/* New stop wizard — shown automatically when a freshly placed stop loads */}
       <NewStopWizard
         open={!!stopPlace.isNewStop && !wizardConfirmed}
+        allowance={getModalityAllowance(stopPlace.permissions)}
         onConfirm={(name, stopType) => {
           handleNameChange(name);
-          handleTypeChange(stopType);
+          // Sets type, transportMode and submode together (F-15b).
+          handleSubmodeChange(stopType, null);
           setWizardConfirmed(true);
         }}
         onCancel={handleGoBack}

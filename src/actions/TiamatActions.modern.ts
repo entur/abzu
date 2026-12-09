@@ -41,7 +41,6 @@ export {
   getLocationPermissionsForCoordinates,
   getMergeInfoForStops,
   getNeighbourStopPlaceQuays,
-  getNeighbourStops,
   getParkingForMultipleStopPlaces,
   getStopPlaceAndPathLinkByVersion,
   getStopPlaceById,
@@ -67,6 +66,8 @@ export {
 
 import { createApolloThunk, createThunk } from ".";
 import { getTiamatClient } from "../graphql/clients";
+import { neighbourStopsQuery } from "../graphql/Tiamat/neighbourStops";
+import { getPurposeOfGroupingQuery } from "../graphql/Tiamat/queries";
 import { stopPlaceWithAll } from "../graphql/Tiamat/stopPlaceWithAll";
 import type { AppDispatch, RootState } from "../store/store";
 import { getContext } from "./TiamatActions";
@@ -81,25 +82,79 @@ import * as types from "./Types";
  * first load and when navigating between stops (where the old stop is still
  * present in Redux state).
  *
- * @param networkOnly - Force a network request even if cached data is
- * available. Pass true after any mutation (save, delete, terminate) to ensure
- * stale Apollo cache entries are bypassed. Default false uses cache-first so
- * navigating back to a recently viewed stop is instant.
+ * Always network-only: merge, move and detach mutations run with no-cache, so
+ * a cached copy of an affected stop is stale the moment they succeed. Serving
+ * it would show quays on two stops, or an expired stop as active.
  */
 export const getStopPlaceWithAll =
-  (id: string, networkOnly = false) =>
+  (id: string) =>
   async (dispatch: AppDispatch, getState: () => RootState): Promise<any> => {
     dispatch(createThunk(types.SET_STOP_PLACE_LOADING, true));
 
     const payload = {
       query: stopPlaceWithAll,
-      fetchPolicy: (networkOnly ? "network-only" : "cache-first") as
-        "network-only" | "cache-first",
+      fetchPolicy: "network-only" as const,
       variables: { id },
       context: await getContext((getState() as any).user.auth),
     };
 
-    return (getTiamatClient() as any).query(payload).then((result: any) => {
+    return (getTiamatClient() as any)
+      .query(payload)
+      .then((result: any) => {
+        dispatch(
+          createApolloThunk(
+            types.APOLLO_QUERY_RESULT,
+            result,
+            payload.query,
+            payload.variables,
+          ),
+        );
+        return result;
+      })
+      .catch((error: unknown) => {
+        dispatch(createThunk(types.SET_STOP_PLACE_LOADING, false));
+        throw error;
+      });
+  };
+
+interface MapBounds {
+  getSouthWest: () => { lat: number; lng: number };
+  getNorthEast: () => { lat: number; lng: number };
+}
+
+/**
+ * The stops in the map's bounds, except the open one. Same as the legacy
+ * getNeighbourStops, but with the modern query, which names multimodal
+ * children (F-48).
+ */
+export const getNeighbourStops =
+  (
+    ignoreStopPlaceId: string | undefined,
+    bounds: MapBounds,
+    includeExpired?: boolean,
+  ) =>
+  async (dispatch: AppDispatch, getState: () => RootState): Promise<any> => {
+    dispatch({ type: "MAP_QUERY_START" });
+
+    const southWest = bounds.getSouthWest();
+    const northEast = bounds.getNorthEast();
+    const payload = {
+      fetchPolicy: "network-only" as const,
+      query: neighbourStopsQuery,
+      variables: {
+        includeExpired,
+        // Legacy sends the id as a string, "undefined" included; keep it.
+        ignoreStopPlaceId: `${ignoreStopPlaceId}`,
+        latMin: southWest.lat,
+        latMax: northEast.lat,
+        lonMin: southWest.lng,
+        lonMax: northEast.lng,
+      },
+      context: await getContext((getState() as any).user.auth),
+    };
+
+    try {
+      const result = await (getTiamatClient() as any).query(payload);
       dispatch(
         createApolloThunk(
           types.APOLLO_QUERY_RESULT,
@@ -109,5 +164,30 @@ export const getStopPlaceWithAll =
         ),
       );
       return result;
+    } finally {
+      dispatch({ type: "MAP_QUERY_END" });
+    }
+  };
+
+export interface PurposeOfGroupingOption {
+  id: string;
+  name?: { value?: string };
+}
+
+/**
+ * The purposes a group of stop places can have (Tiamat's code list), for the
+ * group editor's required "Formål med gruppering" select. Read-only, so it
+ * doesn't go through Redux.
+ */
+export const getPurposeOfGroupingOptions =
+  () =>
+  async (
+    _dispatch: AppDispatch,
+    getState: () => RootState,
+  ): Promise<PurposeOfGroupingOption[]> => {
+    const result = await (getTiamatClient() as any).query({
+      query: getPurposeOfGroupingQuery,
+      context: await getContext((getState() as any).user.auth),
     });
+    return (result?.data?.purposeOfGrouping ?? []) as PurposeOfGroupingOption[];
   };

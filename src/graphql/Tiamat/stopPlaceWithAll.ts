@@ -399,12 +399,18 @@ const verboseParkingFragment = gql`
       toDate
     }
     parkingLayout
+    parkingType
     parkingPaymentProcess
+    paymentMethods
     rechargingAvailable
     secure
     lighting
+    covered
+    organisationRef
     parkingProperties {
+      id
       spaces {
+        id
         parkingUserType
         parkingVehicleType
         parkingStayType
@@ -414,6 +420,63 @@ const verboseParkingFragment = gql`
     }
     accessibilityAssessment {
       ...AccessibilityAssessment
+    }
+    availabilityConditions {
+      dayTypeRef
+      isAvailable
+      startTime
+      endTime
+      dayOffset
+    }
+    placeEquipments {
+      id
+      generalSign {
+        id
+        signContentType
+        privateCode {
+          type
+          value
+        }
+        content {
+          value
+          lang
+        }
+      }
+      waitingRoomEquipment {
+        id
+        seats
+        heated
+        stepFree
+      }
+      sanitaryEquipment {
+        id
+        numberOfToilets
+        gender
+        sanitaryFacilityList
+      }
+      ticketingEquipment {
+        id
+        ticketOffice
+        ticketMachines
+        ticketCounter
+        numberOfMachines
+        audioInterfaceAvailable
+        tactileInterfaceAvailable
+        inductionLoops
+        lowCounterAccess
+        wheelchairSuitable
+      }
+      cycleStorageEquipment {
+        id
+        numberOfSpaces
+        cycleStorageType
+      }
+      shelterEquipment {
+        id
+        seats
+        stepFree
+        enclosed
+      }
     }
   }
   ${accessibilityAssessmentFragment}

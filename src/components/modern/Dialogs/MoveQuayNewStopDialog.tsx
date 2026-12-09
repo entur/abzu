@@ -33,12 +33,17 @@ import {
 import { useEffect, useState } from "react";
 import { useIntl } from "react-intl";
 import { UserActions } from "../../../actions";
-import {
-  getStopPlaceWithAll,
-  moveQuaysToNewStop,
-} from "../../../actions/TiamatActions.modern";
-import * as types from "../../../actions/Types";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
+import {
+  getModalityAllowance,
+  isModalityAllowed,
+  isStopPlaceTypeValid,
+  StopNameAndTypeFields,
+  useHiddenStopTypes,
+} from "../Shared/StopNameAndType";
+import { DialogErrorAlert } from "./DialogErrorAlert";
+import { useDialogMutation } from "./hooks/useDialogMutation";
+import { useMoveQuaysToNewStop } from "./hooks/useMoveQuaysToNewStop";
 
 interface SelectableQuay {
   id: string;
@@ -49,7 +54,8 @@ interface SelectableQuay {
 /**
  * Dialog for moving one or more quays out of the current stop into a brand-new stop place.
  * Triggered from QuayPopup "Move to New Stop Place" → UserActions.moveQuayToNewStopPlace.
- * Lets the user select additional quays from the same stop to move alongside the initiating quay.
+ * Lets the user select additional quays from the same stop to move alongside the initiating quay,
+ * and asks for the new stop's name and type: a stop can't be saved without them (F-40).
  */
 export const MoveQuayNewStopDialog = () => {
   const { formatMessage } = useIntl();
@@ -71,7 +77,9 @@ export const MoveQuayNewStopDialog = () => {
     (state) =>
       (state as any).stopPlace?.current as {
         id?: string;
+        name?: string;
         quays?: SelectableQuay[];
+        permissions?: Parameters<typeof getModalityAllowance>[0];
       } | null,
   );
   const stopHasBeenModified = useAppSelector(
@@ -80,22 +88,49 @@ export const MoveQuayNewStopDialog = () => {
 
   const [selectedQuayIds, setSelectedQuayIds] = useState<string[]>([]);
   const [changesUnderstood, setChangesUnderstood] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [newStopName, setNewStopName] = useState("");
+  const [newStopType, setNewStopType] = useState("");
+  const {
+    isRunning: isLoading,
+    errorMessageId,
+    run,
+    resetError,
+  } = useDialogMutation("move_quay_failed");
+  const hiddenStopTypes = useHiddenStopTypes();
+  const moveQuaysToNewStop = useMoveQuaysToNewStop();
 
   // Pre-select the initiating quay whenever the dialog opens
   useEffect(() => {
     if (open && movingQuay) {
       setSelectedQuayIds([movingQuay.id]);
       setChangesUnderstood(false);
+      setNewStopName("");
+      setNewStopType("");
+      resetError();
     }
   }, [open, movingQuay?.id]);
 
   const allQuays: SelectableQuay[] = currentStop?.quays ?? [];
+  // The new stop gets the moved quays' location; the current stop's
+  // permissions are the closest known proxy for what may be chosen (F-18).
+  const allowance = getModalityAllowance(currentStop?.permissions);
   const currentStopId = currentStop?.id;
+  // Moving every saved quay leaves the stop without quays (F-99). Unsaved
+  // quays have no id; they can't be moved and are dropped with the stop's
+  // unsaved changes anyway.
+  const savedQuayIds = allQuays
+    .map((quay) => quay.id)
+    .filter((id): id is string => !!id);
+  const isEmptyingStop =
+    savedQuayIds.length > 0 &&
+    savedQuayIds.every((id) => selectedQuayIds.includes(id));
 
   const enableConfirm =
     !isLoading &&
     selectedQuayIds.length > 0 &&
+    newStopName.trim().length > 0 &&
+    isStopPlaceTypeValid(newStopType, hiddenStopTypes) &&
+    isModalityAllowed(allowance, newStopType, null) &&
     (!stopHasBeenModified || changesUnderstood);
 
   const handleToggleQuay = (quayId: string) => {
@@ -111,29 +146,18 @@ export const MoveQuayNewStopDialog = () => {
     setChangesUnderstood(false);
   };
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     if (selectedQuayIds.length === 0 || !currentStopId || !movingQuay) return;
 
-    const fromVersionComment = `Flyttet ${selectedQuayIds.join(", ")} til nytt stoppested`;
-    const toVersionComment = `Flyttet ${selectedQuayIds.join(", ")} fra ${movingQuay.stopPlaceId ?? currentStopId}`;
-
-    setIsLoading(true);
-    dispatch(
-      moveQuaysToNewStop(selectedQuayIds, fromVersionComment, toVersionComment),
-    )
-      .then((response: any) => {
-        const newStopId = response?.data?.moveQuaysToStop?.id ?? null;
-        dispatch(UserActions.openSnackbar(types.SUCCESS));
-        handleClose();
-        dispatch(getStopPlaceWithAll(currentStopId)).then(() => {
-          if (newStopId) {
-            dispatch(UserActions.openSuccessfullyCreatedNewStop(newStopId));
-          }
-        });
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
+    const isMoved = await run(() =>
+      moveQuaysToNewStop({
+        quayIds: selectedQuayIds,
+        sourceStopId: movingQuay.stopPlaceId ?? currentStopId,
+        name: newStopName.trim(),
+        stopType: newStopType,
+      }),
+    );
+    if (isMoved) handleClose();
   };
 
   if (!movingQuay) return null;
@@ -185,10 +209,29 @@ export const MoveQuayNewStopDialog = () => {
           })}
         </List>
 
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mb: 1.5 }}>
+          <StopNameAndTypeFields
+            name={newStopName}
+            stopType={newStopType}
+            onNameChange={setNewStopName}
+            onStopTypeChange={setNewStopType}
+            allowance={allowance}
+          />
+        </Box>
+
         <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
           <Typography variant="body2" color="text.secondary">
             {formatMessage({ id: "move_quay_new_stop_info" })}
           </Typography>
+
+          {isEmptyingStop && (
+            <Alert severity="warning">
+              {formatMessage(
+                { id: "move_quay_last_quay_warning" },
+                { name: currentStop?.name ?? currentStopId },
+              )}
+            </Alert>
+          )}
 
           {stopHasBeenModified && (
             <>
@@ -212,6 +255,7 @@ export const MoveQuayNewStopDialog = () => {
             </>
           )}
         </Box>
+        <DialogErrorAlert messageId={errorMessageId} />
       </DialogContent>
       <DialogActions>
         <Button

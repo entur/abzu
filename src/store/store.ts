@@ -13,18 +13,20 @@ See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
 import { configureStore } from "@reduxjs/toolkit";
-import * as Sentry from "@sentry/react";
 import { createBrowserHistory } from "history";
 import { createReduxHistoryContext } from "redux-first-history";
 import loggerMiddleware from "redux-logger";
 import { createRootReducer } from "../reducers";
 
+/* Exported so the modern unsaved-changes guard can call history.block(),
+   which also covers back/forward and reload. The redux history wrapper only
+   proxies navigation, so blocking has to happen on this instance. */
+export const browserHistory = createBrowserHistory();
+
 const { createReduxHistory, routerMiddleware, routerReducer } =
   createReduxHistoryContext({
-    history: createBrowserHistory(),
+    history: browserHistory,
   });
-
-const sentryReduxEnhancer = Sentry.createReduxEnhancer();
 
 const getMiddleware = () => {
   const middleware = [routerMiddleware];
@@ -43,8 +45,6 @@ export const store = configureStore({
       immutableCheck: false,
       serializableCheck: false,
     }).concat(getMiddleware()),
-  enhancers: (getDefaultEnhancers) =>
-    getDefaultEnhancers().concat([sentryReduxEnhancer]),
 });
 
 export const history = createReduxHistory(store);

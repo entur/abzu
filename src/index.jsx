@@ -14,18 +14,15 @@
 
 import { ApolloProvider } from "@apollo/client/react";
 import { ComponentToggleProvider } from "@entur/react-component-toggle";
-import * as Sentry from "@sentry/react";
-import { BrowserTracing } from "@sentry/tracing";
-import { useContext } from "react";
 import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import { AuthProvider } from "./auth/auth";
+import { useActiveUiMode } from "./components/UiModeSwitch";
 import { ConfigContext } from "./config/ConfigContext";
 import { fetchConfig } from "./config/fetchConfig";
 import LegacyApp from "./containers/LegacyApp";
 import ModernApp from "./containers/modern/App";
 import { getTiamatClient } from "./graphql/clients";
-import { useAppSelector } from "./store/hooks";
 import { store } from "./store/store";
 
 /**
@@ -33,45 +30,24 @@ import { store } from "./store/store";
  * The config's uiMode field is the authority:
  *   "legacy" (default) — always renders LegacyApp
  *   "modern"           — always renders ModernApp
- *   "dual"             — user can switch; Redux uiMode remembers their choice
+ *   "dual"             — user can switch; Redux uiMode remembers their choice,
+ *                        dualUiConfig.defaultUiMode applies until they make one
  */
 const AppRouter = () => {
-  const config = useContext(ConfigContext);
-  const configUiMode = config.uiMode ?? "legacy";
+  const activeUiMode = useActiveUiMode();
 
-  const reduxUiMode = useAppSelector((state) => state.user.uiMode);
-
-  if (configUiMode === "modern") return <ModernApp />;
-  if (configUiMode === "legacy") return <LegacyApp />;
-  return reduxUiMode === "modern" ? <ModernApp /> : <LegacyApp />;
+  return activeUiMode === "modern" ? <ModernApp /> : <LegacyApp />;
 };
 
 const AuthenticatedApp = () => {
-  const config = useContext(ConfigContext);
-
-  if (process.env.NODE_ENV === "production") {
-    Sentry.init({
-      dsn: config.sentryDSN,
-      integrations: [new BrowserTracing()],
-
-      // We recommend adjusting this value in production, or using tracesSampler
-      // for finer control
-      tracesSampleRate: 1.0,
-      environment: config.tiamatEnv,
-      release: `abzu@${process.env.REACT_APP_VERSION}`,
-    });
-  }
-
   const client = getTiamatClient();
 
   return (
-    <Sentry.ErrorBoundary showDialog>
-      <Provider store={store}>
-        <ApolloProvider client={client}>
-          <AppRouter />
-        </ApolloProvider>
-      </Provider>
-    </Sentry.ErrorBoundary>
+    <Provider store={store}>
+      <ApolloProvider client={client}>
+        <AppRouter />
+      </ApolloProvider>
+    </Provider>
   );
 };
 

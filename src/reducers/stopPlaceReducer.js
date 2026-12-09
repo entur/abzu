@@ -753,9 +753,36 @@ const stopPlaceReducer = (state = initialState, action) => {
         stopHasBeenModified: true,
       });
 
+    case types.CHANGED_PARKING_COVERED:
+      return Object.assign({}, state, {
+        current: formatHelpers.changeParkingCovered(
+          state.current,
+          action.payload,
+        ),
+        stopHasBeenModified: true,
+      });
+
+    case types.CHANGED_PARKING_ORGANISATION_REF:
+      return Object.assign({}, state, {
+        current: formatHelpers.changeParkingOrganisationRef(
+          state.current,
+          action.payload,
+        ),
+        stopHasBeenModified: true,
+      });
+
     case types.CHANGED_PARKING_PAYMENT_PROCESS:
       return Object.assign({}, state, {
         current: formatHelpers.changeParkingPaymentProcess(
+          state.current,
+          action.payload,
+        ),
+        stopHasBeenModified: true,
+      });
+
+    case types.CHANGED_PARKING_PAYMENT_METHODS:
+      return Object.assign({}, state, {
+        current: formatHelpers.changeParkingPaymentMethods(
           state.current,
           action.payload,
         ),
@@ -799,6 +826,69 @@ const stopPlaceReducer = (state = initialState, action) => {
         stopHasBeenModified: true,
       });
 
+    case types.CHANGED_PARKING_CAPACITY_ENTRY:
+      return Object.assign({}, state, {
+        current: formatHelpers.changeParkingCapacityEntry(
+          state.current,
+          action.payload,
+        ),
+        stopHasBeenModified: true,
+      });
+
+    case types.ADDED_PARKING_CAPACITY_ENTRY:
+      return Object.assign({}, state, {
+        current: formatHelpers.addParkingCapacityEntry(
+          state.current,
+          action.payload,
+        ),
+        stopHasBeenModified: true,
+      });
+
+    case types.REMOVED_PARKING_CAPACITY_ENTRY:
+      return Object.assign({}, state, {
+        current: formatHelpers.removeParkingCapacityEntry(
+          state.current,
+          action.payload,
+        ),
+        stopHasBeenModified: true,
+      });
+
+    case types.ADDED_PARKING_CYCLE_STORAGE:
+      return Object.assign({}, state, {
+        current: formatHelpers.addParkingCycleStorage(
+          state.current,
+          action.payload,
+        ),
+        stopHasBeenModified: true,
+      });
+
+    case types.CHANGED_PARKING_CYCLE_STORAGE:
+      return Object.assign({}, state, {
+        current: formatHelpers.changeParkingCycleStorage(
+          state.current,
+          action.payload,
+        ),
+        stopHasBeenModified: true,
+      });
+
+    case types.REMOVED_PARKING_CYCLE_STORAGE:
+      return Object.assign({}, state, {
+        current: formatHelpers.removeParkingCycleStorage(
+          state.current,
+          action.payload,
+        ),
+        stopHasBeenModified: true,
+      });
+
+    case types.CLEARED_PARKING_RECHARGE_POINT_COUNTS:
+      return Object.assign({}, state, {
+        current: formatHelpers.clearParkingRechargePointCounts(
+          state.current,
+          action.payload,
+        ),
+        stopHasBeenModified: true,
+      });
+
     case types.CHANGED_PARKING_TOTAL_CAPACITY:
       return Object.assign({}, state, {
         current: formatHelpers.changeParkingTotalCapacity(
@@ -811,6 +901,33 @@ const stopPlaceReducer = (state = initialState, action) => {
     case types.CHANGED_PARKING_ACCESSIBILITY_ASSESSMENT:
       return Object.assign({}, state, {
         current: formatHelpers.changeParkingAccessibilityAssessment(
+          state.current,
+          action.payload,
+        ),
+        stopHasBeenModified: true,
+      });
+
+    case types.ADDED_PARKING_AVAILABILITY_CONDITION:
+      return Object.assign({}, state, {
+        current: formatHelpers.addParkingAvailabilityCondition(
+          state.current,
+          action.payload,
+        ),
+        stopHasBeenModified: true,
+      });
+
+    case types.CHANGED_PARKING_AVAILABILITY_CONDITION:
+      return Object.assign({}, state, {
+        current: formatHelpers.changeParkingAvailabilityCondition(
+          state.current,
+          action.payload,
+        ),
+        stopHasBeenModified: true,
+      });
+
+    case types.REMOVED_PARKING_AVAILABILITY_CONDITION:
+      return Object.assign({}, state, {
+        current: formatHelpers.removeParkingAvailabilityCondition(
           state.current,
           action.payload,
         ),

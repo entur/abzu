@@ -5,7 +5,6 @@ import { FeatureFlags } from "./FeatureFlags";
 export interface Config {
   tiamatBaseUrl?: string;
   baatTokenProxyEndpoint?: string;
-  sentryDSN?: string;
   tiamatEnv?: string;
   preferredNameNamespace?: string;
   claimsNamespace?: string;
@@ -46,10 +45,56 @@ export interface Config {
   /**
    * Controls which UI is available.
    * "legacy" (default) — only the legacy UI, no toggle shown.
-   * "dual" — both UIs available; user can switch via the header menu.
+   * "dual" — both UIs available; a switch in each UI's header swaps between them.
    * "modern" — only the modern UI, no toggle shown.
    */
   uiMode?: "legacy" | "dual" | "modern";
+  /**
+   * Only read when uiMode is "dual": which UI a first-time visitor lands on,
+   * and what the header's UI switch says.
+   */
+  dualUiConfig?: DualUiConfig;
+  /**
+   * Settings for the modern parking editor.
+   */
+  parkingConfig?: ParkingConfig;
+}
+
+export interface DayTypeOption {
+  /** The `dayTypeRef` value that Tiamat stores */
+  ref: string;
+  /** The label for each language code. A missing language falls back to `ref`. */
+  label: Record<string, string>;
+}
+
+export interface ParkingConfig {
+  /**
+   * The day types an editor can choose for opening hours.
+   * Without this list the editor shows the stored day type as read-only text.
+   */
+  dayTypes?: DayTypeOption[];
+}
+
+export type SwitchableUiMode = "legacy" | "modern";
+
+export interface DualUiConfig {
+  /**
+   * UI shown until the user picks one with the switch. Defaults to "legacy".
+   */
+  defaultUiMode?: SwitchableUiMode;
+  /**
+   * Shows the UI switch button in each UI's header. Defaults to true.
+   * The switch in the header menus stays available either way.
+   */
+  showSwitchButton?: boolean;
+  /**
+   * Overrides the switch button text per locale, e.g. { "nb": "…", "en": "…" }.
+   * A locale missing here falls back to the built-in translation.
+   */
+  switchLabels?: {
+    toModern?: Record<string, string>;
+    toLegacy?: Record<string, string>;
+  };
 }
 
 export interface MapConfig {
