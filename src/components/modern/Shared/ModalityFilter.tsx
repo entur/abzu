@@ -14,6 +14,7 @@ limitations under the Licence. */
 
 import { Checkbox } from "@mui/material";
 import React from "react";
+import { useIntl } from "react-intl";
 import stopTypes from "../../../models/stopTypes";
 import { getSvgIconByTypeOrSubmode } from "../../../utils/iconUtils";
 
@@ -38,6 +39,8 @@ const ModalityFilterInner = ({
   stopTypeFilter,
   handleApplyFilters,
 }: ModalityFilterProps) => {
+  const { formatMessage } = useIntl();
+
   const handleToggle = (type: string, checked: boolean) => {
     let next = stopTypeFilter.slice();
 
@@ -61,7 +64,8 @@ const ModalityFilterInner = ({
 
   return (
     <div
-      style={{ display: "flex", padding: 8, justifyContent: "space-between" }}
+      // Wraps instead of spreading or scrolling sideways (F-54).
+      style={{ display: "flex", padding: 8, flexWrap: "wrap", gap: 4 }}
     >
       {STOP_TYPE_KEYS.map((type) => {
         const checked =
@@ -72,6 +76,12 @@ const ModalityFilterInner = ({
               checked={checked}
               onChange={(_, value) => handleToggle(type, value)}
               style={{ width: "auto" }}
+              // The icon has no text, so the checkbox needs its own name (S-22).
+              slotProps={{
+                input: {
+                  "aria-label": formatMessage({ id: `stopTypes_${type}_name` }),
+                },
+              }}
               checkedIcon={<ModalityIcon type={type} faded={false} />}
               icon={<ModalityIcon type={type} faded={true} />}
             />

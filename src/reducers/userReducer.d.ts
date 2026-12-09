@@ -7,7 +7,6 @@ interface UserState {
   auth: any;
   /** null until the user picks a UI with the switch. */
   uiMode?: "legacy" | "modern" | null;
-  membershipDisplay?: string;
   elementStatusDisplay?: string;
 }
 
