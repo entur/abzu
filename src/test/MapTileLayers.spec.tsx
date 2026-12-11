@@ -240,6 +240,18 @@ describe("MapTileLayers", () => {
     );
   });
 
+  it("draws the default base layer for a base layer without a URL", () => {
+    renderWithMap(<MapTileLayers />, {
+      user: { activeBaselayer: "No URL" },
+      mapConfig: {
+        ...MAP_CONFIG,
+        baseLayers: [...MAP_CONFIG.baseLayers, { name: "No URL" }],
+      },
+    });
+
+    expect(sourceIds()).toEqual(["fallback-base-layer:Streets"]);
+  });
+
   it("draws no fallback under a plain URL base layer", () => {
     renderWithMap(<MapTileLayers />, { user: { activeBaselayer: "Topo" } });
 
