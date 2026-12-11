@@ -131,6 +131,10 @@ const userReducer = (state: UserState, action: UnknownAction): UserState => {
   return state;
 };
 
+// index.jsx passes config.featureFlags as it is, so a deployment without
+// featureFlags gives the provider undefined, which its types don't allow
+const NO_FEATURE_FLAGS = undefined as unknown as Record<string, boolean>;
+
 const renderWithMap = (
   element: React.ReactElement,
   {
@@ -140,7 +144,8 @@ const renderWithMap = (
   }: {
     user?: UserState;
     mapConfig?: MapConfig;
-    flags?: Record<string, boolean>;
+    /** `null`: the deployment has no featureFlags at all. */
+    flags?: Record<string, boolean> | null;
   } = {},
 ) => {
   const store = configureStore({
@@ -153,7 +158,7 @@ const renderWithMap = (
     <Provider store={store}>
       <IntlProvider locale="en" messages={enMessages}>
         <ComponentToggleProvider
-          flags={flags}
+          flags={flags ?? NO_FEATURE_FLAGS}
           importFn={() => Promise.reject(new Error("not used"))}
         >
           <ConfigContext.Provider value={config}>
@@ -249,6 +254,15 @@ describe("MapTileLayers", () => {
 
     expect(sourceIds()).toEqual(["base-layer:Streets"]);
   });
+
+  it("falls back to the default base layer when there are no feature flags", () => {
+    renderWithMap(<MapTileLayers />, {
+      user: { activeBaselayer: "Flyfoto" },
+      flags: null,
+    });
+
+    expect(sourceIds()).toEqual(["base-layer:Streets"]);
+  });
 });
 
 describe("MapLayersPanel", () => {
@@ -265,6 +279,13 @@ describe("MapLayersPanel", () => {
     renderWithMap(<MapLayersPanel />, { flags: {} });
 
     expect(screen.queryByText("Flyfoto")).not.toBeInTheDocument();
+  });
+
+  it("hides component layers when there are no feature flags", () => {
+    renderWithMap(<MapLayersPanel />, { flags: null });
+
+    expect(screen.queryByText("Flyfoto")).not.toBeInTheDocument();
+    expect(screen.getByText("Topo")).toBeInTheDocument();
   });
 
   it("shows no headings when no overlays are configured", () => {

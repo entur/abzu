@@ -34,7 +34,9 @@ export interface TileLayers extends AvailableTileLayers, ActiveTileLayers {
 
 export const useTileLayers = (): TileLayers => {
   const { mapConfig } = useContext(ConfigContext);
-  const { isEnabled } = useComponentToggleContext();
+  // Not the context's isEnabled: it throws when the deployment has no
+  // featureFlags, since index.jsx passes config.featureFlags as it is
+  const { flags } = useComponentToggleContext();
   const activeBaseLayerName = useAppSelector(
     (state) => (state.user as any).activeBaselayer as string | undefined,
   );
@@ -43,10 +45,12 @@ export const useTileLayers = (): TileLayers => {
   );
 
   return useMemo(() => {
+    const isFeatureEnabled = (featureName: string): boolean =>
+      flags?.[featureName] ?? false;
     const activeOverlayNames = storedOverlayNames ?? [];
     const available = selectAvailableTileLayers(
       mapConfig,
-      isEnabled,
+      isFeatureEnabled,
       hasMaplibreTileLayer,
     );
     const active = resolveActiveTileLayers(
@@ -56,5 +60,5 @@ export const useTileLayers = (): TileLayers => {
       activeOverlayNames,
     );
     return { ...available, ...active, activeOverlayNames };
-  }, [mapConfig, isEnabled, activeBaseLayerName, storedOverlayNames]);
+  }, [mapConfig, flags, activeBaseLayerName, storedOverlayNames]);
 };
