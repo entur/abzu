@@ -41,10 +41,26 @@ import {
 } from "../config/ConfigContext";
 import enMessages from "../static/lang/en.json";
 
-const nibToken = vi.hoisted(() => ({ current: null as string | null }));
-vi.mock("../ext/KartverketFlyFoto/hooks/useNibToken", () => ({
-  useNibToken: () => nibToken.current,
+const nibToken = vi.hoisted(() => ({
+  current: null as string | null,
+  listeners: new Set<() => void>(),
 }));
+vi.mock("../ext/KartverketFlyFoto/hooks/useNibToken", async () => {
+  const { useSyncExternalStore } = await import("react");
+  const subscribe = (listener: () => void) => {
+    nibToken.listeners.add(listener);
+    return () => nibToken.listeners.delete(listener);
+  };
+  return {
+    useNibToken: () => useSyncExternalStore(subscribe, () => nibToken.current),
+  };
+});
+
+const receiveNibToken = (token: string) =>
+  act(() => {
+    nibToken.current = token;
+    nibToken.listeners.forEach((listener) => listener());
+  });
 
 interface StubSourceProps {
   id: string;
@@ -53,21 +69,30 @@ interface StubSourceProps {
   children: React.ReactNode;
 }
 
-vi.mock("react-map-gl/maplibre", () => ({
-  Source: ({ id, tiles, scheme, children }: StubSourceProps) => (
-    <div
-      data-testid="source"
-      data-id={id}
-      data-tiles={tiles.join(" ")}
-      data-scheme={scheme}
-    >
-      {children}
-    </div>
-  ),
-  Layer: ({ beforeId }: { beforeId: string }) => (
-    <div data-testid="layer" data-before={beforeId} />
-  ),
-}));
+// Like react-map-gl's Source, the stub keeps the id it mounted with and
+// throws if a later render passes another one
+vi.mock("react-map-gl/maplibre", async () => {
+  const { useState } = await import("react");
+  return {
+    Source: ({ id, tiles, scheme, children }: StubSourceProps) => {
+      const [mountedId] = useState(id);
+      if (id !== mountedId) throw new Error("source id changed");
+      return (
+        <div
+          data-testid="source"
+          data-id={id}
+          data-tiles={tiles.join(" ")}
+          data-scheme={scheme}
+        >
+          {children}
+        </div>
+      );
+    },
+    Layer: ({ beforeId }: { beforeId: string }) => (
+      <div data-testid="layer" data-before={beforeId} />
+    ),
+  };
+});
 
 const STREETS: TileLayer = {
   name: "Streets",
@@ -193,6 +218,21 @@ describe("MapTileLayers", () => {
     await act(() => import("../ext/KartverketFlyFoto/MaplibreLayer/index"));
     expect(sourceIds()).toEqual(["fallback-base-layer:Streets"]);
     expect(screen.getByTestId("layer").dataset.before).toBe(BASE_LAYER_SLOT_ID);
+  });
+
+  it("swaps the fallback for Kartverket when the token arrives", async () => {
+    renderWithMap(<MapTileLayers />, {
+      user: { activeBaselayer: "Flyfoto" },
+    });
+    await act(() => import("../ext/KartverketFlyFoto/MaplibreLayer/index"));
+    expect(sourceIds()).toEqual(["fallback-base-layer:Streets"]);
+
+    receiveNibToken("fresh token");
+
+    expect(sourceIds()).toEqual(["base-layer:Flyfoto"]);
+    expect(screen.getByTestId("source").dataset.tiles).toContain(
+      "?token=fresh%20token",
+    );
   });
 
   it("draws no fallback under a plain URL base layer", () => {

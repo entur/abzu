@@ -24,13 +24,16 @@ interface RasterTileLayerProps {
 /**
  * Draws one raster tile source on the map. Changing `source.tiles` (e.g. a
  * new token in the URL) swaps the tiles in place without remounting.
+ * Changing `layerId` remounts it, because react-map-gl's Source keeps the id
+ * it mounted with and throws if it changes, e.g. when a layer swaps its
+ * fallback for its real tiles.
  */
 export const RasterTileLayer = ({
   layerId,
   beforeId,
   source,
 }: RasterTileLayerProps) => (
-  <Source id={layerId} {...source}>
+  <Source key={layerId} id={layerId} {...source}>
     <Layer id={layerId} type="raster" beforeId={beforeId} />
   </Source>
 );
