@@ -12,27 +12,45 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import type { StyleSpecification } from "maplibre-gl";
+import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
 
 /**
- * Tile layers are drawn just below one of these two invisible layers. That
- * keeps the base layer at the bottom, the overlays above it, and Abzu's own
- * layers (zones, edges, path links) on top, whatever order they load in.
+ * Tile layers are drawn just below an invisible slot layer: the base layer
+ * below the base slot, each overlay below its own slot. That keeps the base
+ * layer at the bottom, the overlays above it in config order, and Abzu's own
+ * layers (zones, edges, path links) on top, whatever order they load or are
+ * switched on in.
  */
 export const BASE_LAYER_SLOT_ID = "base-layer-slot";
-export const OVERLAY_SLOT_ID = "overlay-slot";
+const OVERLAY_SLOT_PREFIX = "overlay-slot:";
+
+export const overlaySlotId = (overlayName: string): string =>
+  OVERLAY_SLOT_PREFIX + overlayName;
 
 const HIDDEN = { visibility: "none" } as const;
 
+const hiddenSlot = (id: string): LayerSpecification => ({
+  id,
+  type: "background",
+  layout: HIDDEN,
+});
+
 /**
- * The map style never changes: the tile layers are added to it as React
- * children (see MapTileLayers), so switching layer doesn't rebuild the style.
+ * The map style: only the slot layers. The tile layers are added to it as
+ * React children (see MapTileLayers), so switching layer doesn't rebuild it.
+ * The first configured overlay is drawn lowest, as in the legacy map.
+ * Keep the returned object for the map's lifetime: a new one makes
+ * react-map-gl call setStyle, which removes every source on the map.
  */
-export const BASE_MAP_STYLE: StyleSpecification = {
+export const buildBaseMapStyle = (
+  overlayNames: string[],
+): StyleSpecification => ({
   version: 8,
   sources: {},
   layers: [
-    { id: BASE_LAYER_SLOT_ID, type: "background", layout: HIDDEN },
-    { id: OVERLAY_SLOT_ID, type: "background", layout: HIDDEN },
+    hiddenSlot(BASE_LAYER_SLOT_ID),
+    ...[...new Set(overlayNames)].map((name) =>
+      hiddenSlot(overlaySlotId(name)),
+    ),
   ],
-};
+});

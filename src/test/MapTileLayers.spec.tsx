@@ -30,7 +30,7 @@ import * as types from "../actions/Types";
 import { MapLayersPanel } from "../components/modern/Map/controls/MapLayersPanel";
 import {
   BASE_LAYER_SLOT_ID,
-  OVERLAY_SLOT_ID,
+  overlaySlotId,
 } from "../components/modern/Map/tile-sources/baseMapStyle";
 import { MapTileLayers } from "../components/modern/Map/tile-sources/MapTileLayers";
 import {
@@ -194,7 +194,7 @@ describe("MapTileLayers", () => {
     expect(sourceIds()).toEqual(["base-layer:Topo", "overlay:Roads"]);
     expect(screen.getAllByTestId("source")[0].dataset.scheme).toBe("tms");
     expect(screen.getAllByTestId("layer")[1].dataset.before).toBe(
-      OVERLAY_SLOT_ID,
+      overlaySlotId("Roads"),
     );
   });
 

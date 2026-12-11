@@ -23,6 +23,7 @@ import { getNeighbourStops } from "../../../actions/TiamatActions.modern";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import { AddElementFab } from "./controls/AddElementFab";
 import { MapControls } from "./controls/MapControls";
+import { useBaseMapStyle } from "./hooks/useBaseMapStyle";
 import { useMapCurrentStop } from "./hooks/useMapCurrentStop";
 import { useTileLayers } from "./hooks/useTileLayers";
 import { maplibreLib } from "./maplibreLib";
@@ -38,7 +39,6 @@ import { NeighbourQuayMarkers } from "./markers/NeighbourQuayMarkers";
 import { ParkingMarkers } from "./markers/ParkingMarkers";
 import { QuayMarkers } from "./markers/QuayMarkers";
 import { StopPlaceMarker } from "./markers/StopPlaceMarker";
-import { BASE_MAP_STYLE } from "./tile-sources/baseMapStyle";
 import { MapTileLayers } from "./tile-sources/MapTileLayers";
 
 const NEIGHBOUR_STOPS_MIN_ZOOM = 13;
@@ -50,6 +50,7 @@ export const ModernEditStopMap = () => {
   const dispatch = useAppDispatch();
   const mapRef = useRef<MapRef>(null);
   const { activeBaseLayer } = useTileLayers();
+  const baseMapStyle = useBaseMapStyle();
 
   const centerPosition = useAppSelector(
     (state) => state.stopPlace.centerPosition as [number, number],
@@ -212,7 +213,7 @@ export const ModernEditStopMap = () => {
         mapLib={maplibreLib}
         initialViewState={initialViewState}
         style={{ width: "100%", height: "100%" }}
-        mapStyle={BASE_MAP_STYLE}
+        mapStyle={baseMapStyle}
         onLoad={handleMapLoad}
         onMoveEnd={handleMoveEnd}
         maxZoom={activeBaseLayer.maxZoom ?? DEFAULT_MAX_ZOOM}

@@ -13,7 +13,7 @@ See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
 import { useTileLayers } from "../hooks/useTileLayers";
-import { BASE_LAYER_SLOT_ID, OVERLAY_SLOT_ID } from "./baseMapStyle";
+import { BASE_LAYER_SLOT_ID, overlaySlotId } from "./baseMapStyle";
 import { ConfiguredTileLayer } from "./ConfiguredTileLayer";
 import { RasterTileLayer } from "./RasterTileLayer";
 import { rasterSourceFromTileLayer } from "./rasterSourceFromTileLayer";
@@ -52,7 +52,7 @@ export const MapTileLayers = () => {
             key={overlayId}
             layer={overlay}
             layerId={overlayId}
-            beforeId={OVERLAY_SLOT_ID}
+            beforeId={overlaySlotId(overlay.name)}
             fallback={null}
           />
         );
