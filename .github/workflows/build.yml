@@ -10,6 +10,10 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Deploy key: the ruleset's required checks reject a push with the
+          # Actions token. The version commit has [skip ci], so it starts no build.
+          ssh-key: ${{ secrets.GIT_SSH_KEY }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
@@ -54,7 +58,7 @@ jobs:
             -Dsonar.testExecutionReportPaths=test-report.xml
       - name: Bump version
         run: |
-          npm version minor
+          npm version minor -m "%s [skip ci]"
           echo "VERSION=$(npm pkg get version | tr -d \")" >> $GITHUB_ENV
       - run: npm run build
         env:
