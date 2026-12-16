@@ -178,8 +178,8 @@ export const ParkingPanel: React.FC<ParkingPanelProps> = ({
           disabled={fieldDisabled}
         />
 
-        {/* Vehicle types — read-only. Tiamat owns this field. A single
-            type only repeats the parking type, and read as a menu (F-120). */}
+        {/* Vehicle types — read-only. A save derives it from the capacity rows.
+            A single type only repeats the parking type, and read as a menu (F-120). */}
         {vehicleTypeLabels.length > 1 && (
           <TextField
             label={formatMessage({ id: "parking_vehicle_types" })}
