@@ -12,59 +12,18 @@
  See the Licence for the specific language governing permissions and
  limitations under the Licence. */
 
-import { useSelector } from "react-redux";
-import {
-  getMembershipPlacement,
-  isMembershipVariant,
-  MembershipPlacement,
-  MembershipProps,
-} from "./types";
+import { MembershipProps } from "./types";
 import { ChipRows } from "./variants/ChipRows";
-import { CollapsibleSection } from "./variants/CollapsibleSection";
-import { HierarchyPath } from "./variants/HierarchyPath";
-import { IdentityRow } from "./variants/IdentityRow";
-import { RelationList } from "./variants/RelationList";
-import { MembershipSection } from "./variants/MembershipSection";
-import { RelationsCard } from "./variants/RelationsCard";
-
-const VARIANTS = {
-  chips: ChipRows,
-  card: RelationsCard,
-  path: HierarchyPath,
-  section: CollapsibleSection,
-  list: RelationList,
-  identity: IdentityRow,
-  stack: MembershipSection,
-} as const;
 
 /**
- * Renders a stop place's parent and group memberships in whichever layout is
- * selected under Utseende → membership display. Exists so the alternatives can
- * be compared in the running app; once one wins, the others can be deleted and
- * this indirection collapsed.
+ * A stop place's parent and group memberships, as labelled chips. The other
+ * layouts that were evaluated next to it were removed in round 3 (F-11).
  */
-interface Props extends MembershipProps {
-  /**
-   * Which mount point is asking. A variant renders only at its own placement, so
-   * both call sites can stay unconditional.
-   */
-  placement?: MembershipPlacement;
-}
-
-export const StopPlaceMembership: React.FC<Props> = ({
-  placement = "inline",
-  ...props
-}) => {
-  const selected = useSelector(
-    (state: any) => state.user?.membershipDisplay as unknown,
-  );
-  const variant = isMembershipVariant(selected) ? selected : "chips";
-
-  const hasParent = !!props.parentStop;
-  const hasGroups = !!props.groups?.length;
+export const StopPlaceMembership: React.FC<MembershipProps> = (props) => {
+  const { parentStop, groups } = props;
+  const hasParent = !!parentStop;
+  const hasGroups = !!groups?.length;
   if (!hasParent && !hasGroups) return null;
-  if (getMembershipPlacement(variant) !== placement) return null;
 
-  const Variant = VARIANTS[variant];
-  return <Variant {...props} />;
+  return <ChipRows {...props} />;
 };

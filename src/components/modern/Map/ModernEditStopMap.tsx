@@ -25,6 +25,10 @@ import { AddElementFab } from "./controls/AddElementFab";
 import { MapControls } from "./controls/MapControls";
 import { useBaseMapStyle } from "./hooks/useBaseMapStyle";
 import { useMapCurrentStop } from "./hooks/useMapCurrentStop";
+import {
+  NeighbourQueryState,
+  useNeighbourPrefetch,
+} from "./hooks/useNeighbourPrefetch";
 import { useTileLayers } from "./hooks/useTileLayers";
 import { maplibreLib } from "./maplibreLib";
 import { FareZonesLayer } from "./layers/FareZonesLayer";
@@ -33,6 +37,7 @@ import { MultimodalEdgesLayer } from "./layers/MultimodalEdgesLayer";
 import { PathLinkLayer } from "./layers/PathLinkLayer";
 import { StopGroupLayer } from "./layers/StopGroupLayer";
 import { TariffZonesLayer } from "./layers/TariffZonesLayer";
+import { CoordinatePinMarker } from "./coordinatePin/CoordinatePinMarker";
 import { BoardingPositionMarkers } from "./markers/BoardingPositionMarkers";
 import { NeighbourMarkers } from "./markers/NeighbourMarkers";
 import { NeighbourQuayMarkers } from "./markers/NeighbourQuayMarkers";
@@ -43,7 +48,6 @@ import { MapTileLayers } from "./tile-sources/MapTileLayers";
 
 const NEIGHBOUR_STOPS_MIN_ZOOM = 13;
 const STOP_PLACE_FLY_TO_ZOOM = 17;
-const GROUP_FLY_TO_ZOOM = 16;
 const DEFAULT_MAX_ZOOM = 20;
 
 export const ModernEditStopMap = () => {
@@ -62,28 +66,24 @@ export const ModernEditStopMap = () => {
   const currentStop = useMapCurrentStop();
   const currentStopId = currentStop?.id;
   const currentLocation = currentStop?.location;
-  const currentGroupId = useAppSelector(
-    (state) =>
-      (state as any).stopPlacesGroup?.current?.id as string | undefined,
-  );
-  const groupMemberCount = useAppSelector(
-    (state) =>
-      ((state as any).stopPlacesGroup?.current?.members?.length ?? 0) as number,
-  );
-  const groupCenterPosition = useAppSelector(
-    (state) =>
-      (state as any).stopPlacesGroup?.centerPosition as
-        [number, number] | undefined,
-  );
   const showExpiredStops = useAppSelector(
     (state) => (state.stopPlace as any).showExpiredStops as boolean,
   );
 
   // Ref so the stable debounce callback always reads the latest values
-  const neighbourStateRef = useRef({ currentStopId, showExpiredStops });
+  const neighbourStateRef = useRef<NeighbourQueryState>({
+    currentStopId,
+    showExpiredStops,
+  });
   useEffect(() => {
     neighbourStateRef.current = { currentStopId, showExpiredStops };
   }, [currentStopId, showExpiredStops]);
+  const currentLocationRef = useRef(currentLocation);
+  currentLocationRef.current = currentLocation;
+  const { prefetchAround, takeIsCoveredByPrefetch } = useNeighbourPrefetch(
+    mapRef,
+    neighbourStateRef,
+  );
 
   // Re-fetch neighbour stops immediately when showExpiredStops changes,
   // in case the map is already zoomed in and the user is not moving it.
@@ -110,6 +110,8 @@ export const ModernEditStopMap = () => {
     const previousStopId = previousStopIdRef.current;
     previousStopIdRef.current = currentStopId;
     if (!previousStopId || previousStopId === currentStopId) return;
+    // Switching to another stop: the fly-to below queries where it lands.
+    if (currentStopId && currentLocationRef.current) return;
 
     const map = mapRef.current?.getMap();
     if (!map || map.getZoom() <= NEIGHBOUR_STOPS_MIN_ZOOM) return;
@@ -133,11 +135,19 @@ export const ModernEditStopMap = () => {
     [],
   );
 
+  /* A stop already open when the map mounts (e.g. right after switching from
+     the classic UI) never changes currentStopId, so the fly-to effect below
+     doesn't run: start on the stop. The jump's moveend loads its neighbours
+     (F-122). */
   const handleMapLoad = useCallback(() => {
-    if (mapRef.current) {
-      dispatch(StopPlaceActions.setActiveMap(mapRef.current.getMap()));
-    }
-  }, [dispatch]);
+    if (!mapRef.current) return;
+    dispatch(StopPlaceActions.setActiveMap(mapRef.current.getMap()));
+    const openStopLocation = currentLocationRef.current;
+    if (!openStopLocation) return;
+    const [lat, lng] = openStopLocation;
+    mapRef.current.jumpTo({ center: [lng, lat], zoom: STOP_PLACE_FLY_TO_ZOOM });
+    prefetchAround(lat, lng, STOP_PLACE_FLY_TO_ZOOM);
+  }, [dispatch, prefetchAround]);
 
   const handleMoveEnd = useMemo(
     () =>
@@ -147,7 +157,7 @@ export const ModernEditStopMap = () => {
 
         if (newZoom > NEIGHBOUR_STOPS_MIN_ZOOM) {
           const map = mapRef.current?.getMap();
-          if (map) {
+          if (map && !takeIsCoveredByPrefetch(map.getBounds())) {
             const {
               currentStopId: ignoreId,
               showExpiredStops: includeExpired,
@@ -162,7 +172,7 @@ export const ModernEditStopMap = () => {
       }, 500),
     // mapRef and neighbourStateRef are stable refs — intentionally excluded
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [dispatch],
+    [dispatch, takeIsCoveredByPrefetch],
   );
 
   useEffect(() => {
@@ -179,23 +189,11 @@ export const ModernEditStopMap = () => {
       zoom: STOP_PLACE_FLY_TO_ZOOM,
       duration: 800,
     });
+    prefetchAround(lat, lng, STOP_PLACE_FLY_TO_ZOOM);
   }, [currentStopId]);
 
-  useEffect(() => {
-    if (!currentGroupId || !groupCenterPosition || !mapRef.current) return;
-    // A group without members has no centre of its own; the reducer falls
-    // back to the config default, so flying there left a blank map (F-83).
-    if (groupMemberCount === 0) return;
-    const [lat, lng] = groupCenterPosition;
-    mapRef.current.flyTo({
-      center: [lng, lat],
-      zoom: GROUP_FLY_TO_ZOOM,
-      duration: 800,
-    });
-    // groupCenterPosition is included so re-navigating to the same group (same currentGroupId)
-    // still triggers flyTo — the reducer always produces a new array reference on fetch.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentGroupId, groupCenterPosition]);
+  /* The group view fits its own members: GroupOfStopPlaces/hooks/
+     useFitMapToGroupMembers.ts (F-89). */
 
   return (
     <Box
@@ -235,6 +233,7 @@ export const ModernEditStopMap = () => {
         <QuayMarkers />
         <ParkingMarkers />
         <BoardingPositionMarkers />
+        <CoordinatePinMarker />
       </Map>
     </Box>
   );

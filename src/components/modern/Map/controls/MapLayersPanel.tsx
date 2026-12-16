@@ -67,10 +67,12 @@ export const MapLayersPanel: React.FC = () => {
       {hasOverlays && (
         <SectionHeader label={formatMessage({ id: "map_base_layers" })} />
       )}
+      {/* Only one base map can be active: radio rows, not checkboxes (F-27). */}
       {baseLayers.map((layer) => (
         <TileLayerMenuItem
           key={layer.name}
           name={layer.name}
+          variant="radio"
           checked={layer.name === activeBaseLayer.name}
           onClick={() => handleBaseLayerChange(layer.name)}
         />

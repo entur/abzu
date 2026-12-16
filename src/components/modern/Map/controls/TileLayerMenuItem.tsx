@@ -19,18 +19,30 @@ const ITEM_FONT_SIZE = "0.875rem";
 const ITEM_MIN_HEIGHT = 40;
 const INDICATOR_COLUMN_WIDTH = 32;
 
+type TileLayerMenuItemVariant = "checkbox" | "radio";
+
+const ROLE_BY_VARIANT: Record<TileLayerMenuItemVariant, string> = {
+  checkbox: "menuitemcheckbox",
+  radio: "menuitemradio",
+};
+
 interface TileLayerMenuItemProps {
   name: string;
   checked: boolean;
   onClick: () => void;
+  /** "radio" for a list where only one row can be on (base maps). */
+  variant?: TileLayerMenuItemVariant;
 }
 
 export const TileLayerMenuItem = ({
   name,
   checked,
   onClick,
+  variant = "checkbox",
 }: TileLayerMenuItemProps) => (
   <MenuItem
+    role={ROLE_BY_VARIANT[variant]}
+    aria-checked={checked}
     onClick={onClick}
     sx={{
       py: 1,
@@ -45,7 +57,7 @@ export const TileLayerMenuItem = ({
     }}
   >
     <ListItemIcon sx={{ minWidth: INDICATOR_COLUMN_WIDTH }}>
-      <SettingIndicator checked={checked} />
+      <SettingIndicator variant={variant} checked={checked} />
     </ListItemIcon>
     <ListItemText
       primary={name}
