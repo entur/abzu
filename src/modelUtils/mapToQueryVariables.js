@@ -370,6 +370,13 @@ helpers.keptCapacityEntries = (capacityEntries) =>
       ),
   );
 
+// NeTEx requires at least one capacity in the spaces of a parking properties
+// group, and Tiamat's export fails on an empty one. So a save leaves out each
+// group without spaces. Tiamat keeps only the groups a save sends, so a group
+// left out is removed, and an empty list removes every stored group.
+helpers.withoutEmptySpaceGroups = (properties) =>
+  properties.filter((group) => group.spaces?.length > 0);
+
 // Tiamat replaces every stored entry with the entries a save sends. So send
 // each row the editor keeps, in order, and keep every field of the row.
 helpers.capacityEntriesToProperties = (capacityEntries, existingProperties) => {
@@ -497,18 +504,21 @@ helpers.mapParkingToVariables = (parkingArr, parentRef) => {
     parking.organisationRef = organisationRef || null;
 
     const capacityEntries = source.capacityEntries || [];
-    const storedSpaces = source.parkingProperties?.[0]?.spaces || [];
+    const hasStoredGroups = (source.parkingProperties?.length ?? 0) > 0;
 
-    // Without a kept row and without a stored entry, the save has nothing to
-    // replace, so Tiamat keeps the stored total.
+    // Without a kept row and without a stored group, the save has nothing to
+    // replace, so Tiamat keeps the stored total. A stored group is sent back
+    // even when its spaces are empty, so that the save removes it.
     if (
       source.hasFullFieldSet &&
       (helpers.keptCapacityEntries(capacityEntries).length > 0 ||
-        storedSpaces.length > 0)
+        hasStoredGroups)
     ) {
-      parking.parkingProperties = helpers.capacityEntriesToProperties(
-        capacityEntries,
-        source.parkingProperties,
+      parking.parkingProperties = helpers.withoutEmptySpaceGroups(
+        helpers.capacityEntriesToProperties(
+          capacityEntries,
+          source.parkingProperties,
+        ),
       );
     } else if (source.hasFullFieldSet === false) {
       // The bicycle editor edits one "capacity" number, and it shows the value
@@ -517,9 +527,8 @@ helpers.mapParkingToVariables = (parkingArr, parentRef) => {
       // sends. So give allUsers the capacity that is left after the entries
       // this editor does not show. Without this subtraction each save adds
       // those entries to the total a second time.
-      parking.parkingProperties = helpers.mergeParkingSpaces(
-        source.parkingProperties,
-        [
+      parking.parkingProperties = helpers.withoutEmptySpaceGroups(
+        helpers.mergeParkingSpaces(source.parkingProperties, [
           {
             parkingUserType: PARKING_USER_TYPE.ALL_USERS,
             numberOfSpaces: helpers.capacityForAllUsers(
@@ -527,7 +536,7 @@ helpers.mapParkingToVariables = (parkingArr, parentRef) => {
               source.parkingProperties,
             ),
           },
-        ],
+        ]),
       );
     }
 
