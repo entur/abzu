@@ -26,6 +26,7 @@ import {
 import React from "react";
 import { useIntl } from "react-intl";
 import { AddTagForm, TagsList } from "./TagsDialog/components";
+import { DialogErrorAlert } from "./DialogErrorAlert";
 import { Tag, useTagsDialog } from "./TagsDialog/hooks/useTagsDialog";
 
 export interface TagsDialogProps {
@@ -58,6 +59,7 @@ export const TagsDialog: React.FC<TagsDialogProps> = ({
 
   const {
     isLoading,
+    errorMessageId,
     tagName,
     comment,
     searchText,
@@ -127,6 +129,7 @@ export const TagsDialog: React.FC<TagsDialogProps> = ({
             onChooseTag={handleChooseTag}
             onAddTag={handleAddTag}
           />
+          <DialogErrorAlert messageId={errorMessageId} />
         </Box>
       </DialogContent>
     </Dialog>

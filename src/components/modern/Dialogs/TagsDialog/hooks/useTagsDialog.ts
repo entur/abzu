@@ -13,6 +13,7 @@ See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
 import { useCallback, useState } from "react";
+import { getMutationErrorMessageId } from "../../utils/mutationErrorMessage";
 import { useDelayedTagRemoval } from "./useDelayedTagRemoval";
 import { useTagSuggestions } from "./useTagSuggestions";
 
@@ -32,6 +33,11 @@ interface UseTagsDialogProps {
   findTagByName: (name: string) => Promise<any>;
 }
 
+const TAG_CHANGE_FAILED_MESSAGE_ID = "tag_change_failed";
+
+const toTagFailureMessageId = (error: unknown): string =>
+  getMutationErrorMessageId(error, TAG_CHANGE_FAILED_MESSAGE_ID);
+
 export const useTagsDialog = ({
   idReference,
   addTag,
@@ -40,6 +46,8 @@ export const useTagsDialog = ({
   findTagByName,
 }: UseTagsDialogProps) => {
   const [isLoading, setIsLoading] = useState(false);
+  /* Why the last add or remove failed; shown in the dialog (WB8). */
+  const [errorMessageId, setErrorMessageId] = useState<string | null>(null);
   const [tagName, setTagName] = useState("");
   const [comment, setComment] = useState("");
   const [searchText, setSearchText] = useState("");
@@ -71,6 +79,7 @@ export const useTagsDialog = ({
     if (!idReference || !tagName) return;
 
     setIsLoading(true);
+    setErrorMessageId(null);
     try {
       await addTag(idReference, tagName, comment);
       await getTags(idReference);
@@ -78,8 +87,8 @@ export const useTagsDialog = ({
       setComment("");
       setSearchText("");
       clearSuggestions();
-    } catch {
-      // error intentionally swallowed; loading state cleaned up in finally
+    } catch (error) {
+      setErrorMessageId(toTagFailureMessageId(error));
     } finally {
       setIsLoading(false);
     }
@@ -90,11 +99,12 @@ export const useTagsDialog = ({
       if (!idReference) return;
 
       setIsLoading(true);
+      setErrorMessageId(null);
       try {
         await removeTag(name, idReference);
         await getTags(idReference);
-      } catch {
-        // error intentionally swallowed; loading state cleaned up in finally
+      } catch (error) {
+        setErrorMessageId(toTagFailureMessageId(error));
       } finally {
         setIsLoading(false);
       }
@@ -111,6 +121,7 @@ export const useTagsDialog = ({
 
   return {
     isLoading,
+    errorMessageId,
     tagName,
     comment,
     searchText,
