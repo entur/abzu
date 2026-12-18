@@ -68,7 +68,7 @@ interface ParentStopPlaceDialogsProps {
   handleCloseTerminateDialog: () => void;
   handleRemoveChild: () => void;
   handleCloseRemoveChildDialog: () => void;
-  handleAddChildren: (stopPlaceIds: string[]) => void;
+  handleAddChildren: (stopPlaceIds: string[]) => Promise<void>;
   handleCloseAddChildDialog: () => void;
   handleCloseAltNamesDialog: () => void;
   handleCloseTagsDialog: () => void;

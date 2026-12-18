@@ -17,6 +17,7 @@ import {
   Box,
   Button,
   Checkbox,
+  CircularProgress,
   Dialog,
   DialogContent,
   DialogTitle,
@@ -29,6 +30,8 @@ import { useIntl } from "react-intl";
 import { useSelector } from "react-redux";
 import { getChildStopPlaceSuggestions } from "../../../modelUtils/leafletUtils";
 import ModalityIconImg from "../../MainPage/ModalityIconImg";
+import { DialogErrorAlert } from "./DialogErrorAlert";
+import { useDialogMutation } from "./hooks/useDialogMutation";
 
 interface StopPlaceSuggestion {
   id: string;
@@ -52,14 +55,20 @@ interface RootState {
 export interface AddStopPlaceToParentDialogProps {
   open: boolean;
   handleClose: () => void;
-  handleConfirm: (stopPlaceIds: string[]) => void;
+  /** A returned promise that rejects keeps the dialog open with an error. */
+  handleConfirm: (stopPlaceIds: string[]) => void | Promise<unknown>;
 }
+
+const ADD_CHILDREN_FAILED_MESSAGE_ID = "add_children_failed";
 
 export const AddStopPlaceToParentDialog: React.FC<
   AddStopPlaceToParentDialogProps
 > = ({ open, handleClose, handleConfirm }) => {
   const { formatMessage } = useIntl();
   const [checkedItems, setCheckedItems] = useState<string[]>([]);
+  const { isRunning, errorMessageId, run } = useDialogMutation(
+    ADD_CHILDREN_FAILED_MESSAGE_ID,
+  );
 
   const stopPlaceChildren =
     useSelector((state: RootState) => state.stopPlace.current?.children) ?? [];
@@ -82,9 +91,11 @@ export const AddStopPlaceToParentDialog: React.FC<
     handleClose();
   };
 
-  const handleConfirmDialog = () => {
-    handleConfirm(checkedItems);
-    setCheckedItems([]);
+  /* The lookup can fail; the choice is then kept and the reason shown, so
+     Add can be pressed again (WB10). */
+  const handleConfirmDialog = async () => {
+    const added = await run(async () => handleConfirm(checkedItems));
+    if (added) setCheckedItems([]);
   };
 
   // Expired stops can't become children, so they aren't suggested at all.
@@ -178,14 +189,23 @@ export const AddStopPlaceToParentDialog: React.FC<
             )}
           </Box>
 
-          <Box sx={{ display: "flex", gap: 1, justifyContent: "flex-end" }}>
+          <DialogErrorAlert messageId={errorMessageId} />
+          <Box
+            sx={{
+              display: "flex",
+              gap: 1,
+              justifyContent: "flex-end",
+              mt: errorMessageId ? 2 : 0,
+            }}
+          >
             <Button variant="outlined" onClick={handleCloseDialog}>
               {formatMessage({ id: "change_coordinates_cancel" })}
             </Button>
             <Button
               variant="contained"
               onClick={handleConfirmDialog}
-              disabled={!canSave}
+              disabled={!canSave || isRunning}
+              startIcon={isRunning ? <CircularProgress size={16} /> : null}
             >
               {formatMessage({ id: "add" })}
             </Button>

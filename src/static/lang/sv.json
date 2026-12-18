@@ -33,6 +33,7 @@
   "action_failed": "Det gick inte. Försök igen.",
   "activate_stop_place": "Aktivera hållplats",
   "add": "Lägg till",
+  "add_children_failed": "Det gick inte att hämta de valda hållplatserna. Försök igen.",
   "add_entry_message": "Vill du lägga till",
   "add_favorites_by_clicking_star": "Lägg till sparade hållplatser genom att klicka på bokmärkesikonen",
   "add_new_element_body": "Du lägger nu till ett nytt element i kartan",

@@ -33,6 +33,7 @@
   "action_failed": "Det gikk ikke. Prøv igjen.",
   "activate_stop_place": "Aktiver stoppested",
   "add": "Legg til",
+  "add_children_failed": "Kunne ikke hente de valgte stoppestedene. Prøv igjen.",
   "add_entry_message": "Vil du legge til",
   "add_favorites_by_clicking_star": "Legg til lagrede stoppesteder ved å klikke på bokmerke-ikonet",
   "add_new_element_body": "Du er i ferd med å legge til et nytt element til kartet",

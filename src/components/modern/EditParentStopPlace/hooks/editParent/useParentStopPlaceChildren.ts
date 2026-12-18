@@ -36,16 +36,17 @@ export const useParentStopPlaceChildren = (
     onCloseRemoveChildDialog();
   }, [removingChildId, dispatch, onCloseRemoveChildDialog]);
 
-  // Add children handler — fetches full stop place data and adds to local state
-  // with notSaved: true so the save button can persist them via addToMultiModalStopPlace
+  /* Fetches the chosen stops and adds them to local state with
+     notSaved: true, so Save persists them via addToMultiModalStopPlace.
+     Rejects when the lookup fails, so the dialog stays open and says so
+     (WB10). */
   const handleAddChildren = useCallback(
-    (stopPlaceIds: string[]) => {
+    async (stopPlaceIds: string[]): Promise<void> => {
       if (stopPlaceIds.length === 0) return;
 
-      dispatch(getAddStopPlaceInfo(stopPlaceIds)).then((result: any) => {
-        dispatch(StopPlaceActions.addChildrenToParenStopPlace(result));
-        onCloseAddChildDialog();
-      });
+      const result = await dispatch(getAddStopPlaceInfo(stopPlaceIds));
+      dispatch(StopPlaceActions.addChildrenToParenStopPlace(result));
+      onCloseAddChildDialog();
     },
     [dispatch, onCloseAddChildDialog],
   );

@@ -33,6 +33,7 @@
   "action_failed": "Cela n'a pas fonctionné. Veuillez réessayer.",
   "activate_stop_place": "Activer le point d'arrêt",
   "add": "Ajouter",
+  "add_children_failed": "Impossible de récupérer les arrêts choisis. Veuillez réessayer.",
   "add_entry_message": "Voulez-vous ajouter",
   "add_favorites_by_clicking_star": "Ajoutez des arrêts enregistrés en cliquant sur l'icône signet",
   "add_new_element_body": "Vous êtes sur le point d'ajouter un nouvel élément sur la carte",

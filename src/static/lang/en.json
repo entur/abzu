@@ -33,6 +33,7 @@
   "action_failed": "That didn't work. Please try again.",
   "activate_stop_place": "Activate stop place",
   "add": "Add",
+  "add_children_failed": "Couldn't look up the chosen stop places. Please try again.",
   "add_entry_message": "Do you want to add",
   "add_favorites_by_clicking_star": "Add saved stops by clicking the bookmark icon",
   "add_new_element_body": "You are about to add a new element to the map",

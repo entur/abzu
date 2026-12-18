@@ -225,7 +225,7 @@ export interface UseEditParentStopPlaceReturn {
 
   handleOpenAddChildDialog: () => void;
   handleCloseAddChildDialog: () => void;
-  handleAddChildren: (stopPlaceIds: string[]) => void;
+  handleAddChildren: (stopPlaceIds: string[]) => Promise<void>;
 
   handleOpenAddAdjacentDialog: () => void;
 

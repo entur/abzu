@@ -33,6 +33,7 @@
   "action_failed": "Toiminto epäonnistui. Yritä uudelleen.",
   "activate_stop_place": "Aktivoi pysäkkialue",
   "add": "Lisää",
+  "add_children_failed": "Valittujen pysäkkien hakeminen epäonnistui. Yritä uudelleen.",
   "add_entry_message": "Haluatko lisätä",
   "add_favorites_by_clicking_star": "Lisää tallennettuja pysäkkialueita klikkaamalla kirjanmerkkikuvaketta",
   "add_new_element_body": "Olet lisäämässä uutta elementtiä kartalle",
