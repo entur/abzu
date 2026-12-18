@@ -34,9 +34,24 @@ describe("toMachineCount (F-68)", () => {
   });
 });
 
+/** As in Redux: the field keeps the typed text until it is saved. */
+interface TicketingEquipmentFixture {
+  ticketMachines?: boolean;
+  numberOfMachines: number | string | null;
+}
+
+interface StopPlaceFixture {
+  name: string;
+  placeEquipments: { ticketingEquipment: TicketingEquipmentFixture };
+  quays: {
+    id: string;
+    placeEquipments: { ticketingEquipment: TicketingEquipmentFixture } | null;
+  }[];
+}
+
 describe("withNumericMachineCounts (F-68)", () => {
   test("turns the stop's and every quay's count into numbers", () => {
-    const stopPlace = {
+    const stopPlace: StopPlaceFixture = {
       name: "Test",
       placeEquipments: {
         ticketingEquipment: { ticketMachines: true, numberOfMachines: "3" },

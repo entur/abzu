@@ -27,6 +27,7 @@ import {
 import { CrosshairPreview } from "./CrosshairPreview";
 import type { CrosshairSetting } from "./types";
 import { CROSSHAIR_TYPES } from "./types";
+import { useFocusPressedOnEntry } from "../../Shared/hooks/useFocusPressedOnEntry";
 
 const ALL_OPTIONS: CrosshairSetting[] = ["none", ...CROSSHAIR_TYPES];
 
@@ -42,6 +43,7 @@ export const CrosshairPicker: React.FC = () => {
   const theme = useTheme();
   const { formatMessage } = useIntl();
   const labelId = useId();
+  const focusPressedOnEntry = useFocusPressedOnEntry();
   const [selected, setSelected] = useState<CrosshairSetting>(() =>
     getCrosshairPreference(),
   );
@@ -73,6 +75,7 @@ export const CrosshairPicker: React.FC = () => {
         onChange={handleChange}
         size="small"
         aria-labelledby={labelId}
+        onFocus={focusPressedOnEntry}
         sx={{ flexWrap: "wrap", gap: 0.5 }}
       >
         {ALL_OPTIONS.map((type) => (

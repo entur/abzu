@@ -23,6 +23,7 @@ import {
 import { useId } from "react";
 import { useIntl } from "react-intl";
 import type { StepAnswer, Verdict } from "./tourSessionStore";
+import { useFocusPressedOnEntry } from "../Shared/hooks/useFocusPressedOnEntry";
 
 type JudgingVerdict = Exclude<Verdict, "skipped">;
 
@@ -56,6 +57,7 @@ export const TourVerdictPicker = ({
 }: TourVerdictPickerProps) => {
   const { formatMessage } = useIntl();
   const labelId = useId();
+  const focusPressedOnEntry = useFocusPressedOnEntry();
   const isChangeRequest = answer.verdict === "change-request";
   const isSkipped = answer.verdict === "skipped";
 
@@ -70,6 +72,7 @@ export const TourVerdictPicker = ({
         fullWidth
         value={answer.verdict ?? null}
         aria-labelledby={labelId}
+        onFocus={focusPressedOnEntry}
         onChange={(_event, verdict: Verdict | null) =>
           onChange({ verdict: verdict ?? undefined })
         }

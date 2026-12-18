@@ -21,7 +21,6 @@ import AssistanceStopTab from "../../../EditStopPage/Assistance/AssistanceStopTa
 import { ModernFacilitiesTab } from "../facilities/ModernFacilitiesTab";
 import PARKING_TYPE from "../../../../models/parkingType";
 import { StopPlaceViewProps } from "../types";
-import { StopPlaceMembership } from "../../Shared";
 import { KeyValuesTab } from "./KeyValuesTab";
 import { ParkingSection } from "./ParkingSection";
 import { QuaysSection } from "./QuaysSection";
@@ -139,16 +138,6 @@ export const StopPlaceView: React.FC<StopPlaceViewProps> = ({
                   : PARKING_TYPE.PARK_AND_RIDE;
                 dispatch(StopPlaceActions.setElementFocus(index, focusType));
               }}
-            />
-            {/* Only renders for the "stack" variant — the other membership
-                layouts mount inline inside StopPlaceGeneralSection. */}
-            <StopPlaceMembership
-              placement="section"
-              parentStop={
-                stopPlace.isChildOfParent ? stopPlace.parentStop : undefined
-              }
-              groups={stopPlace.groups}
-              currentName={stopPlace.name}
             />
           </>
         )}

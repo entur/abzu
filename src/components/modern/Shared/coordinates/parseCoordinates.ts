@@ -28,40 +28,120 @@ const LATITUDE_LETTERS = "NS";
 const NEGATIVE_LETTERS = "SWV";
 
 /**
- * One coordinate: degrees, optional minutes and seconds (decimals allowed in
- * the last part) and an optional hemisphere letter before or after, e.g.
- * `62°12'11.5"N`, `N 62° 12.192'`, `6°08'18.2"E`, `10.75`.
+ * One coordinate is degrees, optional minutes and seconds (decimals allowed)
+ * and an optional hemisphere letter before or after, e.g. `62°12'11.5"N`,
+ * `N 62° 12.192'`, `6°08'18.2"E`, `10.75`. The text is read token by token,
+ * each token with its own small sticky pattern: one long pattern with
+ * optional parts backtracks badly on long input.
  */
-const PART_PATTERN =
-  /([NSEWØV])?\s*(-?\d+(?:[.,]\d+)?)\s*°?\s*(?:(\d+(?:[.,]\d+)?)\s*['′’]\s*)?(?:(\d+(?:[.,]\d+)?)\s*(?:["″”]|'')\s*)?([NSEWØV])?/giu;
+type TokenKind =
+  "number" | "letter" | "seconds" | "minutes" | "degrees" | "separator";
+
+interface Token {
+  kind: TokenKind;
+  text: string;
+}
+
+/** Order matters: `''` is seconds, so it is tried before a single `'`. */
+const TOKEN_PATTERNS: ReadonlyArray<[TokenKind, RegExp]> = [
+  ["number", /-?\d+(?:[.,]\d+)?/y],
+  ["letter", /[NSEWØV]/iuy],
+  ["seconds", /''|["″”]/uy],
+  ["minutes", /['′’]/uy],
+  ["degrees", /°/y],
+  ["separator", /[\s,;]+/uy],
+];
 
 interface CoordinatePart {
   value: number;
   letter?: string;
 }
 
-const toNumber = (text: string | undefined): number =>
-  text ? Number(text.replace(",", ".")) : 0;
+interface DraftPart {
+  degrees?: number;
+  minutes: number;
+  seconds: number;
+  letter?: string;
+}
+
+const toNumber = (text: string): number => Number(text.replace(",", "."));
 
 const round = (value: number): number => Number(value.toFixed(DECIMALS));
 
-const readParts = (text: string): CoordinatePart[] =>
-  [...text.matchAll(PART_PATTERN)]
-    .filter((match) => match[2] !== undefined)
-    .map((match) => {
-      const degrees = toNumber(match[2]);
-      const minutes = toNumber(match[3]);
-      const seconds = toNumber(match[4]);
-      const letter = (match[1] || match[5] || "").toUpperCase() || undefined;
-      const magnitude =
-        Math.abs(degrees) +
-        minutes / MINUTES_PER_DEGREE +
-        seconds / SECONDS_PER_DEGREE;
-      const isNegative =
-        degrees < 0 ||
-        (letter !== undefined && NEGATIVE_LETTERS.includes(letter));
-      return { value: isNegative ? -magnitude : magnitude, letter };
-    });
+const readToken = (text: string, index: number): Token | null => {
+  for (const [kind, pattern] of TOKEN_PATTERNS) {
+    pattern.lastIndex = index;
+    const match = pattern.exec(text);
+    if (match) return { kind, text: match[0] };
+  }
+  return null;
+};
+
+/** The tokens without separators; `null` when something isn't part of a coordinate. */
+const tokenize = (text: string): Token[] | null => {
+  const tokens: Token[] = [];
+  let index = 0;
+  while (index < text.length) {
+    const token = readToken(text, index);
+    if (!token) return null;
+    if (token.kind !== "separator") tokens.push(token);
+    index += token.text.length;
+  }
+  return tokens;
+};
+
+const newDraft = (): DraftPart => ({ minutes: 0, seconds: 0 });
+
+const toPart = ({
+  degrees = 0,
+  minutes,
+  seconds,
+  letter,
+}: DraftPart): CoordinatePart => {
+  const magnitude =
+    Math.abs(degrees) +
+    minutes / MINUTES_PER_DEGREE +
+    seconds / SECONDS_PER_DEGREE;
+  const isNegative =
+    degrees < 0 || (letter !== undefined && NEGATIVE_LETTERS.includes(letter));
+  return { value: isNegative ? -magnitude : magnitude, letter };
+};
+
+/**
+ * Groups the tokens into coordinates. A number followed by `'` is minutes,
+ * by `"` seconds, otherwise degrees, which start the next coordinate when
+ * the current one has them. A letter joins the current coordinate unless it
+ * already has one. `null` for a stray symbol or minutes without degrees.
+ */
+const readParts = (tokens: Token[]): CoordinatePart[] | null => {
+  const drafts: DraftPart[] = [newDraft()];
+  const current = () => drafts[drafts.length - 1];
+
+  for (let index = 0; index < tokens.length; index++) {
+    const token = tokens[index];
+    if (token.kind === "letter") {
+      if (current().letter !== undefined) drafts.push(newDraft());
+      current().letter = token.text.toUpperCase();
+      continue;
+    }
+    if (token.kind !== "number") return null;
+
+    const unit = tokens[index + 1]?.kind;
+    const value = toNumber(token.text);
+    if (unit === "minutes" || unit === "seconds") {
+      if (current().degrees === undefined) return null;
+      current()[unit] = value;
+      index++;
+      continue;
+    }
+    if (current().degrees !== undefined) drafts.push(newDraft());
+    current().degrees = value;
+    if (unit === "degrees") index++;
+  }
+
+  if (drafts.some((draft) => draft.degrees === undefined)) return null;
+  return drafts.map(toPart);
+};
 
 const isInRange = ([lat, lng]: LatLngPair): boolean =>
   Math.abs(lat) <= MAX_LATITUDE && Math.abs(lng) <= MAX_LONGITUDE;
@@ -87,11 +167,9 @@ export const parseCoordinates = (text: string): LatLngPair | null => {
   if (!hasDegreeNotation) return null;
 
   // Only coordinates and separators: "Storgata 5 7" is an address, not 5, 7.
-  const leftover = trimmed.replace(PART_PATTERN, "").replace(/[\s,;]/g, "");
-  if (leftover) return null;
-
-  const parts = readParts(trimmed);
-  if (parts.length !== 2) return null;
+  const tokens = tokenize(trimmed);
+  const parts = tokens && readParts(tokens);
+  if (parts?.length !== 2) return null;
 
   const [first, second] = parts;
   const isLongitudeFirst =

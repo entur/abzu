@@ -24,12 +24,15 @@ import {
 } from "./coordinatePinStore";
 
 const PIN_SIZE = 40;
+/** In the icon's 24-unit viewBox; drawn under the fill so the pin keeps its size. */
+const PIN_OUTLINE_WIDTH = 1.5;
 /** Above stop markers (multimodal parents use 2); it lets clicks through. */
 const PIN_Z_INDEX = 3;
 
 /**
  * Marks the point "Go to coordinates" flew to (F-94), so the exact spot is
- * clear. Removed by the next click on the map or a new search.
+ * clear. Removed by the next click on the map or a new search. secondary.main
+ * keeps it apart from parking (info.main) and stop places (primary.main).
  */
 export const CoordinatePinMarker = () => {
   const { formatMessage } = useIntl();
@@ -58,9 +61,18 @@ export const CoordinatePinMarker = () => {
       <Box
         role="img"
         aria-label={`${formatMessage({ id: "go_to_coordinates" })}: ${lat}, ${lng}`}
-        sx={{ color: "info.main", lineHeight: 0, pointerEvents: "none" }}
+        sx={{ color: "secondary.main", lineHeight: 0, pointerEvents: "none" }}
       >
-        <PlaceIcon sx={{ fontSize: PIN_SIZE }} />
+        <PlaceIcon
+          sx={(theme) => ({
+            fontSize: PIN_SIZE,
+            "& path": {
+              stroke: theme.palette.background.paper,
+              strokeWidth: PIN_OUTLINE_WIDTH,
+              paintOrder: "stroke",
+            },
+          })}
+        />
       </Box>
     </Marker>
   );

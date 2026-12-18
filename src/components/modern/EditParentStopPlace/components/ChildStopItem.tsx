@@ -74,6 +74,9 @@ export const ChildStopItem: React.FC<ChildStopPlaceListItemProps> = ({
         <Tooltip title={formatMessage({ id: "remove_stop_from_parent_title" })}>
           <span onClick={(e) => e.stopPropagation()}>
             <IconButton
+              aria-label={formatMessage({
+                id: "remove_stop_from_parent_title",
+              })}
               size="small"
               disabled={disabled}
               onClick={() => onRemove(child.id)}

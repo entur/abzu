@@ -38,7 +38,7 @@ export const useCopyToClipboard = (): CopyToClipboard => {
 
   const copy = useCallback(
     (text: string) => {
-      copyToClipboard(text).then((copied) =>
+      void copyToClipboard(text).then((copied) =>
         copied
           ? showStatus("copied", COPIED_FEEDBACK_MS)
           : showStatus("failed", FAILED_FEEDBACK_MS),

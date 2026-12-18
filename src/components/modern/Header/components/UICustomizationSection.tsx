@@ -12,7 +12,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import { Hub, Palette } from "@mui/icons-material";
+import { Palette } from "@mui/icons-material";
 import {
   Box,
   Collapse,
@@ -30,7 +30,6 @@ import { ConfigContext } from "../../../../config/ConfigContext";
 import { useAppDispatch } from "../../../../store/hooks";
 import { useActiveUiMode } from "../../../UiModeSwitch";
 import { ThemeSwitcher } from "../../../../theme";
-import { MembershipDisplaySwitcher } from "../../Shared/Membership/MembershipDisplaySwitcher";
 import { useElementStatusEnabled } from "../../Shared/ElementStatus";
 import { useTheme as useAbzuTheme } from "../../../../theme/ThemeProvider";
 import { SettingIndicator } from "../../Shared";
@@ -62,7 +61,7 @@ export const UICustomizationSection: React.FC<UICustomizationSectionProps> = ({
   // Show UI mode toggle only when config allows switching
   const showUiModeToggle = config.uiMode === "dual";
 
-  // No early return: the membership layout switcher is always available.
+  // No early return: the element status toggle is always available.
 
   // Translations
   const appearance = formatMessage({ id: "appearance" }) || "Appearance";
@@ -202,33 +201,6 @@ export const UICustomizationSection: React.FC<UICustomizationSectionProps> = ({
             )}
 
             <MenuItem
-              sx={{
-                ...settingItemStyle,
-                flexDirection: "column",
-                alignItems: "flex-start",
-              }}
-            >
-              <Box
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  width: "100%",
-                  mb: 1,
-                }}
-              >
-                <ListItemIcon sx={{ minWidth: 32 }}>
-                  <Hub fontSize="small" color="primary" />
-                </ListItemIcon>
-                <ListItemText
-                  primary={formatMessage({ id: "settings_memberships" })}
-                />
-              </Box>
-              <Box sx={{ width: "100%", pl: 4 }}>
-                <MembershipDisplaySwitcher />
-              </Box>
-            </MenuItem>
-
-            <MenuItem
               role="menuitemcheckbox"
               aria-checked={isElementStatusEnabled}
               onClick={handleToggleElementStatus}
@@ -332,33 +304,6 @@ export const UICustomizationSection: React.FC<UICustomizationSectionProps> = ({
               </Box>
             </MenuItem>
           )}
-
-          <MenuItem
-            sx={{
-              ...settingItemStyle,
-              flexDirection: "column",
-              alignItems: "flex-start",
-            }}
-          >
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                width: "100%",
-                mb: 1,
-              }}
-            >
-              <ListItemIcon sx={{ minWidth: 32 }}>
-                <Hub fontSize="small" color="primary" />
-              </ListItemIcon>
-              <ListItemText
-                primary={formatMessage({ id: "settings_memberships" })}
-              />
-            </Box>
-            <Box sx={{ width: "100%", pl: 4 }}>
-              <MembershipDisplaySwitcher />
-            </Box>
-          </MenuItem>
 
           <MenuItem
             role="menuitemcheckbox"

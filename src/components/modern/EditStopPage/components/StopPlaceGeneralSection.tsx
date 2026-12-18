@@ -88,14 +88,11 @@ export const StopPlaceGeneralSection: React.FC<
 
   return (
     <Box sx={sx.container}>
-      {/* Parent / group memberships — layout chosen under Utseende */}
       <StopPlaceMembership
-        placement="inline"
         parentStop={
           stopPlace.isChildOfParent ? stopPlace.parentStop : undefined
         }
         groups={stopPlace.groups}
-        currentName={stopPlace.name}
       />
       <CreateMultimodalButton stopPlace={stopPlace} canEdit={canEdit} />
 

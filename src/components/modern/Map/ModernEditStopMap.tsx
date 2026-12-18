@@ -14,18 +14,22 @@ limitations under the Licence. */
 
 import debounce from "lodash.debounce";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useCallback, useContext, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import Map, { MapRef, ViewStateChangeEvent } from "react-map-gl/maplibre";
 import { Box } from "@mui/material";
 import { appChromeTop } from "../Header/headerMetrics";
 import { StopPlaceActions, UserActions } from "../../../actions";
 import { getNeighbourStops } from "../../../actions/TiamatActions.modern";
-import { ConfigContext, MapConfig } from "../../../config/ConfigContext";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import { AddElementFab } from "./controls/AddElementFab";
 import { MapControls } from "./controls/MapControls";
-import { useMapComponentLayers } from "./hooks/useMapComponentLayers";
+import { useBaseMapStyle } from "./hooks/useBaseMapStyle";
 import { useMapCurrentStop } from "./hooks/useMapCurrentStop";
+import {
+  NeighbourQueryState,
+  useNeighbourPrefetch,
+} from "./hooks/useNeighbourPrefetch";
+import { useTileLayers } from "./hooks/useTileLayers";
 import { maplibreLib } from "./maplibreLib";
 import { FareZonesLayer } from "./layers/FareZonesLayer";
 import { GroupEdgesLayer } from "./layers/GroupEdgesLayer";
@@ -40,38 +44,22 @@ import { NeighbourQuayMarkers } from "./markers/NeighbourQuayMarkers";
 import { ParkingMarkers } from "./markers/ParkingMarkers";
 import { QuayMarkers } from "./markers/QuayMarkers";
 import { StopPlaceMarker } from "./markers/StopPlaceMarker";
-import { buildMaplibreStyle } from "./tile-sources/buildMaplibreStyle";
+import { MapTileLayers } from "./tile-sources/MapTileLayers";
 
 const NEIGHBOUR_STOPS_MIN_ZOOM = 13;
 const STOP_PLACE_FLY_TO_ZOOM = 17;
-
-const DEFAULT_MAP_CONFIG: MapConfig = {
-  baseLayers: [
-    {
-      name: "OpenStreetMap",
-      url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-      attribution: "© OpenStreetMap contributors",
-      maxZoom: 19,
-    },
-  ],
-  defaultBaseLayer: "OpenStreetMap",
-  center: [64.349421, 16.809082],
-  zoom: 6,
-};
+const DEFAULT_MAX_ZOOM = 20;
 
 export const ModernEditStopMap = () => {
   const dispatch = useAppDispatch();
   const mapRef = useRef<MapRef>(null);
-  const { mapConfig } = useContext(ConfigContext);
-  const config = mapConfig ?? DEFAULT_MAP_CONFIG;
+  const { activeBaseLayer } = useTileLayers();
+  const baseMapStyle = useBaseMapStyle();
 
   const centerPosition = useAppSelector(
     (state) => state.stopPlace.centerPosition as [number, number],
   );
   const zoom = useAppSelector((state) => state.stopPlace.zoom as number);
-  const activeBaseLayer = useAppSelector(
-    (state) => (state.user as any).activeBaselayer as string,
-  );
 
   // Group-aware (F-88): in the group view the previous stop is a neighbour
   // again, so it is no longer left out of the neighbour query.
@@ -82,16 +70,20 @@ export const ModernEditStopMap = () => {
     (state) => (state.stopPlace as any).showExpiredStops as boolean,
   );
 
-  const { resolvedComponentUrl, transformRequest } = useMapComponentLayers(
-    config,
-    activeBaseLayer,
-  );
-
   // Ref so the stable debounce callback always reads the latest values
-  const neighbourStateRef = useRef({ currentStopId, showExpiredStops });
+  const neighbourStateRef = useRef<NeighbourQueryState>({
+    currentStopId,
+    showExpiredStops,
+  });
   useEffect(() => {
     neighbourStateRef.current = { currentStopId, showExpiredStops };
   }, [currentStopId, showExpiredStops]);
+  const currentLocationRef = useRef(currentLocation);
+  currentLocationRef.current = currentLocation;
+  const { prefetchAround, takeIsCoveredByPrefetch } = useNeighbourPrefetch(
+    mapRef,
+    neighbourStateRef,
+  );
 
   // Re-fetch neighbour stops immediately when showExpiredStops changes,
   // in case the map is already zoomed in and the user is not moving it.
@@ -118,6 +110,8 @@ export const ModernEditStopMap = () => {
     const previousStopId = previousStopIdRef.current;
     previousStopIdRef.current = currentStopId;
     if (!previousStopId || previousStopId === currentStopId) return;
+    // Switching to another stop: the fly-to below queries where it lands.
+    if (currentStopId && currentLocationRef.current) return;
 
     const map = mapRef.current?.getMap();
     if (!map || map.getZoom() <= NEIGHBOUR_STOPS_MIN_ZOOM) return;
@@ -145,8 +139,6 @@ export const ModernEditStopMap = () => {
      the classic UI) never changes currentStopId, so the fly-to effect below
      doesn't run: start on the stop. The jump's moveend loads its neighbours
      (F-122). */
-  const currentLocationRef = useRef(currentLocation);
-  currentLocationRef.current = currentLocation;
   const handleMapLoad = useCallback(() => {
     if (!mapRef.current) return;
     dispatch(StopPlaceActions.setActiveMap(mapRef.current.getMap()));
@@ -154,7 +146,8 @@ export const ModernEditStopMap = () => {
     if (!openStopLocation) return;
     const [lat, lng] = openStopLocation;
     mapRef.current.jumpTo({ center: [lng, lat], zoom: STOP_PLACE_FLY_TO_ZOOM });
-  }, [dispatch]);
+    prefetchAround(lat, lng, STOP_PLACE_FLY_TO_ZOOM);
+  }, [dispatch, prefetchAround]);
 
   const handleMoveEnd = useMemo(
     () =>
@@ -164,7 +157,7 @@ export const ModernEditStopMap = () => {
 
         if (newZoom > NEIGHBOUR_STOPS_MIN_ZOOM) {
           const map = mapRef.current?.getMap();
-          if (map) {
+          if (map && !takeIsCoveredByPrefetch(map.getBounds())) {
             const {
               currentStopId: ignoreId,
               showExpiredStops: includeExpired,
@@ -179,7 +172,7 @@ export const ModernEditStopMap = () => {
       }, 500),
     // mapRef and neighbourStateRef are stable refs — intentionally excluded
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [dispatch],
+    [dispatch, takeIsCoveredByPrefetch],
   );
 
   useEffect(() => {
@@ -196,22 +189,11 @@ export const ModernEditStopMap = () => {
       zoom: STOP_PLACE_FLY_TO_ZOOM,
       duration: 800,
     });
+    prefetchAround(lat, lng, STOP_PLACE_FLY_TO_ZOOM);
   }, [currentStopId]);
 
   /* The group view fits its own members: GroupOfStopPlaces/hooks/
      useFitMapToGroupMembers.ts (F-89). */
-
-  const mapStyle = useMemo(
-    () => buildMaplibreStyle(config, activeBaseLayer, resolvedComponentUrl),
-    [config, activeBaseLayer, resolvedComponentUrl],
-  );
-
-  const activeLayerMaxZoom = useMemo(() => {
-    const layer =
-      config.baseLayers.find((l) => l.name === activeBaseLayer) ??
-      config.baseLayers[0];
-    return layer?.maxZoom ?? 20;
-  }, [config, activeBaseLayer]);
 
   return (
     <Box
@@ -229,14 +211,14 @@ export const ModernEditStopMap = () => {
         mapLib={maplibreLib}
         initialViewState={initialViewState}
         style={{ width: "100%", height: "100%" }}
-        mapStyle={mapStyle}
-        transformRequest={transformRequest}
+        mapStyle={baseMapStyle}
         onLoad={handleMapLoad}
         onMoveEnd={handleMoveEnd}
-        maxZoom={activeLayerMaxZoom}
+        maxZoom={activeBaseLayer.maxZoom ?? DEFAULT_MAX_ZOOM}
         pitchWithRotate={false}
         dragRotate={false}
       >
+        <MapTileLayers />
         <MapControls />
         <AddElementFab />
         <FareZonesLayer />

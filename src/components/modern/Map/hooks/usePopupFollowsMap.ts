@@ -13,7 +13,7 @@ See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
 import type { PopperProps } from "@mui/material";
-import { MutableRefObject, Ref, useEffect, useRef } from "react";
+import { Ref, RefObject, useEffect, useRef } from "react";
 import { useMap } from "react-map-gl/maplibre";
 
 /** The Popper.js instance MUI hands to `popperRef` (popper.js isn't a direct dependency). */
@@ -29,7 +29,7 @@ type PopperInstance =
  */
 export const usePopupFollowsMap = (
   open: boolean,
-): MutableRefObject<PopperInstance | null> => {
+): RefObject<PopperInstance | null> => {
   const { current: mapRef } = useMap();
   const popperRef = useRef<PopperInstance | null>(null);
 
@@ -41,7 +41,7 @@ export const usePopupFollowsMap = (
       if (frameId !== null) return;
       frameId = requestAnimationFrame(() => {
         frameId = null;
-        popperRef.current?.update();
+        void popperRef.current?.update();
       });
     };
     map.on("move", handleMove);

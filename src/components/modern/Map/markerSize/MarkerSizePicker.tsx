@@ -22,12 +22,14 @@ import { useId } from "react";
 import { useIntl } from "react-intl";
 import { MARKER_SIZE_CHOICES, MarkerSize } from "./markerSizePreference";
 import { useMarkerSize } from "./useMarkerSize";
+import { useFocusPressedOnEntry } from "../../Shared/hooks/useFocusPressedOnEntry";
 
 /** Small / Medium / Large for every map marker, in the map settings. */
 export const MarkerSizePicker: React.FC = () => {
   const { formatMessage } = useIntl();
   const { markerSize, setMarkerSize } = useMarkerSize();
   const labelId = useId();
+  const focusPressedOnEntry = useFocusPressedOnEntry();
 
   const handleChange = (_event: unknown, size: MarkerSize | null) => {
     // An exclusive group reports null when the pressed button is clicked again.
@@ -55,6 +57,7 @@ export const MarkerSizePicker: React.FC = () => {
         size="small"
         fullWidth
         aria-labelledby={labelId}
+        onFocus={focusPressedOnEntry}
       >
         {MARKER_SIZE_CHOICES.map((size) => (
           <ToggleButton key={size} value={size} sx={{ textTransform: "none" }}>
