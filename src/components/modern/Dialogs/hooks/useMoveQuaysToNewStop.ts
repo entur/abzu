@@ -18,12 +18,11 @@ import {
   moveQuaysToNewStop,
   saveStopPlaceBasedOnType,
 } from "../../../../actions/TiamatActions.modern";
-import * as types from "../../../../actions/Types";
 import stopTypes from "../../../../models/stopTypes";
 import formatHelpers from "../../../../modelUtils/mapToClient";
 import AppRoutes from "../../../../routes";
 import { useAppDispatch } from "../../../../store/hooks";
-import { useMapNotice } from "../../Map/notices/useMapNotice";
+import { useNotice } from "../../Shared/Notice";
 
 const NAMING_FAILED_MESSAGE_ID = "move_quays_new_stop_naming_failed";
 
@@ -52,7 +51,7 @@ export type MoveQuaysToNewStopHandler = (
  */
 export const useMoveQuaysToNewStop = (): MoveQuaysToNewStopHandler => {
   const dispatch = useAppDispatch();
-  const showNotice = useMapNotice();
+  const showNotice = useNotice();
 
   return useCallback(
     async ({ quayIds, sourceStopId, name, stopType, submode }) => {
@@ -83,8 +82,15 @@ export const useMoveQuaysToNewStop = (): MoveQuaysToNewStopHandler => {
       await dispatch(
         saveStopPlaceBasedOnType(namedStop, { comment: versionComment }),
       )
-        .then(() => dispatch(UserActions.openSnackbar(types.SUCCESS)))
-        .catch(() => showNotice(NAMING_FAILED_MESSAGE_ID));
+        .then(() =>
+          showNotice({ messageId: "notice_moved", severity: "success" }),
+        )
+        .catch(() =>
+          showNotice({
+            messageId: NAMING_FAILED_MESSAGE_ID,
+            severity: "warning",
+          }),
+        );
 
       dispatch(
         UserActions.navigateTo(`/${AppRoutes.STOP_PLACE}/`, movedStop.id),

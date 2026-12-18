@@ -37,6 +37,7 @@ import {
 } from "../../../../modelUtils/shouldMutate";
 import AppRoutes from "../../../../routes";
 import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
+import { useNotice } from "../../Shared/Notice";
 import { findStagedDeletions } from "../utils/stagedDeletions";
 import { withNumericMachineCounts } from "../utils/numericMachineCounts";
 
@@ -84,6 +85,7 @@ export const useStopPlaceSave = (
   const showExpiredStops = useAppSelector(
     (state) => (state.stopPlace as any).showExpiredStops as boolean,
   );
+  const showNotice = useNotice();
   const completedDeletionsRef = useRef(new Set<string>());
   const lastStopSaveRef = useRef<StopSaveAttempt | null>(null);
 
@@ -206,6 +208,7 @@ export const useStopPlaceSave = (
       lastStopSaveRef.current = null;
       const { id } = stopSave;
       onCloseSaveDialog();
+      showNotice({ messageId: "notice_saved", severity: "success" });
       reloadAfterSave(id, !stopPlace.id);
     },
     [
@@ -217,6 +220,7 @@ export const useStopPlaceSave = (
       onCloseSaveDialog,
       onOpenRequiredFieldsMissing,
       reloadAfterSave,
+      showNotice,
     ],
   );
 };

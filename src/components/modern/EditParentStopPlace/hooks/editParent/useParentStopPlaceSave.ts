@@ -26,6 +26,7 @@ import mapToMutationVariables from "../../../../../modelUtils/mapToQueryVariable
 import { shouldMutatePathLinks } from "../../../../../modelUtils/shouldMutate";
 import { useAppDispatch, useAppSelector } from "../../../../../store/hooks";
 import { useReloadStopPlace } from "../../../Shared/hooks/useReloadStopPlace";
+import { useNotice } from "../../../Shared/Notice";
 import { requireMutationResult } from "../../../Shared/requireMutationResult";
 import { findStagedChildChanges } from "../../utils/stagedChildChanges";
 
@@ -73,6 +74,7 @@ export const useParentStopPlaceSave = (
   onCloseSaveDialog: () => void,
 ): ParentStopPlaceSaveHandler => {
   const dispatch = useAppDispatch();
+  const showNotice = useNotice();
   const pathLink = useAppSelector((state) => (state.stopPlace as any).pathLink);
   const originalPathLink = useAppSelector(
     (state) => (state.stopPlace as any).originalPathLink,
@@ -107,9 +109,10 @@ export const useParentStopPlaceSave = (
       const id = response?.data?.createMultiModalStopPlace?.id;
       if (!id) throw MutationErrorCodes.ERROR_STOP_PLACE;
       onCloseSaveDialog();
+      showNotice({ messageId: "notice_saved", severity: "success" });
       dispatch(UserActions.navigateTo(`/stop_place/`, id));
     },
-    [stopPlace, dispatch, onCloseSaveDialog],
+    [stopPlace, dispatch, onCloseSaveDialog, showNotice],
   );
 
   const updateParent = useCallback(
@@ -142,6 +145,7 @@ export const useParentStopPlaceSave = (
       await savePathLinkIfNeeded();
 
       onCloseSaveDialog();
+      showNotice({ messageId: "notice_saved", severity: "success" });
       reloadAfterSave(parentId);
     },
     [
@@ -151,6 +155,7 @@ export const useParentStopPlaceSave = (
       onCloseSaveDialog,
       savePathLinkIfNeeded,
       reloadAfterSave,
+      showNotice,
     ],
   );
 
