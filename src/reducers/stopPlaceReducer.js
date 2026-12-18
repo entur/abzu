@@ -64,6 +64,16 @@ const stopPlaceReducer = (state = initialState, action) => {
     case types.APOLLO_MUTATION_RESULT:
       return getStateByOperation(state, action);
 
+    /* The modern editor's version list. Unlike the stopPlaceAllVersions
+       query result above, it leaves stopHasBeenModified alone: opening the
+       version history must not make unsaved edits look saved (WB3). */
+    case types.RECEIVED_STOP_PLACE_VERSIONS:
+      return Object.assign({}, state, {
+        versions: formatHelpers.mapVersionToClientVersion(
+          action.payload?.length ? action.payload : null,
+        ),
+      });
+
     case types.CLEAR_SEARCH_RESULTS:
       return Object.assign({}, state, {
         searchResults: [],

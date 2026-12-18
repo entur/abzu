@@ -400,6 +400,7 @@
   "lighting_unlit": "Ei valaistu",
   "lighting_welllit": "Valaistu",
   "load_version": "Lataa tämä versio",
+  "load_version_failed": "Version lataaminen epäonnistui. Yritä uudelleen.",
   "loading": "Ladataan...",
   "loading_data": "Ladataan tietoja",
   "loading_stop_place": "Ladataan pysäkkiä...",

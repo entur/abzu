@@ -400,6 +400,7 @@
   "lighting_unlit": "Ikke opplyst",
   "lighting_welllit": "Godt opplyst",
   "load_version": "Last inn denne versjonen",
+  "load_version_failed": "Kunne ikke laste inn den versjonen. Prøv igjen.",
   "loading": "Laster ...",
   "loading_data": "Laster data",
   "loading_stop_place": "Laster stoppested...",

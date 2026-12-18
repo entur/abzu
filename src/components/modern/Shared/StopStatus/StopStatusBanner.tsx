@@ -18,6 +18,7 @@ import { Box, Button, Typography } from "@mui/material";
 import { useIntl } from "react-intl";
 import { getStopPlaceWithAll } from "../../../../actions/TiamatActions.modern";
 import { useAppDispatch } from "../../../../store/hooks";
+import { useConfirmLeave } from "../UnsavedChangesGuard";
 import { useIsViewingOlderVersion } from "./hooks/useIsViewingOlderVersion";
 
 interface StopStatusBannerProps {
@@ -42,7 +43,15 @@ const bannerSx = {
 export const StopStatusBanner = ({ stopPlace }: StopStatusBannerProps) => {
   const { formatMessage } = useIntl();
   const dispatch = useAppDispatch();
+  const confirmLeave = useConfirmLeave();
   const isViewingOlderVersion = useIsViewingOlderVersion();
+
+  /* Replaces the draft, so it asks first like opening another stop (WB3).
+     A failed load keeps the older version on screen. */
+  const goToCurrentVersion = (stopPlaceId: string) =>
+    confirmLeave(() => {
+      dispatch(getStopPlaceWithAll(stopPlaceId)).catch(() => undefined);
+    });
 
   if (isViewingOlderVersion) {
     return (
@@ -65,7 +74,7 @@ export const StopStatusBanner = ({ stopPlace }: StopStatusBannerProps) => {
           <Button
             size="small"
             color="inherit"
-            onClick={() => dispatch(getStopPlaceWithAll(stopPlace.id!))}
+            onClick={() => goToCurrentVersion(stopPlace.id!)}
           >
             {formatMessage({ id: "go_to_current_version" })}
           </Button>

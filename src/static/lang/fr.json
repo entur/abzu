@@ -400,6 +400,7 @@
   "lighting_unlit": "Non éclairé",
   "lighting_welllit": "Bien éclairé",
   "load_version": "Charger cette version",
+  "load_version_failed": "Impossible de charger cette version. Veuillez réessayer.",
   "loading": "Chargement...",
   "loading_data": "Chargement des données",
   "loading_stop_place": "Chargement du point d'arrêt...",

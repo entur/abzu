@@ -401,6 +401,7 @@
   "lighting_unlit": "Obelyst",
   "lighting_welllit": "Väl belyst",
   "load_version": "Ladda denna version",
+  "load_version_failed": "Det gick inte att läsa in den versionen. Försök igen.",
   "loading": "Laddar ...",
   "loading_data": "Laddar data",
   "loading_stop_place": "Laddar hållplats...",

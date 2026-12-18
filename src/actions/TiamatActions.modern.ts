@@ -41,7 +41,6 @@ export {
   getParkingForMultipleStopPlaces,
   getStopPlaceAndPathLinkByVersion,
   getStopPlaceById,
-  getStopPlaceVersions,
   getTags,
   getTagsByName,
   getTopographicPlaces,
@@ -67,7 +66,10 @@ import { addMemberLookupQuery } from "../graphql/Tiamat/addMemberLookup";
 import { groupOfStopPlacesQuery } from "../graphql/Tiamat/groupOfStopPlaces";
 import { neighbourStopsQuery } from "../graphql/Tiamat/neighbourStops";
 import { findStopWithMemberValidity } from "../graphql/Tiamat/findStopModern";
-import { getPurposeOfGroupingQuery } from "../graphql/Tiamat/queries";
+import {
+  allVersionsOfStopPlace,
+  getPurposeOfGroupingQuery,
+} from "../graphql/Tiamat/queries";
 import { stopPlaceWithAll } from "../graphql/Tiamat/stopPlaceWithAll";
 import type { AppDispatch, RootState } from "../store/store";
 import { cleanBBoxResult } from "../components/modern/Map/markers/utils/cleanBBoxResult";
@@ -116,6 +118,27 @@ export const getStopPlaceWithAll =
         dispatch(createThunk(types.SET_STOP_PLACE_LOADING, false));
         throw error;
       });
+  };
+
+/**
+ * Loads a stop place's version history into `versions`. Same query as the
+ * classic getStopPlaceVersions, but its result doesn't go through the
+ * stopPlaceAllVersions reducer case, which also marks the draft as saved:
+ * opening the history then let a version load over unsaved edits (WB3).
+ */
+export const getStopPlaceVersions =
+  (stopPlaceId: string) =>
+  async (dispatch: AppDispatch, getState: () => RootState): Promise<any> => {
+    const result = await (getTiamatClient() as any).query({
+      query: allVersionsOfStopPlace,
+      variables: { id: stopPlaceId },
+      fetchPolicy: "network-only",
+      context: await getContext((getState() as any).user.auth),
+    });
+    dispatch(
+      createThunk(types.RECEIVED_STOP_PLACE_VERSIONS, result?.data?.versions),
+    );
+    return result;
   };
 
 /**
