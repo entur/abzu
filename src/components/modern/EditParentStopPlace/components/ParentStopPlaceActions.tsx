@@ -18,6 +18,7 @@ import SaveIcon from "@mui/icons-material/Save";
 import UndoIcon from "@mui/icons-material/Undo";
 import { Box, Button, Divider } from "@mui/material";
 import { useIntl } from "react-intl";
+import { DisabledReasonTooltip } from "../../Shared/DisabledReasonTooltip";
 import { saveLabelId } from "../../EditStopPage/utils/stopPlaceActionRules";
 import { ParentStopPlaceActionsProps } from "../types";
 
@@ -63,26 +64,35 @@ export const ParentStopPlaceActions: React.FC<ParentStopPlaceActionsProps> = ({
         {/* Edit rights are enough to deactivate; an expired stop can only be
             deleted, which needs delete rights (see canOfferTerminate). */}
         {hasId && canEdit && (!hasExpired || canDelete) && (
-          <Button
-            variant="outlined"
-            color={hasExpired ? "error" : "warning"}
-            // warning.main text is too pale on white; .dark keeps it readable.
-            sx={
-              hasExpired
-                ? undefined
-                : { color: "warning.dark", borderColor: "warning.dark" }
+          /* Deactivating or deleting replaces the draft with the server's
+             copy, so unsaved edits would be lost without a word (WB2). */
+          <DisabledReasonTooltip
+            reason={
+              isModified ? formatMessage({ id: "save_or_discard_first" }) : null
             }
-            size="small"
-            startIcon={
-              /* Deactivating can be undone (F-41); deleting can not (F-73). */
-              hasExpired ? <DeleteForeverIcon /> : <EventBusyIcon />
-            }
-            onClick={onTerminate}
           >
-            {formatMessage({
-              id: hasExpired ? "delete_stop_place" : "terminate_stop_place",
-            })}
-          </Button>
+            <Button
+              variant="outlined"
+              color={hasExpired ? "error" : "warning"}
+              // warning.main text is too pale on white; .dark keeps it readable.
+              sx={
+                hasExpired || isModified
+                  ? undefined
+                  : { color: "warning.dark", borderColor: "warning.dark" }
+              }
+              size="small"
+              startIcon={
+                /* Deactivating can be undone (F-41); deleting can not (F-73). */
+                hasExpired ? <DeleteForeverIcon /> : <EventBusyIcon />
+              }
+              onClick={onTerminate}
+              disabled={isModified}
+            >
+              {formatMessage({
+                id: hasExpired ? "delete_stop_place" : "terminate_stop_place",
+              })}
+            </Button>
+          </DisabledReasonTooltip>
         )}
         {/* Discard stays while there is something to discard (F-106). */}
         {(canEdit || isModified) && (

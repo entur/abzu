@@ -720,6 +720,7 @@
   "save_group_failed": "L'enregistrement du groupe a échoué. Veuillez réessayer.",
   "save_group_of_stop_places": "Enregistrer le groupe de points d'arrêts",
   "save_new_version": "Enregistrer",
+  "save_or_discard_first": "Enregistrez ou annulez d'abord vos modifications",
   "save_stop_place": "Enregistrer l'arrêt",
   "search": "Rechercher",
   "search_for_existing_tags": "Rechercher des étiquettes existantes",

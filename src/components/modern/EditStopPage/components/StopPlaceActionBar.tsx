@@ -18,6 +18,7 @@ import SaveIcon from "@mui/icons-material/Save";
 import UndoIcon from "@mui/icons-material/Undo";
 import { Box, Button, Divider } from "@mui/material";
 import { useIntl } from "react-intl";
+import { DisabledReasonTooltip } from "../../Shared/DisabledReasonTooltip";
 import { hasInvalidAvailabilityConditions } from "../../../../models/availabilityCondition";
 import { hasInvalidOrganisationRef } from "../../../../models/parkingOrganisationRef";
 import {
@@ -96,28 +97,37 @@ export const StopPlaceActionBar = ({
         }}
       >
         {showDelete && (
-          <Button
-            variant="outlined"
-            color={stopPlace.hasExpired ? "error" : "warning"}
-            // warning.main text is too pale on white; .dark keeps it readable.
-            sx={
-              stopPlace.hasExpired
-                ? undefined
-                : { color: "warning.dark", borderColor: "warning.dark" }
+          /* Deactivating or deleting replaces the draft with the server's
+             copy, so unsaved edits would be lost without a word (WB2). */
+          <DisabledReasonTooltip
+            reason={
+              isModified ? formatMessage({ id: "save_or_discard_first" }) : null
             }
-            size="small"
-            startIcon={
-              /* Deactivating can be undone (F-41); deleting can not (F-73). */
-              stopPlace.hasExpired ? <DeleteForeverIcon /> : <EventBusyIcon />
-            }
-            onClick={onOpenTerminateDialog}
           >
-            {formatMessage({
-              id: stopPlace.hasExpired
-                ? "delete_stop_place"
-                : "terminate_stop_place",
-            })}
-          </Button>
+            <Button
+              variant="outlined"
+              color={stopPlace.hasExpired ? "error" : "warning"}
+              // warning.main text is too pale on white; .dark keeps it readable.
+              sx={
+                stopPlace.hasExpired || isModified
+                  ? undefined
+                  : { color: "warning.dark", borderColor: "warning.dark" }
+              }
+              size="small"
+              startIcon={
+                /* Deactivating can be undone (F-41); deleting can not (F-73). */
+                stopPlace.hasExpired ? <DeleteForeverIcon /> : <EventBusyIcon />
+              }
+              onClick={onOpenTerminateDialog}
+              disabled={isModified}
+            >
+              {formatMessage({
+                id: stopPlace.hasExpired
+                  ? "delete_stop_place"
+                  : "terminate_stop_place",
+              })}
+            </Button>
+          </DisabledReasonTooltip>
         )}
         {/* Discard stays while there is something to discard, even if editing
           is no longer allowed: losing it locked users in with their changes
