@@ -23,6 +23,10 @@ import localServicesHelpers from "../modelUtils/localServicesHelpers";
 import formatHelpers from "../modelUtils/mapToClient";
 import SettingsManager from "../singletons/SettingsManager";
 import { setDecimalPrecision } from "../utils/";
+import {
+  isStillModified,
+  restoreRemovedElement,
+} from "./restoreRemovedElement";
 import { getStateByOperation } from "./stopPlaceReducerUtils";
 
 const Settings = new SettingsManager();
@@ -73,6 +77,20 @@ const stopPlaceReducer = (state = initialState, action) => {
           action.payload?.length ? action.payload : null,
         ),
       });
+
+    /* Modern Restore on a staged removal (W3): the element comes back from
+       the saved stop; still modified unless everything is back as saved. */
+    case types.RESTORED_REMOVED_ELEMENT: {
+      const restored = restoreRemovedElement(
+        state.current,
+        state.originalCurrent,
+        action.payload,
+      );
+      return Object.assign({}, state, {
+        current: restored,
+        stopHasBeenModified: isStillModified(restored, state.originalCurrent),
+      });
+    }
 
     case types.CLEAR_SEARCH_RESULTS:
       return Object.assign({}, state, {

@@ -12,6 +12,7 @@
  See the Licence for the specific language governing permissions and
  limitations under the Licence. */
 
+import { isStillModified, restoreGroupMember } from "./restoreRemovedElement";
 import * as types from "../actions/Types";
 import { defaultCenterPosition } from "../config/mapDefaults";
 import { calculatePolygonCenter } from "../utils/mapUtils";
@@ -76,6 +77,19 @@ const groupOfStopPlacesReducer = (state = initialState, action) => {
         current: removeMemberFromGroup(state.current, action.payload),
         isModified: true,
       });
+
+    /* Modern Restore on a removed member (W3). */
+    case types.RESTORED_GROUP_MEMBER: {
+      const restored = restoreGroupMember(
+        state.current,
+        state.original,
+        action.payload,
+      );
+      return Object.assign({}, state, {
+        current: restored,
+        isModified: isStillModified(restored, state.original),
+      });
+    }
 
     case types.CHANGED_STOP_PLACE_GROUP_NAME:
       return Object.assign({}, state, {
