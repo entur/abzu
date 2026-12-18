@@ -12,17 +12,21 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 import { replace } from "redux-first-history";
 import {
-  deleteParking,
-  deleteQuay,
+  DeferredMutation,
+  DeferredStopSave,
+  deleteStagedParking,
+  deleteStagedQuay,
+  saveParkingDeferred,
+  savePathLinkDeferred,
+  saveStopPlaceDeferred,
+} from "../../../../actions/StopPlaceSaveSteps.modern";
+import {
   getNeighbourStops,
   getStopPlaceVersions,
   getStopPlaceWithAll,
-  saveParking,
-  savePathLink,
-  saveStopPlaceBasedOnType,
 } from "../../../../actions/TiamatActions.modern";
 import { MutationErrorCodes } from "../../../../models/ErrorCodes";
 import { toModernParkingVariables } from "../../../../models/modernParkingSave";
@@ -45,11 +49,23 @@ export type StopPlaceSaveHandler = (userInput: {
   comment: string;
 }) => Promise<void>;
 
+interface StopSaveAttempt {
+  /** The draft that was saved; Redux gives every edit a new object. */
+  draft: unknown;
+  save: DeferredStopSave;
+}
+
 /**
  * Saves the whole stop place structure as one unit: staged quay/parking
  * deletions, the stop itself, then path links and parking. The save dialog
  * stays open until every step has succeeded; a failing step rejects with its
  * error code so the dialog can show it and let the user retry (F-19).
+ *
+ * The draft is kept until the last step has succeeded (WB1): each step's
+ * result reaches the reducers only then. A retry skips the deletes that
+ * already went through, and the stop itself when the draft is unchanged.
+ * Known limit: after a delete went through, Discard still shows the deleted
+ * quay or parking until the stop is reloaded.
  */
 export const useStopPlaceSave = (
   stopPlace: any,
@@ -68,6 +84,8 @@ export const useStopPlaceSave = (
   const showExpiredStops = useAppSelector(
     (state) => (state.stopPlace as any).showExpiredStops as boolean,
   );
+  const completedDeletionsRef = useRef(new Set<string>());
+  const lastStopSaveRef = useRef<StopSaveAttempt | null>(null);
 
   const reloadAfterSave = useCallback(
     (id: string, wasNewStop: boolean) => {
@@ -116,41 +134,77 @@ export const useStopPlaceSave = (
       // first. Parking especially needs the explicit call: shouldMutateParking()
       // is false for an empty list, so removing the last parking would otherwise
       // save nothing.
-      const stagedDeletions = [
+      const completedDeletions = completedDeletionsRef.current;
+      const pendingDeletions = [
         ...findStagedDeletions(originalStopPlace?.quays, stopPlace.quays).map(
-          (quayId) => deleteQuay({ stopPlaceId: stopPlace.id, quayId }),
+          (quayId) => ({
+            key: `quay:${quayId}`,
+            run: deleteStagedQuay(stopPlace.id, quayId),
+          }),
         ),
         ...findStagedDeletions(
           originalStopPlace?.parking,
           stopPlace.parking,
-        ).map((parkingId) => deleteParking(parkingId)),
-      ];
+        ).map((parkingId) => ({
+          key: `parking:${parkingId}`,
+          run: deleteStagedParking(parkingId),
+        })),
+      ].filter(({ key }) => !completedDeletions.has(key));
       await Promise.all(
-        stagedDeletions.map((deletion) => dispatch(deletion)),
+        pendingDeletions.map(async ({ key, run }) => {
+          await dispatch(run);
+          completedDeletions.add(key);
+        }),
       ).catch(failWith(MutationErrorCodes.ERROR_STOP_PLACE));
 
-      const id: string = await dispatch(
-        saveStopPlaceBasedOnType(
-          withNumericMachineCounts(stopPlace),
-          userInput,
-        ),
-      ).catch(failWith(MutationErrorCodes.ERROR_STOP_PLACE));
+      const lastStopSave = lastStopSaveRef.current;
+      const stopSave =
+        lastStopSave && lastStopSave.draft === stopPlace
+          ? lastStopSave.save
+          : await dispatch(
+              saveStopPlaceDeferred(
+                withNumericMachineCounts(stopPlace),
+                userInput,
+              ),
+            ).catch(failWith(MutationErrorCodes.ERROR_STOP_PLACE));
+      lastStopSaveRef.current = { draft: stopPlace, save: stopSave };
 
-      if (needsPathLinkSave) {
-        await dispatch(savePathLink(pathLinkVariables)).catch(
-          failWith(MutationErrorCodes.ERROR_PATH_LINKS),
-        );
-      }
-      if (needsParkingSave) {
-        const parkingVariables = toModernParkingVariables(
-          stopPlace.parking,
-          stopPlace.id || id,
-        );
-        await dispatch(saveParking(parkingVariables)).catch(
-          failWith(MutationErrorCodes.ERROR_PARKING),
-        );
+      const laterSaves: DeferredMutation[] = [];
+      try {
+        if (needsPathLinkSave) {
+          laterSaves.push(
+            await dispatch(savePathLinkDeferred(pathLinkVariables)).catch(
+              failWith(MutationErrorCodes.ERROR_PATH_LINKS),
+            ),
+          );
+        }
+        if (needsParkingSave) {
+          const parkingVariables = toModernParkingVariables(
+            stopPlace.parking,
+            stopPlace.id || stopSave.id,
+          );
+          laterSaves.push(
+            await dispatch(saveParkingDeferred(parkingVariables)).catch(
+              failWith(MutationErrorCodes.ERROR_PARKING),
+            ),
+          );
+        }
+      } catch (errorCode) {
+        /* A new stop now exists on the server. Hand it over at once, so a
+           retry saves that stop instead of creating a second one. */
+        if (!stopPlace.id) {
+          stopSave.commit();
+          lastStopSaveRef.current = null;
+        }
+        throw errorCode;
       }
 
+      // Every step succeeded: only now does the server copy replace the draft.
+      stopSave.commit();
+      laterSaves.forEach((laterSave) => laterSave.commit());
+      completedDeletions.clear();
+      lastStopSaveRef.current = null;
+      const { id } = stopSave;
       onCloseSaveDialog();
       reloadAfterSave(id, !stopPlace.id);
     },
