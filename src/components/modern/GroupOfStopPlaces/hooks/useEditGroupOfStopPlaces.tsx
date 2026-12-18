@@ -29,6 +29,8 @@ import { RootState, UseEditGroupOfStopPlacesReturn } from "../types";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AppDispatch = any;
 
+const GROUP_DELETE_REFUSED = "Tiamat did not delete the group";
+
 /**
  * Custom hook for managing group of stop places editing logic
  * Handles all state management and business logic
@@ -112,10 +114,16 @@ export const useEditGroupOfStopPlaces = (): UseEditGroupOfStopPlacesReturn => {
   const handleOpenDeleteDialog = () => setConfirmDeleteDialogOpen(true);
   const handleCloseDeleteDialog = () => setConfirmDeleteDialogOpen(false);
 
-  /* Rejects when the delete fails, so the confirm dialog shows it. */
+  /* Rejects when the delete fails, so the confirm dialog shows it. Tiamat
+     answers a refused delete with `false`, not an error (WB6). */
   const handleDelete = async (): Promise<void> => {
     if (!groupOfStopPlaces.id) return;
-    await dispatch(deleteGroupOfStopPlaces(groupOfStopPlaces.id));
+    const result = await dispatch(
+      deleteGroupOfStopPlaces(groupOfStopPlaces.id),
+    );
+    if (result?.data?.deleteGroupOfStopPlaces !== true) {
+      throw new Error(GROUP_DELETE_REFUSED);
+    }
     setConfirmDeleteDialogOpen(false);
     dispatch(UserActions.navigateTo("/", ""));
   };
