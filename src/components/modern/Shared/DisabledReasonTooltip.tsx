@@ -19,6 +19,8 @@ interface DisabledReasonTooltipProps {
   /** Why the wrapped control is disabled; no tooltip when null. */
   reason: string | null;
   children: ReactElement;
+  /** For a full-width button, e.g. in a map popup. */
+  fullWidth?: boolean;
 }
 
 /**
@@ -29,11 +31,16 @@ interface DisabledReasonTooltipProps {
 export const DisabledReasonTooltip = ({
   reason,
   children,
+  fullWidth = false,
 }: DisabledReasonTooltipProps) => {
   if (!reason) return children;
   return (
     <Tooltip title={reason}>
-      <Box component="span" tabIndex={0} sx={{ display: "inline-flex" }}>
+      <Box
+        component="span"
+        tabIndex={0}
+        sx={{ display: fullWidth ? "flex" : "inline-flex" }}
+      >
         {children}
       </Box>
     </Tooltip>

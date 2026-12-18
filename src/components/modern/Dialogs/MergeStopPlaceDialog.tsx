@@ -16,18 +16,14 @@ import CallMergeIcon from "@mui/icons-material/CallMerge";
 import DriveFileMoveIcon from "@mui/icons-material/DriveFileMove";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import {
-  Alert,
   Box,
-  Checkbox,
   CircularProgress,
-  FormControlLabel,
   List,
   ListItem,
   ListItemText,
   Typography,
 } from "@mui/material";
 import type { Map as MapLibreMap } from "maplibre-gl";
-import { useState } from "react";
 import { useIntl } from "react-intl";
 import { UserActions } from "../../../actions";
 import {
@@ -78,17 +74,12 @@ export const MergeStopPlaceDialog = () => {
   const isFetchingMergeInfo = useAppSelector(
     (state) => !!(state as any).stopPlace?.isFetchingMergeInfo,
   );
-  const stopHasBeenModified = useAppSelector(
-    (state) => !!(state as any).stopPlace?.stopHasBeenModified,
-  );
   const activeMap = useAppSelector(
     (state) => (state as any).mapUtils?.activeMap as MapLibreMap | undefined,
   );
   const showExpiredStops = useAppSelector(
     (state) => !!(state as any).stopPlace?.showExpiredStops,
   );
-
-  const [changesUnderstood, setChangesUnderstood] = useState(false);
 
   const open = !!mergeSource?.isOpen;
   const fromId = mergeSource?.id;
@@ -97,12 +88,10 @@ export const MergeStopPlaceDialog = () => {
   const toId = current?.id;
   const toName = current?.name;
 
-  const enableConfirm =
-    !isFetchingMergeInfo && (!stopHasBeenModified || changesUnderstood);
+  const enableConfirm = !isFetchingMergeInfo;
 
   const handleClose = () => {
     dispatch(UserActions.hideMergeStopDialog());
-    setChangesUnderstood(false);
   };
 
   const handleConfirm = async () => {
@@ -149,12 +138,6 @@ export const MergeStopPlaceDialog = () => {
       <Typography variant="body2" sx={{ mb: 1.5, fontWeight: 600 }}>
         {fromName} ({fromId}) → {toName} ({toId})
       </Typography>
-
-      {stopHasBeenModified && (
-        <Alert severity="warning" sx={{ mb: 1.5 }}>
-          {formatMessage({ id: "merge_stop_warning" })}
-        </Alert>
-      )}
 
       {isFetchingMergeInfo ? (
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, my: 1 }}>
@@ -213,24 +196,6 @@ export const MergeStopPlaceDialog = () => {
             </List>
           )}
         </Box>
-      )}
-
-      {stopHasBeenModified && (
-        <FormControlLabel
-          control={
-            <Checkbox
-              checked={changesUnderstood}
-              onChange={(_, checked) => setChangesUnderstood(checked)}
-              size="small"
-            />
-          }
-          label={
-            <Typography variant="body2">
-              {formatMessage({ id: "accept_changes" })}
-            </Typography>
-          }
-          sx={{ mt: 1 }}
-        />
       )}
     </ActionDialog>
   );

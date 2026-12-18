@@ -17,15 +17,12 @@ import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import {
   Alert,
   Box,
-  Checkbox,
   CircularProgress,
-  FormControlLabel,
   List,
   ListItem,
   ListItemText,
   Typography,
 } from "@mui/material";
-import { useState } from "react";
 import { useIntl } from "react-intl";
 import { UserActions } from "../../../actions";
 import {
@@ -72,26 +69,19 @@ export const MergeQuayDialog = () => {
   const fetchOTPInfoMergeLoading = useAppSelector(
     (state) => !!(state as any).mapUtils?.fetchOTPInfoMergeLoading,
   );
-  const stopHasBeenModified = useAppSelector(
-    (state) => !!(state as any).stopPlace?.stopHasBeenModified,
-  );
   const currentStopId = useAppSelector(
     (state) => (state as any).stopPlace?.current?.id as string | undefined,
   );
-
-  const [changesUnderstood, setChangesUnderstood] = useState(false);
 
   const fromQuay = mergingQuay?.fromQuay;
   const toQuay = mergingQuay?.toQuay;
   const hasOtpWarning = !!mergeQuayWarning?.warning;
   const authorities = mergeQuayWarning?.authorities ?? [];
 
-  const enableConfirm =
-    !fetchOTPInfoMergeLoading && (!stopHasBeenModified || changesUnderstood);
+  const enableConfirm = !fetchOTPInfoMergeLoading;
 
   const handleClose = () => {
     dispatch(UserActions.hideMergeQuaysDialog());
-    setChangesUnderstood(false);
   };
 
   const handleConfirm = async () => {
@@ -129,12 +119,6 @@ export const MergeQuayDialog = () => {
         <Typography variant="body2" sx={{ mb: 1.5, fontWeight: 600 }}>
           {quayLabel(fromQuay)} → {quayLabel(toQuay)}
         </Typography>
-      )}
-
-      {stopHasBeenModified && (
-        <Alert severity="warning" sx={{ mb: 1.5 }}>
-          {formatMessage({ id: "merge_quays_warning" })}
-        </Alert>
       )}
 
       {fetchOTPInfoMergeLoading ? (
@@ -179,24 +163,6 @@ export const MergeQuayDialog = () => {
       <Typography variant="body2" sx={{ mt: 1 }}>
         {formatMessage({ id: "merge_quays_info" })}
       </Typography>
-
-      {stopHasBeenModified && (
-        <FormControlLabel
-          control={
-            <Checkbox
-              checked={changesUnderstood}
-              onChange={(_, checked) => setChangesUnderstood(checked)}
-              size="small"
-            />
-          }
-          label={
-            <Typography variant="body2">
-              {formatMessage({ id: "accept_changes" })}
-            </Typography>
-          }
-          sx={{ mt: 1 }}
-        />
-      )}
     </ActionDialog>
   );
 };

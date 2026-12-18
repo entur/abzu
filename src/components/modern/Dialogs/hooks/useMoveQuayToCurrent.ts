@@ -38,7 +38,6 @@ interface MoveQuayToCurrent {
   open: boolean;
   movingQuay: MovingQuay | null;
   currentStopId?: string;
-  stopHasBeenModified: boolean;
   /** Name of the quay's stop when this is its last quay (F-99), else null. */
   emptiedStopName: string | null;
   /** Rejects when Tiamat refuses; the dialog shows the error. */
@@ -62,9 +61,6 @@ export const useMoveQuayToCurrent = (): MoveQuayToCurrent => {
   );
   const currentStopId = useAppSelector(
     (state) => (state as any).stopPlace?.current?.id as string | undefined,
-  );
-  const stopHasBeenModified = useAppSelector(
-    (state) => !!(state as any).stopPlace?.stopHasBeenModified,
   );
   const sourceQuayCount = useAppSelector((state) => {
     const sourceId = movingQuay?.stopPlaceId;
@@ -106,7 +102,6 @@ export const useMoveQuayToCurrent = (): MoveQuayToCurrent => {
     open,
     movingQuay,
     currentStopId,
-    stopHasBeenModified,
     emptiedStopName,
     confirm,
     close,

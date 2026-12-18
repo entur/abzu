@@ -21,6 +21,8 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import { Box, Button, Divider } from "@mui/material";
 import { useIntl } from "react-intl";
+import { DisabledReasonTooltip } from "../../Shared/DisabledReasonTooltip";
+import { useSaveOrDiscardFirst } from "../../Shared/UnsavedChangesGuard";
 import { useNavigate } from "react-router-dom";
 import { StopPlacesGroupActions, UserActions } from "../../../../actions";
 import { addMembersToGroup } from "../../../../actions/StopPlacesGroupActions.modern";
@@ -54,6 +56,8 @@ export const NeighbourStopPopup = ({
   lng,
 }: NeighbourStopPopupProps) => {
   const { formatMessage } = useIntl();
+  /* Merging or moving reloads the stop and would drop unsaved edits (W2). */
+  const saveOrDiscardFirst = useSaveOrDiscardFirst();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const confirmLeave = useConfirmLeave();
@@ -207,15 +211,18 @@ export const NeighbourStopPopup = ({
               </Button>
             )}
             {showMergeStop && (
-              <Button
-                size="small"
-                variant="outlined"
-                startIcon={<MergeIcon />}
-                onClick={handleMergeStop}
-                fullWidth
-              >
-                {formatMessage({ id: "merge_stop_here" })}
-              </Button>
+              <DisabledReasonTooltip reason={saveOrDiscardFirst} fullWidth>
+                <Button
+                  size="small"
+                  variant="outlined"
+                  startIcon={<MergeIcon />}
+                  onClick={handleMergeStop}
+                  disabled={!!saveOrDiscardFirst}
+                  fullWidth
+                >
+                  {formatMessage({ id: "merge_stop_here" })}
+                </Button>
+              </DisabledReasonTooltip>
             )}
             {showQuaysToggle && (
               <Button

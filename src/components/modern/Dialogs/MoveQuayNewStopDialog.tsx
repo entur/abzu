@@ -74,12 +74,8 @@ export const MoveQuayNewStopDialog = () => {
         permissions?: Parameters<typeof getModalityAllowance>[0];
       } | null,
   );
-  const stopHasBeenModified = useAppSelector(
-    (state) => !!(state as any).stopPlace?.stopHasBeenModified,
-  );
 
   const [selectedQuayIds, setSelectedQuayIds] = useState<string[]>([]);
-  const [changesUnderstood, setChangesUnderstood] = useState(false);
   const [newStopName, setNewStopName] = useState("");
   const [newStopType, setNewStopType] = useState("");
   const [newStopSubmode, setNewStopSubmode] = useState<string | null>(null);
@@ -90,7 +86,6 @@ export const MoveQuayNewStopDialog = () => {
   useEffect(() => {
     if (open && movingQuay) {
       setSelectedQuayIds([movingQuay.id]);
-      setChangesUnderstood(false);
       setNewStopName("");
       setNewStopType("");
       setNewStopSubmode(null);
@@ -116,8 +111,7 @@ export const MoveQuayNewStopDialog = () => {
     selectedQuayIds.length > 0 &&
     newStopName.trim().length > 0 &&
     isStopPlaceTypeValid(newStopType, hiddenStopTypes) &&
-    isModalityAllowed(allowance, newStopType, newStopSubmode) &&
-    (!stopHasBeenModified || changesUnderstood);
+    isModalityAllowed(allowance, newStopType, newStopSubmode);
 
   const handleToggleQuay = (quayId: string) => {
     setSelectedQuayIds((prev) =>
@@ -129,7 +123,6 @@ export const MoveQuayNewStopDialog = () => {
 
   const handleClose = () => {
     dispatch(UserActions.closeMoveQuayToNewStopDialog());
-    setChangesUnderstood(false);
   };
 
   const handleConfirm = async () => {
@@ -226,28 +219,6 @@ export const MoveQuayNewStopDialog = () => {
               { name: currentStop?.name ?? currentStopId },
             )}
           </Alert>
-        )}
-
-        {stopHasBeenModified && (
-          <>
-            <Alert severity="warning">
-              {formatMessage({ id: "merge_stop_warning" })}
-            </Alert>
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={changesUnderstood}
-                  onChange={(_, checked) => setChangesUnderstood(checked)}
-                  size="small"
-                />
-              }
-              label={
-                <Typography variant="body2">
-                  {formatMessage({ id: "accept_changes" })}
-                </Typography>
-              }
-            />
-          </>
         )}
       </Box>
     </ActionDialog>

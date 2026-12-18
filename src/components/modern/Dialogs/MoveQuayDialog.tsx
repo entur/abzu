@@ -13,14 +13,7 @@
  * limitations under the Licence. */
 
 import DriveFileMoveIcon from "@mui/icons-material/DriveFileMove";
-import {
-  Alert,
-  Box,
-  Checkbox,
-  FormControlLabel,
-  Typography,
-} from "@mui/material";
-import { useEffect, useState } from "react";
+import { Alert, Box, Typography } from "@mui/material";
 import { useIntl } from "react-intl";
 import { ActionDialog } from "./ActionDialog";
 import { useMoveQuayToCurrent } from "./hooks/useMoveQuayToCurrent";
@@ -31,23 +24,8 @@ import { useMoveQuayToCurrent } from "./hooks/useMoveQuayToCurrent";
  */
 export const MoveQuayDialog = () => {
   const { formatMessage } = useIntl();
-  const {
-    open,
-    movingQuay,
-    currentStopId,
-    stopHasBeenModified,
-    emptiedStopName,
-    confirm,
-    close,
-  } = useMoveQuayToCurrent();
-  const [changesUnderstood, setChangesUnderstood] = useState(false);
-
-  const enableConfirm = !stopHasBeenModified || changesUnderstood;
-
-  // Also after a successful move, which closes the dialog through Redux.
-  useEffect(() => {
-    if (!open) setChangesUnderstood(false);
-  }, [open]);
+  const { open, movingQuay, currentStopId, emptiedStopName, confirm, close } =
+    useMoveQuayToCurrent();
 
   if (!movingQuay) return null;
 
@@ -59,7 +37,6 @@ export const MoveQuayDialog = () => {
       confirmLabel={formatMessage({ id: "confirm" })}
       confirmIcon={<DriveFileMoveIcon />}
       onConfirm={confirm}
-      confirmDisabled={!enableConfirm}
       failureMessageId="move_quay_failed"
       destructive
     >
@@ -91,29 +68,6 @@ export const MoveQuayDialog = () => {
             { name: emptiedStopName },
           )}
         </Alert>
-      )}
-
-      {stopHasBeenModified && (
-        <>
-          <Alert severity="warning" sx={{ mt: 1.5 }}>
-            {formatMessage({ id: "merge_stop_warning" })}
-          </Alert>
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={changesUnderstood}
-                onChange={(_, checked) => setChangesUnderstood(checked)}
-                size="small"
-              />
-            }
-            label={
-              <Typography variant="body2">
-                {formatMessage({ id: "accept_changes" })}
-              </Typography>
-            }
-            sx={{ mt: 1 }}
-          />
-        </>
       )}
     </ActionDialog>
   );
