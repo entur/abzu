@@ -136,7 +136,8 @@ export interface ConfirmDialogProps {
   title: string;
   body: string;
   confirmText: string;
-  cancelText: string;
+  /** No Cancel button without it, e.g. for a notice with only Close. */
+  cancelText?: string;
   /** A returned promise that rejects keeps the dialog open with an error. */
   onConfirm: () => void | Promise<unknown>;
   onClose: () => void;

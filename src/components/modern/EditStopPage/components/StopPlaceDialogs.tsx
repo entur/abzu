@@ -28,6 +28,7 @@ import {
 } from "../../Dialogs";
 import { useAppSelector } from "../../../../store/hooks";
 import { StopPlaceDialogsProps } from "../types";
+import { MissingRequiredFields } from "./MissingRequiredFields";
 import { QuayUsageWarning } from "./QuayUsageWarning";
 
 /**
@@ -159,7 +160,7 @@ export const StopPlaceDialogs: React.FC<StopPlaceDialogsProps> = ({
         title={formatMessage({ id: "required_fields_missing_title" })}
         body={formatMessage({ id: "required_fields_missing_body" })}
         confirmText={formatMessage({ id: "close" })}
-        cancelText=""
+        additionalContent={<MissingRequiredFields stopPlace={stopPlace} />}
         onConfirm={handleCloseRequiredFieldsMissing}
         onClose={handleCloseRequiredFieldsMissing}
       />

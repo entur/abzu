@@ -90,9 +90,11 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             justifyContent: "flex-end",
           }}
         >
-          <Button variant="outlined" onClick={onClose} color="secondary">
-            {cancelText}
-          </Button>
+          {cancelText && (
+            <Button variant="outlined" onClick={onClose} color="secondary">
+              {cancelText}
+            </Button>
+          )}
           <Button
             variant="contained"
             onClick={handleConfirm}
