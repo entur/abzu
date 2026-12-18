@@ -69,21 +69,17 @@ export const useEditParentStopPlace = (): UseEditParentStopPlaceReturn => {
     confirmSaveDialogOpen,
     confirmGoBackOpen,
     confirmUndoOpen,
-    removeChildDialogOpen,
     addChildDialogOpen,
     altNamesDialogOpen,
     tagsDialogOpen,
     coordinatesDialogOpen,
     versionsDialogOpen,
-    removingChildId,
     handleOpenSaveDialog,
     handleCloseSaveDialog,
     handleOpenGoBackDialog,
     handleCloseGoBackDialog,
     handleOpenUndoDialog,
     handleCloseUndoDialog,
-    handleOpenRemoveChildDialog,
-    handleCloseRemoveChildDialog,
     handleOpenAddChildDialog,
     handleCloseAddChildDialog,
     handleOpenAltNamesDialog,
@@ -124,11 +120,7 @@ export const useEditParentStopPlace = (): UseEditParentStopPlaceReturn => {
     handleAddChildren,
     handleOpenAddAdjacentDialog,
     handleRemoveAdjacentSite,
-  } = useParentStopPlaceChildren(
-    removingChildId,
-    handleCloseRemoveChildDialog,
-    handleCloseAddChildDialog,
-  );
+  } = useParentStopPlaceChildren(handleCloseAddChildDialog);
 
   // 5. Form fields, coordinates, and tags
   const {
@@ -168,7 +160,6 @@ export const useEditParentStopPlace = (): UseEditParentStopPlaceReturn => {
     confirmGoBackOpen,
     confirmUndoOpen,
     terminateStopDialogOpen,
-    removeChildDialogOpen,
     addChildDialogOpen,
     altNamesDialogOpen,
     tagsDialogOpen,
@@ -186,8 +177,6 @@ export const useEditParentStopPlace = (): UseEditParentStopPlaceReturn => {
     handleOpenTerminateDialog,
     handleCloseTerminateDialog,
     handleTerminate,
-    handleOpenRemoveChildDialog,
-    handleCloseRemoveChildDialog,
     handleRemoveChild,
     handleOpenAddChildDialog,
     handleCloseAddChildDialog,
@@ -210,6 +199,5 @@ export const useEditParentStopPlace = (): UseEditParentStopPlaceReturn => {
     handleGetTags,
     handleRemoveTag,
     handleFindTagByName,
-    removingChildId,
   };
 };

@@ -63,7 +63,7 @@ const renderPanel = (tiamatParking: object, canEdit = true) => {
           }}
           canEdit={canEdit}
           onBack={vi.fn()}
-          onDelete={vi.fn()}
+          onRemove={vi.fn()}
           onNameChange={vi.fn()}
           onCapacityChange={vi.fn()}
         />

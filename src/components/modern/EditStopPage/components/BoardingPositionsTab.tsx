@@ -12,22 +12,23 @@
  * See the Licence for the specific language governing permissions and
  * limitations under the Licence. */
 
-import DeleteIcon from "@mui/icons-material/DeleteForever";
-import {
-  Box,
-  Chip,
-  Divider,
-  IconButton,
-  TextField,
-  Tooltip,
-  Typography,
-} from "@mui/material";
+import { Box, Chip, Divider, Typography } from "@mui/material";
 import React from "react";
 import { useIntl } from "react-intl";
 import { StopPlaceActions } from "../../../../actions";
+import { restoreRemovedElement } from "../../../../actions/RestoreActions.modern";
 import { useAppDispatch } from "../../../../store/hooks";
-import { CopyIdButton } from "../../Shared";
+import {
+  findRemovedElements,
+  isSameId,
+  PendingRemovalRow,
+} from "../../Shared/ElementStatus";
+import { useSavedQuay } from "../hooks/useSavedQuay";
 import { Quay } from "../types";
+import { BoardingPositionId, BoardingPositionRow } from "./BoardingPositionRow";
+
+/** Shown for a removed boarding position that had no public code. */
+const MISSING_PUBLIC_CODE = "–";
 
 interface BoardingPositionsTabProps {
   quay: Quay;
@@ -36,8 +37,8 @@ interface BoardingPositionsTabProps {
 }
 
 /**
- * Boarding positions list for a single quay.
- * Extracted from QuayPanel to keep that component within the file size limit.
+ * Boarding positions list for a single quay. A removed saved boarding
+ * position stays listed as a pending row with Restore until Save (W3).
  */
 export const BoardingPositionsTab: React.FC<BoardingPositionsTabProps> = ({
   quay,
@@ -46,10 +47,26 @@ export const BoardingPositionsTab: React.FC<BoardingPositionsTabProps> = ({
 }) => {
   const { formatMessage } = useIntl();
   const dispatch = useAppDispatch();
+  const savedQuay = useSavedQuay(quay.id);
+
+  const boardingPositions = quay.boardingPositions ?? [];
+  const removedBoardingPositions = findRemovedElements(
+    boardingPositions,
+    savedQuay?.boardingPositions,
+    isSameId,
+  );
+  const isEmpty =
+    boardingPositions.length === 0 && removedBoardingPositions.length === 0;
+
+  const restore = (id?: string) => {
+    if (!id || !quay.id) return;
+    dispatch(
+      restoreRemovedElement({ kind: "boardingPosition", quayId: quay.id, id }),
+    );
+  };
 
   return (
     <Box>
-      {/* Sub-header with add button */}
       <Box
         sx={{
           display: "flex",
@@ -66,86 +83,51 @@ export const BoardingPositionsTab: React.FC<BoardingPositionsTabProps> = ({
         >
           {formatMessage({ id: "boarding_positions_tab_label" })}
         </Typography>
-        <Chip label={quay.boardingPositions?.length ?? 0} size="small" />
+        <Chip label={boardingPositions.length} size="small" />
       </Box>
       <Divider />
 
-      {/* Boarding position list */}
-      {!quay.boardingPositions || quay.boardingPositions.length === 0 ? (
+      {isEmpty && (
         <Box sx={{ px: 2, py: 1 }}>
           <Typography variant="body2" sx={{ color: "text.secondary" }}>
             {formatMessage({ id: "no_boarding_positions" })}
           </Typography>
         </Box>
-      ) : (
-        quay.boardingPositions.map((bp, bpIndex) => (
-          <Box
-            key={bp.id || `bp-${bpIndex}`}
-            sx={{
-              px: 2,
-              py: 1,
-              borderBottom: "1px solid",
-              borderColor: "divider",
-            }}
-          >
-            <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1 }}>
-              <TextField
-                label={formatMessage({ id: "publicCode" })}
-                value={bp.publicCode || ""}
-                onChange={(e) =>
-                  dispatch(
-                    StopPlaceActions.changeBoardingPositionPublicCode(
-                      bpIndex,
-                      quayIndex,
-                      e.target.value.substring(0, 3),
-                    ),
-                  )
-                }
-                disabled={!canEdit}
-                size="small"
-                sx={{ flex: 1 }}
-                slotProps={{ htmlInput: { maxLength: 3 } }}
-              />
-              {canEdit && (
-                <Tooltip
-                  title={formatMessage({ id: "delete_boarding_position" })}
-                >
-                  <IconButton
-                    size="small"
-                    color="error"
-                    sx={{ mt: 0.5 }}
-                    onClick={() =>
-                      dispatch(
-                        StopPlaceActions.removeBoardingPositionElement(
-                          bpIndex,
-                          quayIndex,
-                        ),
-                      )
-                    }
-                  >
-                    <DeleteIcon fontSize="small" />
-                  </IconButton>
-                </Tooltip>
-              )}
-            </Box>
-            {bp.id && (
-              <Box
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 0.25,
-                  mt: 0.5,
-                }}
-              >
-                <Typography variant="caption" sx={{ color: "text.secondary" }}>
-                  {bp.id}
-                </Typography>
-                <CopyIdButton idToCopy={bp.id} size="small" />
-              </Box>
-            )}
-          </Box>
-        ))
       )}
+
+      {boardingPositions.map((boardingPosition, index) => (
+        <BoardingPositionRow
+          key={boardingPosition.id || `bp-${index}`}
+          boardingPosition={boardingPosition}
+          canEdit={canEdit}
+          onPublicCodeChange={(publicCode) =>
+            dispatch(
+              StopPlaceActions.changeBoardingPositionPublicCode(
+                index,
+                quayIndex,
+                publicCode,
+              ),
+            )
+          }
+          onRemove={() =>
+            dispatch(
+              StopPlaceActions.removeBoardingPositionElement(index, quayIndex),
+            )
+          }
+        />
+      ))}
+
+      {removedBoardingPositions.map(({ element }) => (
+        <PendingRemovalRow
+          key={element.id}
+          onRestore={canEdit ? () => restore(element.id) : undefined}
+        >
+          <Typography variant="body2">
+            {`${formatMessage({ id: "publicCode" })}: ${element.publicCode || MISSING_PUBLIC_CODE}`}
+          </Typography>
+          <BoardingPositionId id={element.id} />
+        </PendingRemovalRow>
+      ))}
     </Box>
   );
 };

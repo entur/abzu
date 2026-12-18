@@ -29,11 +29,10 @@ import {
 import { useAppSelector } from "../../../../store/hooks";
 import { StopPlaceDialogsProps } from "../types";
 import { MissingRequiredFields } from "./MissingRequiredFields";
-import { QuayUsageWarning } from "./QuayUsageWarning";
 
 /**
  * Centralized dialog rendering for the modern EditStopPage
- * Renders all 8 dialogs used by the stop place editor
+ * Renders the dialogs used by the stop place editor
  */
 export const StopPlaceDialogs: React.FC<StopPlaceDialogsProps> = ({
   stopPlace,
@@ -44,9 +43,6 @@ export const StopPlaceDialogs: React.FC<StopPlaceDialogsProps> = ({
   confirmGoBackOpen,
   confirmUndoOpen,
   terminateStopDialogOpen,
-  deleteQuayDialogOpen,
-  pendingDeleteQuayId,
-  deleteParkingDialogOpen,
   requiredFieldsMissingOpen,
   tagsDialogOpen,
   altNamesDialogOpen,
@@ -61,10 +57,6 @@ export const StopPlaceDialogs: React.FC<StopPlaceDialogsProps> = ({
   handleCloseUndoDialog,
   handleTerminate,
   handleCloseTerminateDialog,
-  handleConfirmDeleteQuay,
-  handleCloseDeleteQuayDialog,
-  handleConfirmDeleteParking,
-  handleCloseDeleteParkingDialog,
   handleCloseRequiredFieldsMissing,
   handleCloseTagsDialog,
   handleAddTag,
@@ -127,35 +119,6 @@ export const StopPlaceDialogs: React.FC<StopPlaceDialogsProps> = ({
         isLoading={false}
         serverTimeDiff={serverTimeDiff}
         warningInfo={terminateWarning}
-      />
-
-      {/* 5. Delete Quay Confirmation */}
-      <ConfirmDialog
-        destructive
-        open={deleteQuayDialogOpen}
-        title={formatMessage({ id: "delete_quay" })}
-        body={formatMessage({ id: "delete_quay_confirm" })}
-        confirmText={formatMessage({ id: "delete_quay" })}
-        cancelText={formatMessage({ id: "cancel" })}
-        onConfirm={handleConfirmDeleteQuay}
-        onClose={handleCloseDeleteQuayDialog}
-        additionalContent={
-          deleteQuayDialogOpen ? (
-            <QuayUsageWarning quayId={pendingDeleteQuayId} />
-          ) : null
-        }
-      />
-
-      {/* 6. Delete Parking Confirmation */}
-      <ConfirmDialog
-        destructive
-        open={deleteParkingDialogOpen}
-        title={formatMessage({ id: "delete_parking" })}
-        body={formatMessage({ id: "delete_parking_confirm" })}
-        confirmText={formatMessage({ id: "delete_parking" })}
-        cancelText={formatMessage({ id: "cancel" })}
-        onConfirm={handleConfirmDeleteParking}
-        onClose={handleCloseDeleteParkingDialog}
       />
 
       {/* 7. Required Fields Missing */}

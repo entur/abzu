@@ -14,15 +14,19 @@ limitations under the Licence. */
 
 import LinkIcon from "@mui/icons-material/Link";
 import CompareArrowsIcon from "@mui/icons-material/CompareArrows";
-import { Collapse, Divider } from "@mui/material";
+import { Collapse, Divider, Typography } from "@mui/material";
 import { useState } from "react";
 import { useIntl } from "react-intl";
 import { AdjacentSite } from "../types";
 import { AdjacentSiteItem } from "./AdjacentSiteItem";
 import { CollapsibleSectionHeader } from "../../Shared/CollapsibleSectionHeader";
+import { PendingRemovalRow } from "../../Shared/ElementStatus";
 
 interface AdjacentSitesSectionProps {
   adjacentSites: AdjacentSite[];
+  /** Saved links unlinked in the draft, listed as pending rows (W3). */
+  removedLinks: AdjacentSite[];
+  onRestoreLink: (link: AdjacentSite) => void;
   canEdit: boolean;
   onRemoveAdjacentSite: (stopPlaceId: string, adjacentRef: string) => void;
   onAddAdjacentSite: () => void;
@@ -31,6 +35,8 @@ interface AdjacentSitesSectionProps {
 
 export const AdjacentSitesSection: React.FC<AdjacentSitesSectionProps> = ({
   adjacentSites,
+  removedLinks,
+  onRestoreLink,
   canEdit,
   onRemoveAdjacentSite,
   onAddAdjacentSite,
@@ -66,6 +72,16 @@ export const AdjacentSitesSection: React.FC<AdjacentSitesSectionProps> = ({
             onNavigate={navigateTo}
             onRemove={canEdit ? onRemoveAdjacentSite : undefined}
           />
+        ))}
+        {removedLinks.map((link) => (
+          <PendingRemovalRow
+            key={`removed-${link.id}-${link.ref}`}
+            onRestore={canEdit ? () => onRestoreLink(link) : undefined}
+          >
+            <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
+              {link.name}
+            </Typography>
+          </PendingRemovalRow>
         ))}
       </Collapse>
     </>

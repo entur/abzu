@@ -151,7 +151,7 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
   /**
    * The back arrow of a quay or parking panel. It opens the list of the element
    * and, when the lists are on screen, scrolls the element's row into view.
-   * Delete and Discard use handleBackToStopPlace: they remove an element, so an
+   * Remove and Discard use handleBackToStopPlace: they remove an element, so an
    * index taken before the removal could point at a different row.
    */
   const handleBackFromElement = useCallback(
@@ -191,9 +191,6 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
     confirmGoBackOpen,
     confirmUndoOpen,
     terminateStopDialogOpen,
-    deleteQuayDialogOpen,
-    pendingDeleteQuayId,
-    deleteParkingDialogOpen,
     requiredFieldsMissingOpen,
     tagsDialogOpen,
     altNamesDialogOpen,
@@ -210,10 +207,6 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
     handleOpenTerminateDialog,
     handleCloseTerminateDialog,
     handleTerminate,
-    handleCloseDeleteQuayDialog,
-    handleConfirmDeleteQuay,
-    handleCloseDeleteParkingDialog,
-    handleConfirmDeleteParking,
     handleCloseRequiredFieldsMissing,
     handleOpenTagsDialog,
     handleCloseTagsDialog,
@@ -229,11 +222,11 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
     handleGetTags,
     handleRemoveTag,
     handleFindTagByName,
-    handleDeleteQuay,
+    handleRemoveQuay,
     handleQuayPublicCodeChange,
     handleQuayPrivateCodeChange,
     handleQuayDescriptionChange,
-    handleDeleteParking,
+    handleRemoveParking,
     handleParkingNameChange,
     handleParkingCapacityChange,
   } = useEditStopPage();
@@ -267,14 +260,22 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
     originalStopPlace?.name ||
     formatMessage({ id: "new_stop_title" });
 
-  const handleConfirmDeleteQuayAndBack = () => {
-    handleConfirmDeleteQuay();
+  /* Remove in a quay or parking panel goes back to the open list, where the
+     removed element waits as a pending row with Restore (W3). */
+  const showListAfterRemove = (lists: Partial<OpenLists>) => {
     handleBackToStopPlace();
+    setActiveTab(LISTS_TAB);
+    handleOpenListsChange(lists);
   };
 
-  const handleConfirmDeleteParkingAndBack = () => {
-    handleConfirmDeleteParking();
-    handleBackToStopPlace();
+  const handleRemoveQuayAndBack = (index: number) => {
+    handleRemoveQuay(index);
+    showListAfterRemove({ quays: true });
+  };
+
+  const handleRemoveParkingAndBack = (index: number) => {
+    handleRemoveParking(index);
+    showListAfterRemove({ parking: true });
   };
 
   const isStopView = view.type === "stopPlace";
@@ -326,7 +327,7 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
           onBack={() =>
             handleBackFromElement({ type: "quay", index: view.index })
           }
-          onDelete={handleDeleteQuay}
+          onRemove={handleRemoveQuayAndBack}
           onPublicCodeChange={handleQuayPublicCodeChange}
           onPrivateCodeChange={handleQuayPrivateCodeChange}
           onDescriptionChange={handleQuayDescriptionChange}
@@ -343,7 +344,7 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
           onBack={() =>
             handleBackFromElement({ type: "parking", index: view.index })
           }
-          onDelete={handleDeleteParking}
+          onRemove={handleRemoveParkingAndBack}
           onNameChange={handleParkingNameChange}
           onCapacityChange={handleParkingCapacityChange}
         />,
@@ -360,8 +361,8 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
         returnTarget={returnTarget}
         onReturnTargetScrolled={handleReturnTargetScrolled}
         canEdit={canEdit}
-        onDeleteQuay={handleDeleteQuay}
-        onDeleteParking={handleDeleteParking}
+        onRemoveQuay={handleRemoveQuay}
+        onRemoveParking={handleRemoveParking}
         onNameChange={handleNameChange}
         onDescriptionChange={handleDescriptionChange}
         onSubmodeChange={handleSubmodeChange}
@@ -432,9 +433,6 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
         confirmGoBackOpen={confirmGoBackOpen}
         confirmUndoOpen={confirmUndoOpen}
         terminateStopDialogOpen={terminateStopDialogOpen}
-        deleteQuayDialogOpen={deleteQuayDialogOpen}
-        pendingDeleteQuayId={pendingDeleteQuayId}
-        deleteParkingDialogOpen={deleteParkingDialogOpen}
         requiredFieldsMissingOpen={requiredFieldsMissingOpen}
         tagsDialogOpen={tagsDialogOpen}
         altNamesDialogOpen={altNamesDialogOpen}
@@ -449,10 +447,6 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
         handleCloseUndoDialog={handleCloseUndoDialog}
         handleTerminate={handleTerminate}
         handleCloseTerminateDialog={handleCloseTerminateDialog}
-        handleConfirmDeleteQuay={handleConfirmDeleteQuayAndBack}
-        handleCloseDeleteQuayDialog={handleCloseDeleteQuayDialog}
-        handleConfirmDeleteParking={handleConfirmDeleteParkingAndBack}
-        handleCloseDeleteParkingDialog={handleCloseDeleteParkingDialog}
         handleCloseRequiredFieldsMissing={handleCloseRequiredFieldsMissing}
         handleCloseTagsDialog={handleCloseTagsDialog}
         handleAddTag={handleAddTag}

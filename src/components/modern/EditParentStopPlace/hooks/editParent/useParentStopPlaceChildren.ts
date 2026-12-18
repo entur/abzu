@@ -22,19 +22,20 @@ import { useAppDispatch } from "../../../../../store/hooks";
  * Handles adding/removing children and adjacent connections
  */
 export const useParentStopPlaceChildren = (
-  removingChildId: string,
-  onCloseRemoveChildDialog: () => void,
   onCloseAddChildDialog: () => void,
 ) => {
   const dispatch = useAppDispatch();
 
   /* Detaching is staged like attaching (F-37): it only changes local state,
-     so Discard undoes it and a pending attach survives. Save sends both. */
-  const handleRemoveChild = useCallback(() => {
-    if (!removingChildId) return;
-    dispatch(StopPlaceActions.removeChildFromParentStopPlace(removingChildId));
-    onCloseRemoveChildDialog();
-  }, [removingChildId, dispatch, onCloseRemoveChildDialog]);
+     so Discard undoes it and a pending attach survives. Save sends both.
+     No confirm (W-D1): the child stays listed as a pending row with Restore,
+     which also carries the last-child warning. */
+  const handleRemoveChild = useCallback(
+    (childId: string) => {
+      dispatch(StopPlaceActions.removeChildFromParentStopPlace(childId));
+    },
+    [dispatch],
+  );
 
   /* Fetches the chosen stops and adds them to local state with
      notSaved: true, so Save persists them via addToMultiModalStopPlace.

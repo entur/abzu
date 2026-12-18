@@ -20,6 +20,7 @@ import { DialogHeader } from "../DialogHeader";
 import { AltNameForm } from "./components/AltNameForm";
 import { AltNamesList } from "./components/AltNamesList";
 import { useAltNamesState } from "./hooks/useAltNamesState";
+import { useRemovedAltNames } from "./hooks/useRemovedAltNames";
 import { AltNamesDialogProps } from "./types";
 
 /**
@@ -46,6 +47,7 @@ export const AltNamesDialog: React.FC<AltNamesDialogProps> = ({
     handleAddPendingAltName,
     handleCloseConfirmDialog,
   } = useAltNamesState(altNames);
+  const { removedAltNames, restoreAltName } = useRemovedAltNames(altNames);
 
   return (
     <>
@@ -62,6 +64,8 @@ export const AltNamesDialog: React.FC<AltNamesDialogProps> = ({
               disabled={disabled}
               onEdit={handleStartEdit}
               onRemove={handleRemoveName}
+              removedAltNames={removedAltNames}
+              onRestore={restoreAltName}
             />
 
             {/* Add/Edit form */}

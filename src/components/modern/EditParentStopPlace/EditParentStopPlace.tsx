@@ -42,7 +42,6 @@ export const EditParentStopPlace: React.FC<EditParentStopPlaceProps> = ({
   // Local state for drawer and mini dialogs (sticky: remembers user preference)
   const { isDrawerOpen: internalOpen, setDrawerOpen } = useDrawerOpen();
   const [wizardConfirmed, setWizardConfirmed] = useState(false);
-  const [childrenDialogOpen, setChildrenDialogOpen] = useState(false);
 
   // Determine if we're using controlled or uncontrolled mode
   const isControlled = controlledOpen !== undefined;
@@ -70,7 +69,6 @@ export const EditParentStopPlace: React.FC<EditParentStopPlaceProps> = ({
     confirmGoBackOpen,
     confirmUndoOpen,
     terminateStopDialogOpen,
-    removeChildDialogOpen,
     addChildDialogOpen,
     altNamesDialogOpen,
     tagsDialogOpen,
@@ -88,8 +86,6 @@ export const EditParentStopPlace: React.FC<EditParentStopPlaceProps> = ({
     handleOpenTerminateDialog,
     handleCloseTerminateDialog,
     handleTerminate,
-    handleOpenRemoveChildDialog,
-    handleCloseRemoveChildDialog,
     handleRemoveChild,
     handleOpenAddChildDialog,
     handleCloseAddChildDialog,
@@ -112,7 +108,6 @@ export const EditParentStopPlace: React.FC<EditParentStopPlaceProps> = ({
     handleGetTags,
     handleRemoveTag,
     handleFindTagByName,
-    removingChildId,
   } = useEditParentStopPlace();
 
   if (!stopPlace) return null;
@@ -154,7 +149,7 @@ export const EditParentStopPlace: React.FC<EditParentStopPlaceProps> = ({
         onOpenCoordinates={handleOpenCoordinatesDialog}
         onOpenVersions={handleOpenVersionsDialog}
         onOpenAddChild={handleOpenAddChildDialog}
-        onOpenRemoveChild={handleOpenRemoveChildDialog}
+        onRemoveChild={handleRemoveChild}
         onRemoveAdjacentSite={handleRemoveAdjacentSite}
         onOpenAddAdjacentSite={handleOpenAddAdjacentDialog}
         onOpenTerminate={handleOpenTerminateDialog}
@@ -178,18 +173,15 @@ export const EditParentStopPlace: React.FC<EditParentStopPlaceProps> = ({
         originalStopPlace={originalStopPlace}
         canEdit={canEdit}
         canDelete={canDelete}
-        removingChildId={removingChildId}
         formatMessage={formatMessage}
         confirmSaveDialogOpen={confirmSaveDialogOpen}
         confirmGoBackOpen={confirmGoBackOpen}
         confirmUndoOpen={confirmUndoOpen}
         terminateStopDialogOpen={terminateStopDialogOpen}
-        removeChildDialogOpen={removeChildDialogOpen}
         addChildDialogOpen={addChildDialogOpen}
         altNamesDialogOpen={altNamesDialogOpen}
         tagsDialogOpen={tagsDialogOpen}
         coordinatesDialogOpen={coordinatesDialogOpen}
-        childrenDialogOpen={childrenDialogOpen}
         versionsDialogOpen={versionsDialogOpen}
         versions={versions}
         versionsLoading={versionsLoading}
@@ -201,8 +193,6 @@ export const EditParentStopPlace: React.FC<EditParentStopPlaceProps> = ({
         handleCloseUndoDialog={handleCloseUndoDialog}
         handleTerminate={handleTerminate}
         handleCloseTerminateDialog={handleCloseTerminateDialog}
-        handleRemoveChild={handleRemoveChild}
-        handleCloseRemoveChildDialog={handleCloseRemoveChildDialog}
         handleAddChildren={handleAddChildren}
         handleCloseAddChildDialog={handleCloseAddChildDialog}
         handleCloseAltNamesDialog={handleCloseAltNamesDialog}
@@ -216,11 +206,6 @@ export const EditParentStopPlace: React.FC<EditParentStopPlaceProps> = ({
         handleNameChange={handleNameChange}
         handleDescriptionChange={handleDescriptionChange}
         handleUrlChange={handleUrlChange}
-        handleRemoveAdjacentSite={handleRemoveAdjacentSite}
-        handleOpenAddChildDialog={handleOpenAddChildDialog}
-        handleOpenRemoveChildDialog={handleOpenRemoveChildDialog}
-        handleOpenAddAdjacentDialog={handleOpenAddAdjacentDialog}
-        onCloseChildrenDialog={() => setChildrenDialogOpen(false)}
         handleCloseVersionsDialog={handleCloseVersionsDialog}
       />
     </>

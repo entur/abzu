@@ -12,7 +12,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import { Box, Chip, Tooltip } from "@mui/material";
+import { Box, Tooltip } from "@mui/material";
 import { useIntl } from "react-intl";
 import { ElementChangeStatus, isPendingStatus } from "./types";
 
@@ -20,7 +20,7 @@ const DOT_SIZE = 7;
 
 interface ElementStatusDotProps {
   status: ElementChangeStatus;
-  /** When false, only staged deletions are marked. */
+  /** When false, nothing is marked. A staged removal is a PendingRemovalRow. */
   enabled: boolean;
 }
 
@@ -31,26 +31,13 @@ interface ElementStatusDotProps {
  * unsaved", exactly as an editor marks a dirty file. Only the tooltip
  * distinguishes them, so the list stays quiet at a glance.
  *
- * Ghost rows get a chip instead, and always render: a struck-through row needs
- * to say why, and hiding a pending deletion would be worse than showing it.
+ * A staged removal is not marked here: it renders as a PendingRemovalRow.
  */
 export const ElementStatusDot = ({
   status,
   enabled,
 }: ElementStatusDotProps) => {
   const { formatMessage } = useIntl();
-
-  if (status === "deleted") {
-    return (
-      <Chip
-        label={formatMessage({ id: "element_status_deleted" })}
-        size="small"
-        color="error"
-        variant="outlined"
-        sx={{ mr: 1, height: 20, fontSize: "0.7rem" }}
-      />
-    );
-  }
 
   if (!enabled || !isPendingStatus(status)) return null;
 

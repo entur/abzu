@@ -24,8 +24,14 @@ export { ElementStatusDot } from "./ElementStatusDot";
 export { ElementStatusMapBadge } from "./ElementStatusMapBadge";
 export {
   getElementMarkerStatusSx,
-  getElementRowStatusSx,
+  pendingRemovalLabelSx,
 } from "./elementStatusStyles";
+export { PendingRemovalRow } from "./PendingRemovalRow";
+export {
+  findRemovedElements,
+  isSameId,
+  type RemovedElement,
+} from "./removedElements";
 export {
   ELEMENT_STATUS_VARIANTS,
   isElementStatusVariant,

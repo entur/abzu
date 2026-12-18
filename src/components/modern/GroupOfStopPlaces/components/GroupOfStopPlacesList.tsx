@@ -29,11 +29,15 @@ import { useState } from "react";
 import { useIntl } from "react-intl";
 import { AddMemberToGroup } from "../../Dialogs";
 import { addItemButtonSx } from "../../Shared";
+import { PendingRemovalRow } from "../../Shared/ElementStatus";
+import { useRemovedMembers } from "../hooks/useRemovedMembers";
 import { GroupOfStopPlacesListProps } from "../types";
+import { GroupMemberLabel } from "./GroupMemberLabel";
 import { StopPlaceListItem } from "./StopPlaceListItem";
 
 /**
- * Collapsible list of stop places in a group — matches QuaysSection pattern
+ * Collapsible list of stop places in a group — matches QuaysSection pattern.
+ * A removed member stays listed with Restore until Save (W3).
  */
 export const GroupOfStopPlacesList: React.FC<GroupOfStopPlacesListProps> = ({
   stopPlaces,
@@ -44,6 +48,8 @@ export const GroupOfStopPlacesList: React.FC<GroupOfStopPlacesListProps> = ({
   const { formatMessage } = useIntl();
   const [expanded, setExpanded] = useState(false);
   const [addDialogOpen, setAddDialogOpen] = useState(false);
+  const { removedMembers, restoreMember } = useRemovedMembers(stopPlaces);
+  const isEmpty = stopPlaces.length === 0 && removedMembers.length === 0;
 
   const handleAddMembers = (memberIds: string[]) => {
     onAddMembers(memberIds);
@@ -99,22 +105,29 @@ export const GroupOfStopPlacesList: React.FC<GroupOfStopPlacesListProps> = ({
       {/* Collapsible list */}
       <Collapse in={expanded}>
         <Divider />
-        {stopPlaces.length === 0 ? (
+        {isEmpty && (
           <Box sx={{ p: 3, textAlign: "center", color: "text.secondary" }}>
             <Typography variant="body2">
               {formatMessage({ id: "no_stop_places" })}
             </Typography>
           </Box>
-        ) : (
-          stopPlaces.map((stopPlace) => (
-            <StopPlaceListItem
-              key={`stop-place-${stopPlace.id}`}
-              stopPlace={stopPlace}
-              onRemove={onRemoveMember}
-              disabled={!canEdit}
-            />
-          ))
         )}
+        {stopPlaces.map((stopPlace) => (
+          <StopPlaceListItem
+            key={`stop-place-${stopPlace.id}`}
+            stopPlace={stopPlace}
+            onRemove={onRemoveMember}
+            disabled={!canEdit}
+          />
+        ))}
+        {removedMembers.map((stopPlace) => (
+          <PendingRemovalRow
+            key={`removed-stop-place-${stopPlace.id}`}
+            onRestore={canEdit ? () => restoreMember(stopPlace.id) : undefined}
+          >
+            <GroupMemberLabel stopPlace={stopPlace} />
+          </PendingRemovalRow>
+        ))}
       </Collapse>
 
       <AddMemberToGroup

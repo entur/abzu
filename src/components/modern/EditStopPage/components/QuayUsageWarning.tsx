@@ -31,9 +31,9 @@ interface QuayUsageWarningProps {
 }
 
 /**
- * Warns that a quay is still referenced by live timetable data before it is
- * removed. Legacy shows this in its own delete dialog; modern renders it inside
- * the shared ConfirmDialog.
+ * Warns that a quay is still referenced by live timetable data. Legacy shows
+ * this in its own delete dialog; modern shows it on the removed quay's
+ * pending row, before Save (W3).
  */
 export const QuayUsageWarning = ({ quayId }: QuayUsageWarningProps) => {
   const { formatMessage } = useIntl();
@@ -42,7 +42,7 @@ export const QuayUsageWarning = ({ quayId }: QuayUsageWarningProps) => {
 
   if (isLoading) {
     return (
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
         <CircularProgress size={SPINNER_SIZE} />
         <Typography variant="body2" sx={{ color: "text.secondary" }}>
           {formatMessage({ id: "checking_quay_usage" })}
@@ -54,7 +54,7 @@ export const QuayUsageWarning = ({ quayId }: QuayUsageWarningProps) => {
   if (!hasActiveUsage || !quayId) return null;
 
   return (
-    <Alert severity="warning" sx={{ mb: 2 }}>
+    <Alert severity="warning">
       <AlertTitle>{formatMessage({ id: "quay_usages_found" })}</AlertTitle>
       <Typography variant="body2" sx={{ fontWeight: 600 }}>
         {formatMessage({ id: "important_quay_usages_found" })}

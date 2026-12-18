@@ -38,7 +38,7 @@ interface ParentStopPlaceDrawerContentProps {
   onOpenCoordinates: () => void;
   onOpenVersions: () => void;
   onOpenAddChild: () => void;
-  onOpenRemoveChild: (childId: string) => void;
+  onRemoveChild: (childId: string) => void;
   onRemoveAdjacentSite: (stopPlaceId: string, adjacentRef: string) => void;
   onOpenAddAdjacentSite: () => void;
   onOpenTerminate: () => void;
@@ -69,7 +69,7 @@ export const ParentStopPlaceDrawerContent: React.FC<
   onOpenCoordinates,
   onOpenVersions,
   onOpenAddChild,
-  onOpenRemoveChild,
+  onRemoveChild,
   onRemoveAdjacentSite,
   onOpenAddAdjacentSite,
   onOpenTerminate,
@@ -130,7 +130,7 @@ export const ParentStopPlaceDrawerContent: React.FC<
       children={stopPlace.children}
       canEdit={canEdit}
       onAddChildren={onOpenAddChild}
-      onRemoveChild={onOpenRemoveChild}
+      onRemoveChild={onRemoveChild}
       onRemoveAdjacentSite={onRemoveAdjacentSite}
       onAddAdjacentSite={onOpenAddAdjacentSite}
     />

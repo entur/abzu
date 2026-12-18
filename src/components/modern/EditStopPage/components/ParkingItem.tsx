@@ -13,28 +13,30 @@ See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
-import DeleteIcon from "@mui/icons-material/DeleteForever";
+import RemoveCircleOutlineOutlinedIcon from "@mui/icons-material/RemoveCircleOutlineOutlined";
 import { Box, IconButton, Tooltip, Typography } from "@mui/material";
 import React from "react";
 import { useIntl } from "react-intl";
 import { CopyIdButton } from "../../Shared";
 import {
   ElementStatusDot,
-  getElementRowStatusSx,
+  PendingRemovalRow,
   useElementStatusEnabled,
 } from "../../Shared/ElementStatus";
 import { ParkingItemProps } from "../types";
 import { parkingTitleMessageId } from "../../../../models/parkingType";
 
 /**
- * Navigable parking row — clicking opens the ParkingPanel
+ * Navigable parking row — clicking opens the ParkingPanel. A removed parking
+ * stays listed as a pending row with Restore (W3).
  */
 export const ParkingItem: React.FC<ParkingItemProps> = ({
   parking,
   index,
   canEdit,
   focused,
-  onDelete,
+  onRemove,
+  onRestore,
   onNavigate,
   rowRef,
   status = "unchanged",
@@ -42,12 +44,46 @@ export const ParkingItem: React.FC<ParkingItemProps> = ({
   const { formatMessage } = useIntl();
   const isStatusEnabled = useElementStatusEnabled();
 
-  const isGhost = status === "deleted";
-
   const displayName =
     parking.name ||
     parking.id?.split(":").pop() ||
     `${formatMessage({ id: "parking" })} ${index + 1}`;
+
+  const label = (
+    <>
+      <Box sx={{ display: "flex", alignItems: "center" }}>
+        <ElementStatusDot status={status} enabled={isStatusEnabled} />
+        <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
+          {displayName}
+        </Typography>
+      </Box>
+      {parking.parkingType && (
+        <Typography
+          variant="caption"
+          noWrap
+          sx={{ color: "text.secondary", display: "block" }}
+        >
+          {formatMessage({ id: parkingTitleMessageId(parking.parkingType) })}
+        </Typography>
+      )}
+      {parking.id && (
+        <Box sx={{ display: "flex", alignItems: "center", gap: 0.25 }}>
+          <Typography variant="caption" noWrap sx={{ color: "text.secondary" }}>
+            {parking.id}
+          </Typography>
+          <CopyIdButton idToCopy={parking.id} size="small" />
+        </Box>
+      )}
+    </>
+  );
+
+  if (status === "deleted") {
+    return (
+      <PendingRemovalRow onRestore={canEdit ? onRestore : undefined}>
+        {label}
+      </PendingRemovalRow>
+    );
+  }
 
   return (
     <Box
@@ -65,58 +101,28 @@ export const ParkingItem: React.FC<ParkingItemProps> = ({
         borderLeftColor: focused ? "info.main" : "transparent",
         transition: "background-color 0.15s",
         "&:hover": { bgcolor: focused ? "action.selected" : "action.hover" },
-        ...getElementRowStatusSx(status),
       }}
-      onClick={isGhost ? undefined : onNavigate}
+      onClick={onNavigate}
     >
-      <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Box sx={{ display: "flex", alignItems: "center" }}>
-          <ElementStatusDot status={status} enabled={isStatusEnabled} />
-          <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
-            {displayName}
-          </Typography>
-        </Box>
-        {parking.parkingType && (
-          <Typography
-            variant="caption"
+      <Box sx={{ flex: 1, minWidth: 0 }}>{label}</Box>
 
-            noWrap
-            sx={{ color: "text.secondary", display: "block" }}
-          >
-            {formatMessage({ id: parkingTitleMessageId(parking.parkingType) })}
-          </Typography>
-        )}
-        {parking.id && (
-          <Box sx={{ display: "flex", alignItems: "center", gap: 0.25 }}>
-            <Typography
-              variant="caption"
-              noWrap
-              sx={{ color: "text.secondary" }}
-            >
-              {parking.id}
-            </Typography>
-            <CopyIdButton idToCopy={parking.id} size="small" />
-          </Box>
-        )}
-      </Box>
-
-      {canEdit && !isGhost && (
+      {canEdit && (
         <Tooltip title={formatMessage({ id: "delete_parking" })}>
           <IconButton
             size="small"
-            color="error"
-            onClick={(e) => {
-              e.stopPropagation();
-              onDelete();
+            aria-label={formatMessage({ id: "delete_parking" })}
+            onClick={(event) => {
+              event.stopPropagation();
+              onRemove();
             }}
             sx={{ mr: 0.5 }}
           >
-            <DeleteIcon fontSize="small" />
+            <RemoveCircleOutlineOutlinedIcon fontSize="small" />
           </IconButton>
         </Tooltip>
       )}
 
-      {!isGhost && <ChevronRightIcon fontSize="small" color="action" />}
+      <ChevronRightIcon fontSize="small" color="action" />
     </Box>
   );
 };

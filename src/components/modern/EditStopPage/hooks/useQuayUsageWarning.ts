@@ -33,7 +33,7 @@ const NO_USAGE: QuayUsage = {
  * `UserActions.requestDeleteQuay`: a quay is "in use" when at least one service
  * journey has an active date, and the authorities behind those lines are listed.
  *
- * Pass `null` to reset — the fetch runs when a quay is queued for deletion.
+ * Pass `null` to reset — the fetch runs for a quay with a staged removal.
  * A failed lookup reports no usage, matching legacy's ERROR_QUAY_DELETE_OTP_INFO.
  */
 export const useQuayUsageWarning = (quayId: string | null): QuayUsage => {

@@ -67,8 +67,6 @@ export const useEditStopPage = (): UseEditStopPageReturn => {
     confirmSaveDialogOpen,
     confirmGoBackOpen,
     confirmUndoOpen,
-    deleteQuayDialogOpen,
-    deleteParkingDialogOpen,
     requiredFieldsMissingOpen,
     tagsDialogOpen,
     handleOpenSaveDialog,
@@ -77,10 +75,6 @@ export const useEditStopPage = (): UseEditStopPageReturn => {
     handleCloseGoBackDialog,
     handleOpenUndoDialog,
     handleCloseUndoDialog,
-    handleOpenDeleteQuayDialog,
-    handleCloseDeleteQuayDialog,
-    handleOpenDeleteParkingDialog,
-    handleCloseDeleteParkingDialog,
     handleOpenRequiredFieldsMissing,
     handleCloseRequiredFieldsMissing,
     handleOpenTagsDialog,
@@ -127,29 +121,18 @@ export const useEditStopPage = (): UseEditStopPageReturn => {
 
   // 5. Quay handlers
   const {
-    handleDeleteQuay,
-    handleConfirmDeleteQuay,
-    pendingDeleteQuayId,
+    handleRemoveQuay,
     handleQuayPublicCodeChange,
     handleQuayPrivateCodeChange,
     handleQuayDescriptionChange,
-  } = useStopPlaceQuays(
-    stopPlace,
-    handleOpenDeleteQuayDialog,
-    handleCloseDeleteQuayDialog,
-  );
+  } = useStopPlaceQuays();
 
   // 6. Parking handlers
   const {
-    handleDeleteParking,
-    handleConfirmDeleteParking,
+    handleRemoveParking,
     handleParkingNameChange,
     handleParkingCapacityChange,
-  } = useStopPlaceParking(
-    stopPlace,
-    handleOpenDeleteParkingDialog,
-    handleCloseDeleteParkingDialog,
-  );
+  } = useStopPlaceParking();
 
   // Wrapper: open go-back dialog if modified, else navigate directly
   const handleAllowUserToGoBack = useCallback(() => {
@@ -183,8 +166,6 @@ export const useEditStopPage = (): UseEditStopPageReturn => {
     confirmGoBackOpen,
     confirmUndoOpen,
     terminateStopDialogOpen,
-    deleteQuayDialogOpen,
-    deleteParkingDialogOpen,
     requiredFieldsMissingOpen,
     tagsDialogOpen,
     altNamesDialogOpen,
@@ -202,11 +183,6 @@ export const useEditStopPage = (): UseEditStopPageReturn => {
     handleOpenTerminateDialog,
     handleCloseTerminateDialog,
     handleTerminate,
-    handleCloseDeleteQuayDialog,
-    handleConfirmDeleteQuay,
-    pendingDeleteQuayId,
-    handleCloseDeleteParkingDialog,
-    handleConfirmDeleteParking,
     handleOpenRequiredFieldsMissing,
     handleCloseRequiredFieldsMissing,
     handleOpenTagsDialog,
@@ -226,12 +202,12 @@ export const useEditStopPage = (): UseEditStopPageReturn => {
     handleRemoveTag,
     handleFindTagByName,
 
-    handleDeleteQuay,
+    handleRemoveQuay,
     handleQuayPublicCodeChange,
     handleQuayPrivateCodeChange,
     handleQuayDescriptionChange,
 
-    handleDeleteParking,
+    handleRemoveParking,
     handleParkingNameChange,
     handleParkingCapacityChange,
   };

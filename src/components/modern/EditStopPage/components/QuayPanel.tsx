@@ -13,7 +13,7 @@ See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import DeleteIcon from "@mui/icons-material/DeleteForever";
+import RemoveCircleOutlineOutlinedIcon from "@mui/icons-material/RemoveCircleOutlineOutlined";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import {
   Box,
@@ -62,7 +62,7 @@ export const QuayPanel: React.FC<QuayPanelProps> = ({
   stopPlace,
   canEdit,
   onBack,
-  onDelete,
+  onRemove,
   onPublicCodeChange,
   onPrivateCodeChange,
   onDescriptionChange,
@@ -314,10 +314,9 @@ export const QuayPanel: React.FC<QuayPanelProps> = ({
           >
             <Button
               variant="outlined"
-              color="error"
               size="small"
-              startIcon={<DeleteIcon />}
-              onClick={() => onDelete(quayIndex)}
+              startIcon={<RemoveCircleOutlineOutlinedIcon />}
+              onClick={() => onRemove(quayIndex)}
             >
               {formatMessage({ id: "delete_quay" })}
             </Button>

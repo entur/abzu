@@ -12,13 +12,13 @@
  See the Licence for the specific language governing permissions and
  limitations under the Licence. */
 
-import DeleteIcon from "@mui/icons-material/DeleteForever";
 import EditIcon from "@mui/icons-material/Edit";
-import { Box, IconButton, Typography } from "@mui/material";
+import RemoveCircleOutlineOutlinedIcon from "@mui/icons-material/RemoveCircleOutlineOutlined";
+import { Box, IconButton } from "@mui/material";
 import React from "react";
 import { useIntl } from "react-intl";
-import * as altNameConfig from "../../../../../config/altNamesConfig";
 import { AlternativeName } from "../types";
+import { AltNameLabel } from "./AltNameLabel";
 
 export interface AltNameListItemProps {
   altName: AlternativeName;
@@ -29,7 +29,8 @@ export interface AltNameListItemProps {
 }
 
 /**
- * Individual alternative name list item with edit/delete actions
+ * Individual alternative name list item with edit and remove actions.
+ * Remove is staged until Save, so its icon is the neutral remove (W3).
  */
 export const AltNameListItem: React.FC<AltNameListItemProps> = ({
   altName,
@@ -39,24 +40,6 @@ export const AltNameListItem: React.FC<AltNameListItemProps> = ({
   onRemove,
 }) => {
   const { formatMessage } = useIntl();
-
-  const getNameTypeByLocale = (nameType: string) => {
-    if (altNameConfig.allNameTypes.includes(nameType)) {
-      return formatMessage({
-        id: `altNamesDialog_nameTypes_${nameType}`,
-      });
-    }
-    return formatMessage({ id: "not_assigned" });
-  };
-
-  const getLangByLocale = (lang: string) => {
-    if (altNameConfig.languages.includes(lang)) {
-      return formatMessage({
-        id: `altNamesDialog_languages_${lang}`,
-      });
-    }
-    return formatMessage({ id: "not_assigned" });
-  };
 
   return (
     <Box
@@ -68,15 +51,7 @@ export const AltNameListItem: React.FC<AltNameListItemProps> = ({
         borderColor: "divider",
       }}
     >
-      <Typography variant="body2" sx={{ flex: 1, minWidth: 120 }}>
-        {getNameTypeByLocale(altName.nameType)}
-      </Typography>
-      <Typography variant="body2" sx={{ flex: 2, px: 1 }}>
-        {altName.name.value}
-      </Typography>
-      <Typography variant="body2" sx={{ flex: 1, color: "text.secondary" }}>
-        {getLangByLocale(altName.name.lang)}
-      </Typography>
+      <AltNameLabel altName={altName} />
       {!disabled && (
         <Box sx={{ display: "flex", gap: 0.5 }}>
           <IconButton
@@ -91,9 +66,8 @@ export const AltNameListItem: React.FC<AltNameListItemProps> = ({
             aria-label={formatMessage({ id: "remove" })}
             size="small"
             onClick={() => onRemove(index)}
-            color="error"
           >
-            <DeleteIcon fontSize="small" />
+            <RemoveCircleOutlineOutlinedIcon fontSize="small" />
           </IconButton>
         </Box>
       )}

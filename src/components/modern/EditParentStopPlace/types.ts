@@ -193,7 +193,6 @@ export interface UseEditParentStopPlaceReturn {
   confirmGoBackOpen: boolean;
   confirmUndoOpen: boolean;
   terminateStopDialogOpen: boolean;
-  removeChildDialogOpen: boolean;
   addChildDialogOpen: boolean;
   altNamesDialogOpen: boolean;
   tagsDialogOpen: boolean;
@@ -222,9 +221,7 @@ export interface UseEditParentStopPlaceReturn {
     dateTime: string,
   ) => void;
 
-  handleOpenRemoveChildDialog: (stopPlaceId: string) => void;
-  handleCloseRemoveChildDialog: () => void;
-  handleRemoveChild: () => void;
+  handleRemoveChild: (stopPlaceId: string) => void;
 
   handleOpenAddChildDialog: () => void;
   handleCloseAddChildDialog: () => void;
@@ -252,8 +249,6 @@ export interface UseEditParentStopPlaceReturn {
   handleGetTags: (idReference: string) => any;
   handleRemoveTag: (name: string, idReference: string) => any;
   handleFindTagByName: (name: string) => any;
-
-  removingChildId: string;
 }
 
 export interface MinimizedBarProps {

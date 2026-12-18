@@ -8,7 +8,6 @@ export { MergeQuayDialog } from "./MergeQuayDialog";
 export { MergeStopPlaceDialog } from "./MergeStopPlaceDialog";
 export { MoveQuayDialog } from "./MoveQuayDialog";
 export { MoveQuayNewStopDialog } from "./MoveQuayNewStopDialog";
-export { RemoveStopFromParentDialog } from "./RemoveStopFromParentDialog";
 export { SaveDialog } from "./SaveDialog";
 export { TagsDialog } from "./TagsDialog";
 export { TerminateStopPlaceDialog } from "./TerminateStopPlaceDialog";

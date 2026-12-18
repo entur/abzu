@@ -17,6 +17,7 @@ import { Box, Collapse, Divider } from "@mui/material";
 import React from "react";
 import { useIntl } from "react-intl";
 import { StopPlaceActions } from "../../../../actions";
+import { restoreRemovedElement } from "../../../../actions/RestoreActions.modern";
 import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
 import {
   buildElementListEntries,
@@ -35,7 +36,7 @@ export const ParkingSection: React.FC<ParkingSectionProps> = ({
   onExpandedChange,
   scrollToIndex,
   onScrolled,
-  onDeleteParking,
+  onRemoveParking,
   onNavigateToParking,
 }) => {
   const { formatMessage } = useIntl();
@@ -49,8 +50,8 @@ export const ParkingSection: React.FC<ParkingSectionProps> = ({
     (state) => (state.stopPlace as any).originalCurrent?.parking,
   );
   const returnedRowRef = useScrollToReturnedRow(scrollToIndex, onScrolled);
-  // Ghost rows for staged deletions come from the original snapshot, so the list
-  // shows what will happen on save rather than silently dropping the row.
+  // Pending rows for staged removals come from the original snapshot, so the
+  // list shows what will happen on save, with Restore, rather than dropping it.
   const entries = buildElementListEntries(parking, originalParking);
   const isStatusEnabled = useElementStatusEnabled();
 
@@ -99,8 +100,17 @@ export const ParkingSection: React.FC<ParkingSectionProps> = ({
                 focusedElement?.type === "bikeParking") &&
               focusedElement?.index === entry.index
             }
-            onDelete={() =>
-              entry.index !== null && onDeleteParking(entry.index)
+            onRemove={() =>
+              entry.index !== null && onRemoveParking(entry.index)
+            }
+            onRestore={() =>
+              entry.element.id &&
+              dispatch(
+                restoreRemovedElement({
+                  kind: "parking",
+                  id: entry.element.id,
+                }),
+              )
             }
             onNavigate={() =>
               entry.index !== null && onNavigateToParking(entry.index)

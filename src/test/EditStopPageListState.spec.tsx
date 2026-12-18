@@ -192,33 +192,33 @@ describe("EditStopPage - the stop panel after Back from a quay or parking", () =
     });
   });
 
-  test("T5: a delete from the parking panel keeps the list and does not scroll", () => {
+  test("T5: Remove in the parking panel opens the list with a pending row and does not scroll (W3)", () => {
     const { store, rerenderPage } = renderPage();
     toggleSection("Parking");
     fireEvent.click(screen.getByText("Parking 1"));
-    const handleConfirmDeleteParking = vi.fn(() => {
+    const handleRemoveParking = vi.fn(() => {
       currentStop = {
         ...currentStop,
         parking: currentStop.parking.slice(1),
       };
-      setHookState({ handleConfirmDeleteParking });
-      store.dispatch({ type: "test/refresh" });
+      setHookState({ handleRemoveParking });
+      act(() => void store.dispatch({ type: "test/refresh" }));
     });
-    setHookState({
-      deleteParkingDialogOpen: true,
-      handleConfirmDeleteParking,
-    });
+    setHookState({ handleRemoveParking });
     rerenderPage();
 
-    fireEvent.click(
-      within(screen.getByRole("dialog")).getByRole("button", {
-        name: "Delete parking",
-      }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Delete parking" }));
+    rerenderPage();
 
-    expect(handleConfirmDeleteParking).toHaveBeenCalledTimes(1);
+    expect(handleRemoveParking).toHaveBeenCalledWith(0);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByText("Parking 2")).toBeVisible();
     expect(screen.getByText("Parking 3")).toBeVisible();
+    expect(screen.getByText("Parking 1")).toBeVisible();
+    expect(screen.getByText(enMessages.element_status_deleted)).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: enMessages.restore }),
+    ).toBeVisible();
     expect(scrollIntoView).not.toHaveBeenCalled();
   });
 

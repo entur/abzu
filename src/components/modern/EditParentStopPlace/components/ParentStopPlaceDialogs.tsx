@@ -13,28 +13,24 @@ See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
 import { IntlShape } from "react-intl";
-import { ChildrenDialog } from ".";
 import {
   AddAdjacentStopsDialog,
   AddStopPlaceToParentDialog,
   AltNamesDialog,
   ConfirmDialog,
   CoordinatesDialog,
-  RemoveStopFromParentDialog,
   SaveDialog,
   TagsDialog,
   TerminateStopPlaceDialog,
   VersionsDialog,
 } from "../../Dialogs";
 import { useAppSelector } from "../../../../store/hooks";
-import { countRemainingSavedChildren } from "../utils/stagedChildChanges";
 
 interface ParentStopPlaceDialogsProps {
   stopPlace: any;
   originalStopPlace: any;
   canEdit: boolean;
   canDelete: boolean;
-  removingChildId: string;
   formatMessage: IntlShape["formatMessage"];
 
   // Dialog states
@@ -42,12 +38,10 @@ interface ParentStopPlaceDialogsProps {
   confirmGoBackOpen: boolean;
   confirmUndoOpen: boolean;
   terminateStopDialogOpen: boolean;
-  removeChildDialogOpen: boolean;
   addChildDialogOpen: boolean;
   altNamesDialogOpen: boolean;
   tagsDialogOpen: boolean;
   coordinatesDialogOpen: boolean;
-  childrenDialogOpen: boolean;
   versionsDialogOpen: boolean;
   versions: any[];
   versionsLoading?: boolean;
@@ -66,8 +60,6 @@ interface ParentStopPlaceDialogsProps {
     dateTime: string,
   ) => void;
   handleCloseTerminateDialog: () => void;
-  handleRemoveChild: () => void;
-  handleCloseRemoveChildDialog: () => void;
   handleAddChildren: (stopPlaceIds: string[]) => Promise<void>;
   handleCloseAddChildDialog: () => void;
   handleCloseAltNamesDialog: () => void;
@@ -81,11 +73,6 @@ interface ParentStopPlaceDialogsProps {
   handleNameChange: (value: string) => void;
   handleDescriptionChange: (value: string) => void;
   handleUrlChange: (value: string) => void;
-  handleRemoveAdjacentSite: (stopPlaceId: string, adjacentRef: string) => void;
-  handleOpenAddChildDialog: () => void;
-  handleOpenRemoveChildDialog: (childId: string) => void;
-  handleOpenAddAdjacentDialog: () => void;
-  onCloseChildrenDialog: () => void;
   handleCloseVersionsDialog: () => void;
 }
 
@@ -98,18 +85,15 @@ export const ParentStopPlaceDialogs: React.FC<ParentStopPlaceDialogsProps> = ({
   originalStopPlace,
   canEdit,
   canDelete,
-  removingChildId,
   formatMessage,
   confirmSaveDialogOpen,
   confirmGoBackOpen,
   confirmUndoOpen,
   terminateStopDialogOpen,
-  removeChildDialogOpen,
   addChildDialogOpen,
   altNamesDialogOpen,
   tagsDialogOpen,
   coordinatesDialogOpen,
-  childrenDialogOpen,
   versionsDialogOpen,
   versions,
   versionsLoading,
@@ -121,8 +105,6 @@ export const ParentStopPlaceDialogs: React.FC<ParentStopPlaceDialogsProps> = ({
   handleCloseUndoDialog,
   handleTerminate,
   handleCloseTerminateDialog,
-  handleRemoveChild,
-  handleCloseRemoveChildDialog,
   handleAddChildren,
   handleCloseAddChildDialog,
   handleCloseAltNamesDialog,
@@ -133,11 +115,6 @@ export const ParentStopPlaceDialogs: React.FC<ParentStopPlaceDialogsProps> = ({
   handleGetTags,
   handleRemoveTag,
   handleFindTagByName,
-  handleRemoveAdjacentSite,
-  handleOpenAddChildDialog,
-  handleOpenRemoveChildDialog,
-  handleOpenAddAdjacentDialog,
-  onCloseChildrenDialog,
   handleCloseVersionsDialog,
 }) => {
   // Populated by UserActions.requestTerminateStopPlace, which handleOpenTerminateDialog
@@ -148,19 +125,6 @@ export const ParentStopPlaceDialogs: React.FC<ParentStopPlaceDialogsProps> = ({
   const serverTimeDiff = useAppSelector(
     (state) => (state.user as any).serverTimeDiff,
   );
-  /* Only saved children count: removing a staged (unsaved) attach doesn't
-     touch the server, and staged ones don't keep the parent alive. */
-  const isRemovingSavedChild = Boolean(
-    originalStopPlace?.children?.some(
-      (child: { id?: string }) => child.id === removingChildId,
-    ),
-  );
-  const isRemovingLastSavedChild =
-    isRemovingSavedChild &&
-    countRemainingSavedChildren(
-      originalStopPlace?.children,
-      stopPlace?.children,
-    ) === 1;
 
   return (
     <>
@@ -208,18 +172,6 @@ export const ParentStopPlaceDialogs: React.FC<ParentStopPlaceDialogsProps> = ({
         warningInfo={terminateWarning}
         childrenToDetach={originalStopPlace?.children}
       />
-
-      {/* Remove Child from Parent Dialog */}
-      {removeChildDialogOpen && (
-        <RemoveStopFromParentDialog
-          open={removeChildDialogOpen}
-          handleClose={handleCloseRemoveChildDialog}
-          handleConfirm={handleRemoveChild}
-          stopPlaceId={removingChildId}
-          isLastChild={isRemovingLastSavedChild}
-          isLoading={false}
-        />
-      )}
 
       {/* Add Child to Parent Dialog */}
       {addChildDialogOpen && (
@@ -274,20 +226,6 @@ export const ParentStopPlaceDialogs: React.FC<ParentStopPlaceDialogsProps> = ({
         stopPlaceId={stopPlace?.id || ""}
         currentVersion={stopPlace?.version}
       />
-
-      {/* Children Dialog */}
-      {stopPlace && (
-        <ChildrenDialog
-          open={childrenDialogOpen}
-          children={stopPlace.children}
-          canEdit={canEdit}
-          onClose={onCloseChildrenDialog}
-          onAddChildren={handleOpenAddChildDialog}
-          onRemoveChild={handleOpenRemoveChildDialog}
-          onRemoveAdjacentSite={handleRemoveAdjacentSite}
-          onAddAdjacentSite={handleOpenAddAdjacentDialog}
-        />
-      )}
     </>
   );
 };

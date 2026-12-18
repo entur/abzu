@@ -12,25 +12,25 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
 import EditIcon from "@mui/icons-material/Edit";
+import RemoveCircleOutlineOutlinedIcon from "@mui/icons-material/RemoveCircleOutlineOutlined";
 import { Box, Chip, IconButton, Stack, Typography } from "@mui/material";
 import { useIntl } from "react-intl";
 import type { KeyValue } from "../hooks/useKeyValueForm";
 
 interface KeyValueRowProps {
   keyValue: KeyValue;
-  /** Read-only: no edit or delete. */
+  /** Read-only: no edit or remove. */
   disabled: boolean;
   onEdit: () => void;
   onRemove: () => void;
 }
 
 /**
- * One key with its values. The edit and delete buttons have a column of
+ * One key with its values. The edit and remove buttons have a column of
  * their own, so many values wrap under the key instead of under the buttons
- * (F-72). Delete is red like every other delete (F-73); it's staged until
- * the stop is saved.
+ * (F-72). Remove is staged until the stop is saved, so its icon is the
+ * neutral remove, not the red delete-for-good (W3).
  */
 export const KeyValueRow = ({
   keyValue,
@@ -71,11 +71,10 @@ export const KeyValueRow = ({
           </IconButton>
           <IconButton
             size="small"
-            color="error"
             onClick={onRemove}
             aria-label={formatMessage({ id: "remove" })}
           >
-            <DeleteForeverIcon fontSize="small" />
+            <RemoveCircleOutlineOutlinedIcon fontSize="small" />
           </IconButton>
         </Stack>
       )}

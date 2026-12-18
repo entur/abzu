@@ -29,6 +29,9 @@ const labelFor = (id: string, name: string | undefined): string => {
   return name ? `${name} (${number})` : id;
 };
 
+const linkPairKey = (firstId: string, secondId: string): string =>
+  [firstId, secondId].sort().join(LINK_SEPARATOR);
+
 /**
  * The adjacent-site links between a multimodal stop's children, one row per
  * pair. A link is stored on both children (AdjacentStopAdder), and only
@@ -44,7 +47,7 @@ export const findAdjacentLinks = (
 
   children.forEach((child) =>
     (child.adjacentSites ?? []).forEach(({ ref }) => {
-      const pairKey = [child.id, ref].sort().join(LINK_SEPARATOR);
+      const pairKey = linkPairKey(child.id, ref);
       if (seenPairs.has(pairKey)) return;
       seenPairs.add(pairKey);
       links.push({
@@ -55,4 +58,27 @@ export const findAdjacentLinks = (
     }),
   );
   return links;
+};
+
+/**
+ * Saved links the draft unlinked (W3). Only links whose two children are
+ * both still attached: a detached child's links go with it, and Restore on
+ * the child brings them back.
+ */
+export const findRemovedAdjacentLinks = (
+  currentChildren: ChildWithAdjacentSites[],
+  savedChildren: ChildWithAdjacentSites[],
+): AdjacentSite[] => {
+  const currentIds = new Set(currentChildren.map((child) => child.id));
+  const currentPairs = new Set(
+    findAdjacentLinks(currentChildren).map((link) =>
+      linkPairKey(link.id, link.ref),
+    ),
+  );
+  return findAdjacentLinks(savedChildren).filter(
+    (link) =>
+      currentIds.has(link.id) &&
+      currentIds.has(link.ref) &&
+      !currentPairs.has(linkPairKey(link.id, link.ref)),
+  );
 };

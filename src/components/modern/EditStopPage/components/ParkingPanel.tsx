@@ -13,7 +13,7 @@ See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import DeleteIcon from "@mui/icons-material/DeleteForever";
+import RemoveCircleOutlineOutlinedIcon from "@mui/icons-material/RemoveCircleOutlineOutlined";
 import DirectionsBikeIcon from "@mui/icons-material/DirectionsBike";
 import LocalParkingIcon from "@mui/icons-material/LocalParking";
 import {
@@ -58,7 +58,7 @@ export const ParkingPanel: React.FC<ParkingPanelProps> = ({
   stopPlace,
   canEdit,
   onBack,
-  onDelete,
+  onRemove,
   onNameChange,
   onCapacityChange,
 }) => {
@@ -264,10 +264,9 @@ export const ParkingPanel: React.FC<ParkingPanelProps> = ({
           >
             <Button
               variant="outlined"
-              color="error"
               size="small"
-              startIcon={<DeleteIcon />}
-              onClick={() => onDelete(parkingIndex)}
+              startIcon={<RemoveCircleOutlineOutlinedIcon />}
+              onClick={() => onRemove(parkingIndex)}
             >
               {formatMessage({ id: "delete_parking" })}
             </Button>

@@ -13,7 +13,6 @@ See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
 import { useMediaQuery, useTheme } from "@mui/material";
-import { useState } from "react";
 import { useIntl } from "react-intl";
 import { useSelector } from "react-redux";
 import { useDrawerOpen } from "../Shared/hooks/useDrawerOpen";
@@ -42,12 +41,6 @@ export const EditGroupOfStopPlaces: React.FC<EditGroupOfStopPlacesProps> = ({
 
   // Local state for drawer and mini dialogs (sticky: remembers user preference)
   const { isDrawerOpen: internalOpen, setDrawerOpen } = useDrawerOpen();
-  const [stopPlacesDialogOpen, setStopPlacesDialogOpen] = useState(false);
-  /* Removing a member is destructive enough to confirm, matching how deleting a
-     quay is gated in the stop place editor. Holds the id until confirmed. */
-  const [pendingRemoveMemberId, setPendingRemoveMemberId] = useState<
-    string | null
-  >(null);
 
   // Determine if we're using controlled or uncontrolled mode
   const isControlled = controlledOpen !== undefined;
@@ -138,7 +131,7 @@ export const EditGroupOfStopPlaces: React.FC<EditGroupOfStopPlacesProps> = ({
         onNameChange={handleNameChange}
         onDescriptionChange={handleDescriptionChange}
         onAddMembers={handleAddMembers}
-        onRemoveMember={setPendingRemoveMemberId}
+        onRemoveMember={handleRemoveMember}
         onOpenDelete={handleOpenDeleteDialog}
         onOpenUndo={handleOpenUndoDialog}
         onOpenSave={handleOpenSaveDialog}
@@ -146,12 +139,7 @@ export const EditGroupOfStopPlaces: React.FC<EditGroupOfStopPlacesProps> = ({
 
       {/* All Dialogs */}
       <GroupOfStopPlacesDialogs
-        groupOfStopPlaces={groupOfStopPlaces}
-        originalGOS={originalGOS}
-        centerPosition={centerPosition}
-        canEdit={canEdit}
         formatMessage={formatMessage}
-        stopPlacesDialogOpen={stopPlacesDialogOpen}
         confirmSaveDialogOpen={confirmSaveDialogOpen}
         confirmGoBackOpen={confirmGoBackOpen}
         confirmUndoOpen={confirmUndoOpen}
@@ -164,17 +152,6 @@ export const EditGroupOfStopPlaces: React.FC<EditGroupOfStopPlacesProps> = ({
         handleCloseUndoDialog={handleCloseUndoDialog}
         handleDelete={handleDelete}
         handleCloseDeleteDialog={handleCloseDeleteDialog}
-        removeMemberDialogOpen={pendingRemoveMemberId !== null}
-        handleConfirmRemoveMember={() => {
-          if (pendingRemoveMemberId) handleRemoveMember(pendingRemoveMemberId);
-          setPendingRemoveMemberId(null);
-        }}
-        handleCloseRemoveMemberDialog={() => setPendingRemoveMemberId(null)}
-        handleNameChange={handleNameChange}
-        handleDescriptionChange={handleDescriptionChange}
-        handleAddMembers={handleAddMembers}
-        handleRemoveMember={handleRemoveMember}
-        onCloseStopPlacesDialog={() => setStopPlacesDialogOpen(false)}
       />
     </>
   );

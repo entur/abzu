@@ -44,8 +44,8 @@ export const StopPlaceView: React.FC<StopPlaceViewProps> = ({
   returnTarget,
   onReturnTargetScrolled,
   canEdit,
-  onDeleteQuay,
-  onDeleteParking,
+  onRemoveQuay,
+  onRemoveParking,
   onNameChange,
   onDescriptionChange,
   onSubmodeChange,
@@ -86,7 +86,7 @@ export const StopPlaceView: React.FC<StopPlaceViewProps> = ({
                 returnTarget?.type === "quay" ? returnTarget.index : null
               }
               onScrolled={onReturnTargetScrolled}
-              onDeleteQuay={onDeleteQuay}
+              onRemoveQuay={onRemoveQuay}
               onNavigateToQuay={(index) =>
                 dispatch(StopPlaceActions.setElementFocus(index, "quay"))
               }
@@ -100,7 +100,7 @@ export const StopPlaceView: React.FC<StopPlaceViewProps> = ({
                 returnTarget?.type === "parking" ? returnTarget.index : null
               }
               onScrolled={onReturnTargetScrolled}
-              onDeleteParking={onDeleteParking}
+              onRemoveParking={onRemoveParking}
               onNavigateToParking={(index) => {
                 // The focus type is an internal enum with two values. It
                 // reuses two parking type constants, but it is not the NeTEx

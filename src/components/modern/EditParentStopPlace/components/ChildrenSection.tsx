@@ -29,8 +29,12 @@ import { CollapsibleSectionHeader } from "../../Shared/CollapsibleSectionHeader"
 import { useStagedChildMarkers } from "../../Map/hooks/useStagedChildMarkers";
 import {
   DirtyBadge,
+  PendingRemovalRow,
   useElementStatusEnabled,
 } from "../../Shared/ElementStatus";
+import { useRemovedChildren } from "../hooks/useRemovedChildren";
+import { ChildStopLabel } from "./ChildStopLabel";
+import { LastChildWarning } from "./LastChildWarning";
 
 interface ChildrenSectionProps {
   children: ChildStopPlace[];
@@ -55,7 +59,10 @@ export const ChildrenSection: React.FC<ChildrenSectionProps> = ({
   const { addedChildIds, detachedChildren } = useStagedChildMarkers();
   const hasStagedChildChanges =
     isStatusEnabled && (addedChildIds.size > 0 || detachedChildren.length > 0);
+  const { removedChildren, isLastSavedChildRemoved, restoreChild } =
+    useRemovedChildren();
   const [expanded, setExpanded] = useState(false);
+  const isEmpty = children.length === 0 && removedChildren.length === 0;
 
   return (
     <>
@@ -85,7 +92,7 @@ export const ChildrenSection: React.FC<ChildrenSectionProps> = ({
             <CircularProgress size={24} />
           </Box>
         )}
-        {!isLoading && children.length === 0 && (
+        {!isLoading && isEmpty && (
           <Box sx={{ p: 3, textAlign: "center", color: "text.secondary" }}>
             <Typography variant="body2">
               {formatMessage({ id: "no_children" })}
@@ -99,6 +106,21 @@ export const ChildrenSection: React.FC<ChildrenSectionProps> = ({
             onNavigate={navigateTo}
             onRemove={canEdit ? onRemoveChild : undefined}
           />
+        ))}
+        {/* Detached children stay listed until Save; the last-child warning
+            sits on the first of them when no saved child is left (W3). */}
+        {removedChildren.map((child, position) => (
+          <PendingRemovalRow
+            key={`removed-${child.id}`}
+            onRestore={canEdit ? () => restoreChild(child.id) : undefined}
+            consequence={
+              isLastSavedChildRemoved && position === 0 ? (
+                <LastChildWarning />
+              ) : undefined
+            }
+          >
+            <ChildStopLabel child={child} />
+          </PendingRemovalRow>
         ))}
       </Collapse>
     </>

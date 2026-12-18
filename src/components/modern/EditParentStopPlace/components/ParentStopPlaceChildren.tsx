@@ -15,6 +15,7 @@ limitations under the Licence. */
 import { Box, Divider } from "@mui/material";
 import { useIntl } from "react-intl";
 import { LoadingDialog, useNavigateToStopPlace } from "../../Shared";
+import { useRemovedAdjacentLinks } from "../hooks/useRemovedAdjacentLinks";
 import { ParentStopPlaceChildrenProps } from "../types";
 import { findAdjacentLinks } from "../utils/adjacentLinks";
 import { AdjacentSitesSection } from "./AdjacentSitesSection";
@@ -41,9 +42,12 @@ export const ParentStopPlaceChildren: React.FC<
   const { formatMessage } = useIntl();
   const { loading, loadingName, navigateTo } = useNavigateToStopPlace();
   const adjacentLinks = findAdjacentLinks(children);
+  const { removedLinks, restoreLink } = useRemovedAdjacentLinks(children);
   /* Two children are enough to link, so Attach is there before any link. */
   const showAdjacentSites =
-    children.length >= MIN_CHILDREN_TO_LINK || adjacentLinks.length > 0;
+    children.length >= MIN_CHILDREN_TO_LINK ||
+    adjacentLinks.length > 0 ||
+    removedLinks.length > 0;
 
   return (
     <Box>
@@ -70,6 +74,8 @@ export const ParentStopPlaceChildren: React.FC<
       {showAdjacentSites && (
         <AdjacentSitesSection
           adjacentSites={adjacentLinks}
+          removedLinks={removedLinks}
+          onRestoreLink={restoreLink}
           canEdit={canEdit}
           onRemoveAdjacentSite={onRemoveAdjacentSite}
           onAddAdjacentSite={onAddAdjacentSite}

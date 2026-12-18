@@ -19,30 +19,15 @@ import { ElementChangeStatus } from "./types";
 const GHOST_OPACITY = 0.45;
 
 /**
- * Row styling for a staged deletion. `new` and `modified` are marked by the
- * inline dot instead, so they need no row styling at all.
- *
- * Ghost rows render regardless of the affordance setting: a row that has
- * vanished from the list is more confusing than one that is visibly struck out.
+ * The struck-through, faded label of a PendingRemovalRow. Pending rows render
+ * regardless of the affordance setting: a row that has vanished from the list
+ * is more confusing than one that is visibly struck out.
  */
-export const getElementRowStatusSx = (
-  status: ElementChangeStatus,
-): SystemStyleObject<Theme> => {
-  if (status !== "deleted") return {};
-
-  return {
-    opacity: GHOST_OPACITY,
-    cursor: "default",
-    textDecoration: "line-through",
-    bgcolor: "action.disabledBackground",
-    "&:hover": { bgcolor: "action.disabledBackground" },
-  };
+export const pendingRemovalLabelSx: SystemStyleObject<Theme> = {
+  opacity: GHOST_OPACITY,
+  textDecoration: "line-through",
 };
 
-/**
- * Marker styling for a staged removal: the ghost row's fade, plus a dashed
- * ring, so the marker still sits where the element is until the save.
- */
 export const getElementMarkerStatusSx = (
   status: ElementChangeStatus,
 ): SystemStyleObject<Theme> =>
