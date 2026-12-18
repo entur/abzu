@@ -130,20 +130,28 @@ export const ParkingPanel: React.FC<ParkingPanelProps> = ({
               />
             )}
           </Box>
-        </Box>
-        {parking.id && (
-          <Box sx={{ display: "flex", alignItems: "center", gap: 0.25 }}>
-            <Typography
-              variant="caption"
-              noWrap
-              sx={{ color: "text.secondary" }}
+          {parking.id && (
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 0.25,
+                mt: -0.25,
+              }}
             >
-              {parking.id}
-            </Typography>
-            <CopyIdButton idToCopy={parking.id} size="small" />
-          </Box>
-        )}
-        <CenterMapButton location={stopPlace.location} />
+              <Typography
+                variant="caption"
+                noWrap
+                sx={{ color: "text.secondary" }}
+              >
+                {parking.id}
+              </Typography>
+              <CopyIdButton idToCopy={parking.id} size="small" />
+            </Box>
+          )}
+        </Box>
+        {/* A parking has its own marker; one without a location is drawn at the stop. */}
+        <CenterMapButton location={parking.location ?? stopPlace.location} />
       </Box>
 
       <Divider />

@@ -14,6 +14,7 @@ limitations under the Licence. */
 
 import { Box, Typography } from "@mui/material";
 import { useIntl } from "react-intl";
+import { isNameMissing } from "../../Shared/StopNameAndType";
 
 interface MissingRequiredFieldsProps {
   stopPlace: { name?: string | null; stopPlaceType?: string | null } | null;
@@ -29,7 +30,7 @@ export const MissingRequiredFields = ({
 }: MissingRequiredFieldsProps) => {
   const { formatMessage } = useIntl();
   const missingLabelIds = [
-    !stopPlace?.name?.trim() && "name",
+    isNameMissing(stopPlace?.name) && "name",
     !stopPlace?.stopPlaceType && "stopPlaceType",
   ].filter((labelId): labelId is string => !!labelId);
 

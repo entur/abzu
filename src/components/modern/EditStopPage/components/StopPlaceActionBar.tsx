@@ -12,16 +12,11 @@
  * See the Licence for the specific language governing permissions and
  * limitations under the Licence. */
 
-import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
-import EventBusyIcon from "@mui/icons-material/EventBusy";
-import SaveIcon from "@mui/icons-material/Save";
-import UndoIcon from "@mui/icons-material/Undo";
-import { Box, Button, Divider } from "@mui/material";
-import { useIntl } from "react-intl";
-import { DisabledReasonTooltip } from "../../Shared/DisabledReasonTooltip";
 import { hasInvalidAvailabilityConditions } from "../../../../models/availabilityCondition";
 import { hasInvalidOrganisationRef } from "../../../../models/parkingOrganisationRef";
+import { EntityActionBar } from "../../Shared/EditorShell";
 import {
+  isNameMissing,
   isStopPlaceTypeValid,
   useHiddenStopTypes,
 } from "../../Shared/StopNameAndType";
@@ -64,103 +59,42 @@ export const StopPlaceActionBar = ({
   withDivider = false,
   showTerminate = true,
 }: StopPlaceActionBarProps) => {
-  const { formatMessage } = useIntl();
   const hiddenStopTypes = useHiddenStopTypes();
+  const { hasExpired } = stopPlace;
   /* Domain rule (F-15): a stop needs a name and a valid type to be saved.
      An expired stop can be saved unchanged, which reactivates it. */
   const canSave =
-    hasSomethingToSave(isModified, stopPlace.hasExpired) &&
-    Boolean(stopPlace.name?.trim()) &&
+    hasSomethingToSave(isModified, hasExpired) &&
+    !isNameMissing(stopPlace.name) &&
     !hasInvalidAvailabilityConditions(stopPlace.parking) &&
     !hasInvalidOrganisationRef(stopPlace.parking) &&
     isStopPlaceTypeValid(stopPlace.stopPlaceType, hiddenStopTypes);
   const showDelete =
     showTerminate && canOfferTerminate(stopPlace, canEdit, canDelete);
-  const showUndo = canEdit || isModified;
-
-  /* Nothing to offer (e.g. an older version, or a read-only stop): no bar,
-     rather than an empty band at the bottom of the drawer. */
-  if (!showDelete && !showUndo && !canEdit) return null;
 
   return (
-    <>
-      {withDivider && <Divider />}
-      <Box
-        sx={{
-          display: "flex",
-          gap: 1,
-          px: 2,
-          py: 1.5,
-          bgcolor: "background.paper",
-          flexWrap: "wrap",
-          flexShrink: 0,
-        }}
-      >
-        {showDelete && (
-          /* Deactivating or deleting replaces the draft with the server's
-             copy, so unsaved edits would be lost without a word (WB2). */
-          <DisabledReasonTooltip
-            reason={
-              isModified ? formatMessage({ id: "save_or_discard_first" }) : null
+    <EntityActionBar
+      removeAction={
+        showDelete
+          ? {
+              labelId: hasExpired
+                ? "delete_stop_place"
+                : "terminate_stop_place",
+              isIrreversible: Boolean(hasExpired),
+              onClick: onOpenTerminateDialog,
             }
-          >
-            <Button
-              variant="outlined"
-              color={stopPlace.hasExpired ? "error" : "warning"}
-              // warning.main text is too pale on white; .dark keeps it readable.
-              sx={
-                stopPlace.hasExpired || isModified
-                  ? undefined
-                  : { color: "warning.dark", borderColor: "warning.dark" }
-              }
-              size="small"
-              startIcon={
-                /* Deactivating can be undone (F-41); deleting can not (F-73). */
-                stopPlace.hasExpired ? <DeleteForeverIcon /> : <EventBusyIcon />
-              }
-              onClick={onOpenTerminateDialog}
-              disabled={isModified}
-            >
-              {formatMessage({
-                id: stopPlace.hasExpired
-                  ? "delete_stop_place"
-                  : "terminate_stop_place",
-              })}
-            </Button>
-          </DisabledReasonTooltip>
-        )}
-        {/* Discard stays while there is something to discard, even if editing
-          is no longer allowed: losing it locked users in with their changes
-          (F-106). */}
-        {showUndo && (
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<UndoIcon />}
-            onClick={onOpenUndoDialog}
-            disabled={!isModified}
-            sx={{ ml: "auto" }}
-          >
-            {formatMessage({ id: "undo_changes" })}
-          </Button>
-        )}
-        {canEdit && (
-          <Button
-            variant="contained"
-            color="primary"
-            size="small"
-            startIcon={<SaveIcon />}
-            onClick={onOpenSaveDialog}
-            disabled={!canSave}
-          >
-            {/* "Save stop place": the bar also sits under the quay and parking
-              panels, where a bare "Save" read as "save this quay" (F-24). */}
-            {formatMessage({
-              id: saveLabelId(isModified, stopPlace.hasExpired),
-            })}
-          </Button>
-        )}
-      </Box>
-    </>
+          : undefined
+      }
+      canEdit={canEdit}
+      isModified={isModified}
+      isDiscardDisabled={!isModified}
+      onDiscard={onOpenUndoDialog}
+      isSaveDisabled={!canSave}
+      /* "Save stop place": the bar also sits under the quay and parking
+         panels, where a bare "Save" read as "save this quay" (F-24). */
+      saveLabelId={saveLabelId(isModified, hasExpired)}
+      onSave={onOpenSaveDialog}
+      withDivider={withDivider}
+    />
   );
 };

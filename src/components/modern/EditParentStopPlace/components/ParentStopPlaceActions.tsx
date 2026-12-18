@@ -12,19 +12,14 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
-import EventBusyIcon from "@mui/icons-material/EventBusy";
-import SaveIcon from "@mui/icons-material/Save";
-import UndoIcon from "@mui/icons-material/Undo";
-import { Box, Button, Divider } from "@mui/material";
-import { useIntl } from "react-intl";
-import { DisabledReasonTooltip } from "../../Shared/DisabledReasonTooltip";
 import { saveLabelId } from "../../EditStopPage/utils/stopPlaceActionRules";
+import { EntityActionBar } from "../../Shared/EditorShell";
 import { ParentStopPlaceActionsProps } from "../types";
 
 /**
- * Actions section for parent stop place
- * Matches EditStopPage footer pattern: Terminate left, Undo+Save right
+ * The multimodal stop place's rules for the shared editor action bar.
+ * Saving an expired stop with no other change only reactivates it, so the
+ * button says so, as the stop place's does (F-41).
  */
 export const ParentStopPlaceActions: React.FC<ParentStopPlaceActionsProps> = ({
   hasId,
@@ -37,89 +32,39 @@ export const ParentStopPlaceActions: React.FC<ParentStopPlaceActionsProps> = ({
   onTerminate,
   onUndo,
   onSave,
+  withDivider = false,
 }) => {
-  const { formatMessage } = useIntl();
-
   const isSaveDisabled =
     !hasName ||
     (!hasId && !hasChildren) ||
     (!isModified && !hasExpired) ||
     !canEdit;
-
   const isUndoDisabled = !isModified && (!hasExpired || !canEdit);
+  /* Edit rights are enough to deactivate; an expired stop can only be
+     deleted, which needs delete rights (see canOfferTerminate). */
+  const canRemove = hasId && canEdit && (!hasExpired || canDelete);
 
   return (
-    <>
-      <Divider />
-      <Box
-        sx={{
-          display: "flex",
-          gap: 1,
-          px: 2,
-          py: 1.5,
-          bgcolor: "background.paper",
-          flexWrap: "wrap",
-        }}
-      >
-        {/* Edit rights are enough to deactivate; an expired stop can only be
-            deleted, which needs delete rights (see canOfferTerminate). */}
-        {hasId && canEdit && (!hasExpired || canDelete) && (
-          /* Deactivating or deleting replaces the draft with the server's
-             copy, so unsaved edits would be lost without a word (WB2). */
-          <DisabledReasonTooltip
-            reason={
-              isModified ? formatMessage({ id: "save_or_discard_first" }) : null
+    <EntityActionBar
+      removeAction={
+        canRemove
+          ? {
+              labelId: hasExpired
+                ? "delete_stop_place"
+                : "terminate_stop_place",
+              isIrreversible: hasExpired,
+              onClick: onTerminate,
             }
-          >
-            <Button
-              variant="outlined"
-              color={hasExpired ? "error" : "warning"}
-              // warning.main text is too pale on white; .dark keeps it readable.
-              sx={
-                hasExpired || isModified
-                  ? undefined
-                  : { color: "warning.dark", borderColor: "warning.dark" }
-              }
-              size="small"
-              startIcon={
-                /* Deactivating can be undone (F-41); deleting can not (F-73). */
-                hasExpired ? <DeleteForeverIcon /> : <EventBusyIcon />
-              }
-              onClick={onTerminate}
-              disabled={isModified}
-            >
-              {formatMessage({
-                id: hasExpired ? "delete_stop_place" : "terminate_stop_place",
-              })}
-            </Button>
-          </DisabledReasonTooltip>
-        )}
-        {/* Discard stays while there is something to discard (F-106). */}
-        {(canEdit || isModified) && (
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<UndoIcon />}
-            onClick={onUndo}
-            disabled={isUndoDisabled}
-            sx={{ ml: "auto" }}
-          >
-            {formatMessage({ id: "undo_changes" })}
-          </Button>
-        )}
-        {canEdit && (
-          <Button
-            variant="contained"
-            color="primary"
-            size="small"
-            startIcon={<SaveIcon />}
-            onClick={onSave}
-            disabled={isSaveDisabled}
-          >
-            {formatMessage({ id: saveLabelId(isModified, hasExpired) })}
-          </Button>
-        )}
-      </Box>
-    </>
+          : undefined
+      }
+      canEdit={canEdit}
+      isModified={isModified}
+      isDiscardDisabled={isUndoDisabled}
+      onDiscard={onUndo}
+      isSaveDisabled={isSaveDisabled}
+      saveLabelId={saveLabelId(isModified, hasExpired)}
+      onSave={onSave}
+      withDivider={withDivider}
+    />
   );
 };

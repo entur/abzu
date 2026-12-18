@@ -30,6 +30,7 @@ import { useIntl } from "react-intl";
 import { ImportedId, StopPlaceMembership, TagTray } from "../../Shared";
 import { ParentStopPlaceDetailsProps } from "../types";
 import { StopPostalAddressFields } from "../../Shared/StopDetails/StopPostalAddressFields";
+import { isNameMissing } from "../../Shared/StopNameAndType";
 import { useIsViewingOlderVersion } from "../../Shared/StopStatus";
 import {
   DirtyLabel,
@@ -68,6 +69,7 @@ export const ParentStopPlaceDetails: React.FC<ParentStopPlaceDetailsProps> = ({
   const isStatusEnabled = useElementStatusEnabled();
   const dirtyKeys = useStopPlaceDirtyKeys();
   const isDirty = (key: string) => isStatusEnabled && dirtyKeys.has(key);
+  const isParentNameMissing = isNameMissing(name);
 
   return (
     <Box sx={{ p: 2, display: "flex", flexDirection: "column", gap: 1.5 }}>
@@ -125,8 +127,10 @@ export const ParentStopPlaceDetails: React.FC<ParentStopPlaceDetailsProps> = ({
         disabled={!canEdit}
         fullWidth
         required
-        error={!name}
-        helperText={!name ? formatMessage({ id: "name_is_required" }) : ""}
+        error={isParentNameMissing}
+        helperText={
+          isParentNameMissing ? formatMessage({ id: "name_is_required" }) : ""
+        }
         variant="outlined"
         size="small"
       />

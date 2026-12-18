@@ -158,6 +158,8 @@ export interface ParentStopPlaceActionsProps {
   onTerminate: () => void;
   onUndo: () => void;
   onSave: () => void;
+  /** Draws the divider above the bar; it goes away with the bar. */
+  withDivider?: boolean;
 }
 
 export interface ChildStopPlaceListItemProps {

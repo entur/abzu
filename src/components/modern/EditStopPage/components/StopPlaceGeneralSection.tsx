@@ -34,6 +34,7 @@ import { StopPlaceMembership, TagTray } from "../../Shared";
 import { DisabledReasonTooltip } from "../../Shared/DisabledReasonTooltip";
 import { CreateMultimodalButton } from "./CreateMultimodalButton";
 import {
+  isNameMissing,
   getModalityAllowance,
   isStopPlaceTypeValid,
   StopTypePresetSelect,
@@ -77,7 +78,7 @@ export const StopPlaceGeneralSection: React.FC<
   const isDirty = (...keys: string[]) =>
     isStatusEnabled && keys.some((key) => dirtyKeys.has(key));
   /* Required-but-empty blocks saving, so it reads as an error rather than a hint. */
-  const isNameMissing = !stopPlace.name?.trim();
+  const isStopNameMissing = isNameMissing(stopPlace.name);
   const isSavedStop =
     !!stopPlace.id && !stopPlace.id.startsWith(UNSAVED_ID_PREFIX);
   const hiddenStopTypes = useHiddenStopTypes();
@@ -114,9 +115,9 @@ export const StopPlaceGeneralSection: React.FC<
           disabled={!canEdit}
           // MUI adds the asterisk and tells screen readers (F-08, F-119).
           required
-          error={isNameMissing}
+          error={isStopNameMissing}
           helperText={
-            isNameMissing
+            isStopNameMissing
               ? formatMessage({ id: "name_is_required" })
               : undefined
           }

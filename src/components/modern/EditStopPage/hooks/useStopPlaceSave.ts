@@ -38,6 +38,7 @@ import {
 import AppRoutes from "../../../../routes";
 import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
 import { useNotice } from "../../Shared/Notice";
+import { isNameMissing } from "../../Shared/StopNameAndType";
 import { findStagedDeletions } from "../utils/stagedDeletions";
 import { withNumericMachineCounts } from "../utils/numericMachineCounts";
 
@@ -116,7 +117,7 @@ export const useStopPlaceSave = (
     async (userInput) => {
       if (!stopPlace) return;
 
-      if (!stopPlace.name?.trim() || !stopPlace.stopPlaceType) {
+      if (isNameMissing(stopPlace.name) || !stopPlace.stopPlaceType) {
         onCloseSaveDialog();
         onOpenRequiredFieldsMissing();
         return;

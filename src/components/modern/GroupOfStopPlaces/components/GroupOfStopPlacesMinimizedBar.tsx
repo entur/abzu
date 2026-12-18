@@ -12,14 +12,11 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import { Box, Slide, useTheme } from "@mui/material";
-import { useMemo } from "react";
-import { EntityTabStrip, INFO_ONLY_TABS, INFO_TAB_INDEX } from "../../Shared";
-import { GroupOfStopPlacesActions } from "./GroupOfStopPlacesActions";
-import { IntlShape } from "react-intl";
 import { MinimizedBar } from "../../Shared";
+import { EditorMinimizedFrame } from "../../Shared/EditorShell";
+import { isNameMissing } from "../../Shared/StopNameAndType";
+import { GroupOfStopPlacesActions } from "./GroupOfStopPlacesActions";
 import { GroupOfStopPlacesHeader } from "./GroupOfStopPlacesHeader";
-import { appChromeTop } from "../../Header/headerMetrics";
 
 interface GroupOfStopPlacesMinimizedBarProps {
   groupOfStopPlaces: any;
@@ -30,8 +27,6 @@ interface GroupOfStopPlacesMinimizedBarProps {
   canEdit: boolean;
   canDelete: boolean;
   isMobile: boolean;
-  drawerWidth: string | number;
-  formatMessage: IntlShape["formatMessage"];
   onExpand: () => void;
   onClose: () => void;
   onOpenDelete: () => void;
@@ -40,8 +35,8 @@ interface GroupOfStopPlacesMinimizedBarProps {
 }
 
 /**
- * Minimized bar for group of stop places editor
- * Handles configuration and rendering of minimized bar actions
+ * The group's collapsed bar: the same header and action bar as the expanded
+ * panel. The header's expand button reopens the panel.
  */
 export const GroupOfStopPlacesMinimizedBar: React.FC<
   GroupOfStopPlacesMinimizedBarProps
@@ -54,106 +49,44 @@ export const GroupOfStopPlacesMinimizedBar: React.FC<
   canEdit,
   canDelete,
   isMobile,
-  drawerWidth,
   onExpand,
   onClose,
   onOpenDelete,
   onOpenUndo,
   onOpenSave,
-}) => {
-  const theme = useTheme();
-
-  /* One information tab, matching the stop place and parent editors. The dot
-     marks unsaved changes, so collapsing never hides them. */
-  const tabs = useMemo(
-    () => INFO_ONLY_TABS.map((tab) => ({ ...tab, dirty: isModified })),
-    [isModified],
-  );
-
-  // After every hook, so the hook order is the same open or minimized.
-  if (isOpen) return null;
-
-  /* The same action bar the expanded panel renders. */
-  const actionBar = (
-    <GroupOfStopPlacesActions
+}) => (
+  <EditorMinimizedFrame isVisible={!isOpen}>
+    <MinimizedBar
+      icon={<span />}
       hasId={!!groupOfStopPlaces?.id}
-      isModified={isModified}
-      canEdit={canEdit}
-      canDelete={canDelete}
-      hasName={!!groupOfStopPlaces?.name}
-      hasMembers={(groupOfStopPlaces?.members?.length ?? 0) > 0}
-      hasPurpose={!!groupOfStopPlaces?.purposeOfGrouping}
-      onRemove={onOpenDelete}
-      onUndo={onOpenUndo}
-      onSave={onOpenSave}
+      actionBar={
+        <GroupOfStopPlacesActions
+          hasId={!!groupOfStopPlaces?.id}
+          isModified={isModified}
+          canEdit={canEdit}
+          canDelete={canDelete}
+          hasName={!isNameMissing(groupOfStopPlaces?.name)}
+          hasMembers={(groupOfStopPlaces?.members?.length ?? 0) > 0}
+          hasPurpose={!!groupOfStopPlaces?.purposeOfGrouping}
+          onRemove={onOpenDelete}
+          onUndo={onOpenUndo}
+          onSave={onOpenSave}
+        />
+      }
+      onExpand={onExpand}
+      onClose={onClose}
+      centerLocation={centerLocation}
+      isMobile={isMobile}
+      customHeader={
+        <GroupOfStopPlacesHeader
+          groupOfStopPlaces={groupOfStopPlaces}
+          originalGOS={originalGOS}
+          centerPosition={centerLocation}
+          onGoBack={onClose}
+          onToggle={onExpand}
+          isExpanded={false}
+        />
+      }
     />
-  );
-
-  const customHeader = (
-    <GroupOfStopPlacesHeader
-      groupOfStopPlaces={originalGOS}
-      centerPosition={centerLocation}
-      onGoBack={onClose}
-      onToggle={onExpand}
-      isExpanded={false}
-    />
-  );
-
-  return (
-    <>
-      {isMobile ? (
-        <Slide direction="up" in={!isOpen} mountOnEnter unmountOnExit>
-          <Box>
-            <MinimizedBar
-              icon={<span />}
-              hasId={!!groupOfStopPlaces.id}
-              tabStrip={
-                <EntityTabStrip
-                  tabs={tabs}
-                  activeTab={INFO_TAB_INDEX}
-                  showLabels
-                  onTabChange={onExpand}
-                />
-              }
-              actionBar={actionBar}
-              onExpand={onExpand}
-              onClose={onClose}
-              centerLocation={centerLocation}
-              isMobile={true}
-              customHeader={customHeader}
-            />
-          </Box>
-        </Slide>
-      ) : (
-        <Box
-          sx={{
-            position: "fixed",
-            left: 0,
-            top: appChromeTop,
-            width: drawerWidth,
-            zIndex: theme.zIndex.drawer,
-          }}
-        >
-          <MinimizedBar
-            icon={<span />}
-            hasId={!!groupOfStopPlaces.id}
-            tabStrip={
-              <EntityTabStrip
-                tabs={tabs}
-                activeTab={INFO_TAB_INDEX}
-                showLabels
-                onTabChange={onExpand}
-              />
-            }
-            actionBar={actionBar}
-            onExpand={onExpand}
-            onClose={onClose}
-            centerLocation={centerLocation}
-            isMobile={false}
-            customHeader={customHeader}
-          />
-        </Box>
-      )}
-    </>
-  );
-};
+  </EditorMinimizedFrame>
+);

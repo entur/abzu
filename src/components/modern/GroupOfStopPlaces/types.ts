@@ -85,7 +85,10 @@ export interface EditGroupOfStopPlacesProps {
 }
 
 export interface GroupOfStopPlacesHeaderProps {
+  /** The live group, so the header shows the name being typed. */
   groupOfStopPlaces: GroupOfStopPlaces;
+  /** The saved group, for the favourite's name. */
+  originalGOS?: GroupOfStopPlaces;
   centerPosition?: [number, number];
   onGoBack: () => void;
   /** Called to toggle the drawer open/closed. */
@@ -122,6 +125,8 @@ export interface GroupOfStopPlacesActionsProps {
   onRemove: () => void;
   onUndo: () => void;
   onSave: () => void;
+  /** Draws the divider above the bar; it goes away with the bar. */
+  withDivider?: boolean;
 }
 
 export interface StopPlaceListItemProps {

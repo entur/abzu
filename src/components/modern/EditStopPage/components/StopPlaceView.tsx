@@ -12,7 +12,7 @@
  * See the Licence for the specific language governing permissions and
  * limitations under the Licence. */
 
-import { Box, Divider } from "@mui/material";
+import { Box } from "@mui/material";
 import React, { useState } from "react";
 import { StopPlaceActions } from "../../../../actions";
 import { useAppDispatch } from "../../../../store/hooks";
@@ -25,42 +25,31 @@ import { KeyValuesTab } from "./KeyValuesTab";
 import { ParkingSection } from "./ParkingSection";
 import { QuaysSection } from "./QuaysSection";
 import { StopPlaceGeneralSection } from "./StopPlaceGeneralSection";
-import { StopPlaceActionBar } from "./StopPlaceActionBar";
-import { StopPlaceHeader } from "./StopPlaceHeader";
-import { StopPlaceTabStrip } from "./StopPlaceTabStrip";
 import { TimetableDialog } from "./TimetableDialog";
 
 /**
- * The stop-place drawer view: header, tabs (info / accessibility / facilities / assistance),
- * scrollable content, and footer actions.
+ * The stop place drawer's tab content (info / accessibility / facilities /
+ * assistance / key values). The header, tab strip and action bar belong to
+ * the editor shell that EditStopPage renders around it.
  *
- * Extracted from EditStopPage to keep that component focused on routing and layout.
- * Owns `activeTab` and `timetableOpen` state; all parent-facing navigation happens
- * via Redux dispatch or callbacks passed in as props.
+ * Owns `timetableOpen`; all parent-facing navigation happens via Redux
+ * dispatch or callbacks passed in as props.
  */
 export const StopPlaceView: React.FC<StopPlaceViewProps> = ({
   stopPlace,
   stopName,
   activeTab,
-  onTabChange,
   openLists,
   onOpenListsChange,
   returnTarget,
   onReturnTargetScrolled,
   canEdit,
-  canDelete,
-  isModified,
-  onGoBack,
-  onToggle,
   onDeleteQuay,
   onDeleteParking,
   onNameChange,
   onDescriptionChange,
   onSubmodeChange,
   onWeightingChange,
-  onOpenSaveDialog,
-  onOpenUndoDialog,
-  onOpenTerminateDialog,
   onOpenTagsDialog,
   onOpenAltNamesDialog,
   onOpenVersionsDialog,
@@ -70,24 +59,7 @@ export const StopPlaceView: React.FC<StopPlaceViewProps> = ({
 
   return (
     <>
-      <StopPlaceHeader
-        stopPlace={stopPlace}
-        stopName={stopName}
-        onClose={onGoBack}
-        onToggle={onToggle}
-        isExpanded={true}
-      />
-
-      <Divider />
-
-      <Box sx={{ flexShrink: 0, bgcolor: "background.default" }}>
-        <StopPlaceTabStrip activeTab={activeTab} onTabChange={onTabChange} />
-      </Box>
-
-      <Divider />
-
-      {/* Scrollable content */}
-      <Box sx={{ flex: 1, overflowY: "auto", overflowX: "hidden" }}>
+      <Box>
         {activeTab === 0 && (
           <>
             <StopPlaceGeneralSection
@@ -161,18 +133,6 @@ export const StopPlaceView: React.FC<StopPlaceViewProps> = ({
           />
         )}
       </Box>
-
-      {/* Footer */}
-      <StopPlaceActionBar
-        withDivider
-        stopPlace={stopPlace}
-        canEdit={canEdit}
-        canDelete={canDelete}
-        isModified={isModified}
-        onOpenTerminateDialog={onOpenTerminateDialog}
-        onOpenUndoDialog={onOpenUndoDialog}
-        onOpenSaveDialog={onOpenSaveDialog}
-      />
 
       {/* Timetable dialog — owned locally since it's only relevant in stop view */}
       {stopPlace.id && (

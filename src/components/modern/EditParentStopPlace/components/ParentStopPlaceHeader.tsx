@@ -12,20 +12,26 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import CloseIcon from "@mui/icons-material/Close";
 import LinkIcon from "@mui/icons-material/Link";
-import { Box, IconButton, Tooltip, Typography } from "@mui/material";
 import { useIntl } from "react-intl";
 import { Entities } from "../../../../models/Entities";
-import { CenterMapButton, CopyIdButton, FavoriteButton } from "../../Shared";
-import { ParentStopPlaceHeaderProps } from "../types";
-import { PanelToggleIcon } from "../../Shared";
+import { CenterMapButton, FavoriteButton } from "../../Shared";
+import {
+  ENTITY_HEADER_ICON_SIZE,
+  EntityHeader,
+} from "../../Shared/EditorShell";
+import {
+  hasChangedKey,
+  useStopPlaceDirtyKeys,
+} from "../../Shared/ElementStatus";
 import { StopStatusBanner } from "../../Shared/StopStatus";
+import { ParentStopPlaceHeaderProps } from "../types";
+
+const HEADER_NAME_KEYS = ["name"] as const;
 
 /**
- * Header component for parent stop place editor.
- * Shared between the full expanded drawer and the collapsed MinimizedBar
- * (via its customHeader slot), matching StopPlaceHeader's contract.
+ * The multimodal stop place's parts of the shared editor header, used in both
+ * the expanded drawer and the collapsed MinimizedBar.
  */
 export const ParentStopPlaceHeader: React.FC<ParentStopPlaceHeaderProps> = ({
   stopPlace,
@@ -35,91 +41,44 @@ export const ParentStopPlaceHeader: React.FC<ParentStopPlaceHeaderProps> = ({
   isExpanded,
 }) => {
   const { formatMessage } = useIntl();
+  const dirtyKeys = useStopPlaceDirtyKeys();
+  const { id, topographicPlace, parentTopographicPlace } = stopPlace;
 
-  const headerText = stopPlace.id
-    ? originalStopPlace.name
-    : formatMessage({ id: "new_stop_title" });
+  /* The live name, as the stop place header shows: the header and the name
+     field must never disagree. */
+  const title =
+    stopPlace.name ||
+    originalStopPlace?.name ||
+    formatMessage({ id: "new_stop_title" });
+  const placeLine = parentTopographicPlace
+    ? `${topographicPlace}, ${parentTopographicPlace}`
+    : topographicPlace;
 
   return (
-    <>
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          px: 1,
-          py: 0.5,
-          minHeight: 48,
-          gap: 0.5,
-        }}
-      >
-        <Box sx={{ flexShrink: 0, display: "flex", alignItems: "center" }}>
-          <LinkIcon sx={{ fontSize: "1.3rem" }} />
-        </Box>
-
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography variant="subtitle1" sx={{ fontWeight: 600 }} noWrap>
-            {headerText}
-          </Typography>
-          {stopPlace.topographicPlace && (
-            <Typography
-              variant="caption"
-
-              noWrap
-              sx={{ color: "text.secondary", display: "block" }}
-            >
-              {`${stopPlace.topographicPlace}, ${stopPlace.parentTopographicPlace}`}
-            </Typography>
-          )}
-          {stopPlace.id && (
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                gap: 0.25,
-                mt: -0.25,
-              }}
-            >
-              <Typography
-                variant="caption"
-                noWrap
-                sx={{ color: "text.secondary" }}
-              >
-                {stopPlace.id}
-              </Typography>
-              <CopyIdButton idToCopy={stopPlace.id} size="small" />
-            </Box>
-          )}
-        </Box>
-
-        <CenterMapButton location={stopPlace.location} />
-        {stopPlace.id && (
+    <EntityHeader
+      icon={<LinkIcon sx={{ fontSize: ENTITY_HEADER_ICON_SIZE }} />}
+      title={title}
+      isTitleDirty={hasChangedKey(dirtyKeys, HEADER_NAME_KEYS)}
+      placeLine={topographicPlace ? placeLine : undefined}
+      id={id}
+      centerMapButton={<CenterMapButton location={stopPlace.location} />}
+      favouriteButton={
+        id && (
           <FavoriteButton
-            id={stopPlace.id}
+            id={id}
             name={originalStopPlace.name}
             entityType={Entities.STOP_PLACE}
             isParent={true}
-            topographicPlace={stopPlace.topographicPlace}
-            parentTopographicPlace={stopPlace.parentTopographicPlace}
+            topographicPlace={topographicPlace}
+            parentTopographicPlace={parentTopographicPlace}
             location={stopPlace.position}
           />
-        )}
-
-        <Tooltip
-          title={formatMessage({ id: isExpanded ? "collapse" : "expand" })}
-        >
-          <IconButton size="small" onClick={onToggle}>
-            <PanelToggleIcon isExpanded={isExpanded} />
-          </IconButton>
-        </Tooltip>
-
-        <Tooltip title={formatMessage({ id: "close" })}>
-          <IconButton size="small" onClick={onGoBack}>
-            <CloseIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
-      </Box>
-
-      <StopStatusBanner stopPlace={stopPlace} />
-    </>
+        )
+      }
+      isExpanded={isExpanded}
+      onToggle={onToggle}
+      onClose={onGoBack}
+      banner={<StopStatusBanner stopPlace={stopPlace} />}
+    />
   );
 };

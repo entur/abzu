@@ -78,6 +78,8 @@ export interface CycleStorageEntry {
 export interface Parking {
   id?: string;
   name?: string;
+  /** [lat, lng]; a parking without one is drawn at the stop. */
+  location?: [number, number];
   parkingType?: string;
   hasFullFieldSet?: boolean;
   isForPedalCycle?: boolean;
@@ -265,7 +267,6 @@ export interface StopPlaceViewProps {
   stopName: string;
   /** Index of the selected editor tab; owned by EditStopPage. */
   activeTab: number;
-  onTabChange: (tabIndex: number) => void;
   /** Open state of the quay and parking lists; owned by EditStopPage. */
   openLists: OpenLists;
   onOpenListsChange: (lists: Partial<OpenLists>) => void;
@@ -273,19 +274,12 @@ export interface StopPlaceViewProps {
   returnTarget: ReturnTarget | null;
   onReturnTargetScrolled: () => void;
   canEdit: boolean;
-  canDelete: boolean;
-  isModified: boolean;
-  onGoBack: () => void;
-  onToggle: () => void;
   onDeleteQuay: (index: number) => void;
   onDeleteParking: (index: number) => void;
   onNameChange: (value: string) => void;
   onDescriptionChange: (value: string) => void;
   onSubmodeChange: (stopPlaceType: string, submode: string | null) => void;
   onWeightingChange: (value: string) => void;
-  onOpenSaveDialog: () => void;
-  onOpenUndoDialog: () => void;
-  onOpenTerminateDialog: () => void;
   onOpenTagsDialog: () => void;
   onOpenAltNamesDialog: () => void;
   onOpenVersionsDialog: () => void;

@@ -16,7 +16,6 @@ import { useMediaQuery, useTheme } from "@mui/material";
 import { useState } from "react";
 import { useIntl } from "react-intl";
 import { useDrawerOpen } from "../Shared/hooks/useDrawerOpen";
-import { useDrawerWidth } from "../Shared/hooks/useDrawerWidth";
 import {
   NewParentStopWizard,
   ParentStopPlaceDialogs,
@@ -118,9 +117,6 @@ export const EditParentStopPlace: React.FC<EditParentStopPlaceProps> = ({
 
   if (!stopPlace) return null;
 
-  // Determine drawer width based on screen size
-  const drawerWidth = useDrawerWidth();
-
   return (
     <>
       {/* Minimized Bar */}
@@ -133,8 +129,6 @@ export const EditParentStopPlace: React.FC<EditParentStopPlaceProps> = ({
         canEdit={canEdit}
         canDelete={canDelete}
         isMobile={isMobile}
-        drawerWidth={drawerWidth}
-        formatMessage={formatMessage}
         onExpand={handleToggle}
         onClose={handleAllowUserToGoBack}
         onOpenTerminate={handleOpenTerminateDialog}
@@ -150,8 +144,6 @@ export const EditParentStopPlace: React.FC<EditParentStopPlaceProps> = ({
         isModified={isModified}
         canEdit={canEdit}
         canDelete={canDelete}
-        isMobile={isMobile}
-        drawerWidth={drawerWidth}
         onGoBack={handleAllowUserToGoBack}
         onCollapse={handleToggle}
         onNameChange={handleNameChange}
