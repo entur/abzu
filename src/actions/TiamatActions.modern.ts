@@ -64,6 +64,7 @@ import { createApolloThunk, createThunk } from ".";
 import { getTiamatClient } from "../graphql/clients";
 import { addMemberLookupQuery } from "../graphql/Tiamat/addMemberLookup";
 import { groupOfStopPlacesQuery } from "../graphql/Tiamat/groupOfStopPlaces";
+import { saveGroupOfStopPlacesMutation } from "../graphql/Tiamat/saveGroupOfStopPlaces";
 import { neighbourStopsQuery } from "../graphql/Tiamat/neighbourStops";
 import { findStopWithMemberValidity } from "../graphql/Tiamat/findStopModern";
 import {
@@ -139,6 +140,38 @@ export const getStopPlaceVersions =
       createThunk(types.RECEIVED_STOP_PLACE_VERSIONS, result?.data?.versions),
     );
     return result;
+  };
+
+/**
+ * Saves a group of stop places with its version comment and resolves with
+ * the group's id. A failure rejects, for the save dialog to show; unlike the
+ * classic mutateGroupOfStopPlace it doesn't also raise the legacy snackbar.
+ */
+export const saveGroupOfStopPlaces =
+  (variables: Record<string, unknown>) =>
+  async (dispatch: AppDispatch, getState: () => RootState): Promise<string> => {
+    dispatch({ type: "GLOBAL_LOADING_START" });
+    try {
+      const result = await (getTiamatClient() as any).mutate({
+        mutation: saveGroupOfStopPlacesMutation,
+        variables,
+        fetchPolicy: "no-cache",
+        context: await getContext((getState() as any).user.auth),
+      });
+      const id = result?.data?.mutateGroupOfStopPlaces?.id;
+      if (!id) throw new Error("Group not saved");
+      dispatch(
+        createApolloThunk(
+          types.APOLLO_MUTATION_RESULT,
+          result,
+          saveGroupOfStopPlacesMutation,
+          variables,
+        ),
+      );
+      return id;
+    } finally {
+      dispatch({ type: "GLOBAL_LOADING_END" });
+    }
   };
 
 /**

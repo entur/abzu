@@ -14,7 +14,7 @@ limitations under the Licence. */
 
 import { IntlShape } from "react-intl";
 import { StopPlacesDialog } from ".";
-import { ConfirmDialog, SaveGroupDialog } from "../../Dialogs";
+import { ConfirmDialog, SaveDialog } from "../../Dialogs";
 
 interface GroupOfStopPlacesDialogsProps {
   groupOfStopPlaces: any;
@@ -32,7 +32,7 @@ interface GroupOfStopPlacesDialogsProps {
   removeMemberDialogOpen: boolean;
 
   // Dialog handlers
-  handleSave: () => Promise<unknown>;
+  handleSave: (userInput: { comment: string }) => Promise<void>;
   handleCloseSaveDialog: () => void;
   handleGoBack: () => void;
   handleCancelGoBack: () => void;
@@ -96,10 +96,12 @@ export const GroupOfStopPlacesDialogs: React.FC<
       />
 
       {/* Save Confirmation Dialog */}
-      <SaveGroupDialog
+      <SaveDialog
         open={confirmSaveDialogOpen}
-        onSave={handleSave}
-        onClose={handleCloseSaveDialog}
+        handleConfirm={handleSave}
+        handleClose={handleCloseSaveDialog}
+        titleId="save_group_of_stop_places"
+        failureMessageId="save_group_failed"
       />
 
       {/* Go Back Confirmation Dialog */}

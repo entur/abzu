@@ -149,13 +149,6 @@ export interface ConfirmDialogProps {
   destructive?: boolean;
 }
 
-export interface SaveGroupDialogProps {
-  open: boolean;
-  /** Rejects when the save failed; the dialog then shows why. */
-  onSave: () => Promise<unknown>;
-  onClose: () => void;
-}
-
 export interface AddMemberToGroupProps {
   open: boolean;
   onConfirm: (memberIds: string[]) => void;
@@ -180,7 +173,7 @@ export interface UseEditGroupOfStopPlacesReturn {
   // Handlers
   handleOpenSaveDialog: () => void;
   handleCloseSaveDialog: () => void;
-  handleSave: () => Promise<unknown>;
+  handleSave: (userInput: { comment: string }) => Promise<void>;
 
   handleAllowUserToGoBack: () => void;
   handleGoBack: () => void;

@@ -10,7 +10,6 @@ export { MoveQuayDialog } from "./MoveQuayDialog";
 export { MoveQuayNewStopDialog } from "./MoveQuayNewStopDialog";
 export { RemoveStopFromParentDialog } from "./RemoveStopFromParentDialog";
 export { SaveDialog } from "./SaveDialog";
-export { SaveGroupDialog } from "./SaveGroupDialog";
 export { TagsDialog } from "./TagsDialog";
 export { TerminateStopPlaceDialog } from "./TerminateStopPlaceDialog";
 export { VersionsDialog } from "./VersionsDialog";

@@ -18,12 +18,12 @@ import { StopPlacesGroupActions, UserActions } from "../../../../actions/";
 import {
   deleteGroupOfStopPlaces,
   getGroupOfStopPlacesById,
-  mutateGroupOfStopPlace,
+  saveGroupOfStopPlaces,
 } from "../../../../actions/TiamatActions.modern";
 import { addMembersToGroup } from "../../../../actions/StopPlacesGroupActions.modern";
-import * as types from "../../../../actions/Types";
 import mapHelper from "../../../../modelUtils/mapToQueryVariables";
 import Routes from "../../../../routes/";
+import { useNotice } from "../../Shared/Notice";
 import { RootState, UseEditGroupOfStopPlacesReturn } from "../types";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -37,6 +37,7 @@ const GROUP_DELETE_REFUSED = "Tiamat did not delete the group";
  */
 export const useEditGroupOfStopPlaces = (): UseEditGroupOfStopPlacesReturn => {
   const dispatch = useDispatch<AppDispatch>();
+  const showNotice = useNotice();
 
   // Redux state
   const groupOfStopPlaces = useSelector(
@@ -63,11 +64,16 @@ export const useEditGroupOfStopPlaces = (): UseEditGroupOfStopPlacesReturn => {
 
   /* Rejects when Tiamat refuses, so the save dialog stays open and says so
      (it used to close as if the group had been saved). */
-  const handleSave = async (): Promise<void> => {
-    const variables =
-      mapHelper.mapGroupOfStopPlaceToVariables(groupOfStopPlaces);
-    const groupId = await dispatch(mutateGroupOfStopPlace(variables));
-    if (!groupId) throw new Error("Group not saved");
+  const handleSave = async ({
+    comment,
+  }: {
+    comment: string;
+  }): Promise<void> => {
+    const variables = {
+      ...mapHelper.mapGroupOfStopPlaceToVariables(groupOfStopPlaces),
+      versionComment: comment || null,
+    };
+    const groupId: string = await dispatch(saveGroupOfStopPlaces(variables));
     /* The save response has no member validity, so expired members would
        read as active again (F-87). An existing group stays on its route and
        isn't refetched there; a new one is, when the route changes to its id.
@@ -79,7 +85,7 @@ export const useEditGroupOfStopPlaces = (): UseEditGroupOfStopPlacesReturn => {
     dispatch(
       UserActions.navigateTo(`/${Routes.GROUP_OF_STOP_PLACE}/`, groupId),
     );
-    dispatch(UserActions.openSnackbar(types.SUCCESS));
+    showNotice({ messageId: "notice_saved", severity: "success" });
   };
 
   // Go back handlers
@@ -126,6 +132,7 @@ export const useEditGroupOfStopPlaces = (): UseEditGroupOfStopPlacesReturn => {
     }
     setConfirmDeleteDialogOpen(false);
     dispatch(UserActions.navigateTo("/", ""));
+    showNotice({ messageId: "notice_deleted", severity: "success" });
   };
 
   // Form field handlers
