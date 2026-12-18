@@ -189,7 +189,6 @@ export const ParentStopPlaceDrawerContent: React.FC<
           {/* Children List */}
           <ParentStopPlaceChildren
             children={stopPlace.children}
-            adjacentSites={stopPlace.adjacentSites}
             canEdit={canEdit}
             onAddChildren={onOpenAddChild}
             onRemoveChild={onOpenRemoveChild}

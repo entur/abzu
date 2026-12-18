@@ -31,6 +31,7 @@ import { StopPlaceActions, UserActions } from "../../../actions";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import HasExpiredInfo from "../../MainPage/HasExpiredInfo";
 import ModalityIconImg from "../../MainPage/ModalityIconImg";
+import { AdjacentFromSelect } from "./AdjacentFromSelect";
 
 interface ChildStop {
   id: string;
@@ -54,10 +55,15 @@ export const AddAdjacentStopsDialog: React.FC = () => {
   const open = useAppSelector(
     (state) => (state.user as any).adjacentStopDialogOpen as boolean,
   );
-  const currentStopPlaceId = useAppSelector(
+  const stopPlaceIdFromPopup = useAppSelector(
     (state) =>
       (state.user as any).adjacentStopDialogStopPlace as string | undefined,
   );
+  /* Opened from the multimodal stop's drawer, no child is given: the user
+     picks which one to connect from (WB5). */
+  const [chosenFromStopPlaceId, setChosenFromStopPlaceId] = useState("");
+  const isChoosingFrom = !stopPlaceIdFromPopup;
+  const currentStopPlaceId = stopPlaceIdFromPopup ?? chosenFromStopPlaceId;
   const current = useAppSelector((state) => state.stopPlace.current as any);
   // When editing the parent: children are on current directly.
   // When editing a child stop: siblings are on current.parentStop.children.
@@ -78,8 +84,18 @@ export const AddAdjacentStopsDialog: React.FC = () => {
     return false;
   };
 
-  const handleClose = () => {
+  const resetChoices = () => {
     setSelectedStopPlace("NONE");
+    setChosenFromStopPlaceId("");
+  };
+
+  const handleChooseFrom = (stopPlaceId: string) => {
+    setChosenFromStopPlaceId(stopPlaceId);
+    setSelectedStopPlace("NONE");
+  };
+
+  const handleClose = () => {
+    resetChoices();
     dispatch(UserActions.hideAddAdjacentStopDialog());
   };
 
@@ -92,13 +108,13 @@ export const AddAdjacentStopsDialog: React.FC = () => {
         ),
       );
     }
-    setSelectedStopPlace("NONE");
+    resetChoices();
     dispatch(UserActions.hideAddAdjacentStopDialog());
   };
 
-  const filteredChildren = stopPlaceChildren.filter(
-    (child) => !isCurrentChildStop(child),
-  );
+  const filteredChildren = currentStopPlaceId
+    ? stopPlaceChildren.filter((child) => !isCurrentChildStop(child))
+    : [];
 
   return (
     <Dialog open={!!open} onClose={handleClose} maxWidth="sm" fullWidth>
@@ -116,7 +132,15 @@ export const AddAdjacentStopsDialog: React.FC = () => {
       </DialogTitle>
       <DialogContent>
         <Box sx={{ pt: 1 }}>
-          {filteredChildren.length === 0 ? (
+          {isChoosingFrom && (
+            <AdjacentFromSelect
+              options={stopPlaceChildren}
+              value={chosenFromStopPlaceId}
+              onChange={handleChooseFrom}
+            />
+          )}
+          {isChoosingFrom &&
+          !chosenFromStopPlaceId ? null : filteredChildren.length === 0 ? (
             <Typography
               variant="body2"
               sx={{ color: "text.secondary", fontStyle: "italic" }}

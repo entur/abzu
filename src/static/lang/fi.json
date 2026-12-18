@@ -175,6 +175,7 @@
   "confirm": "Vahvista",
   "connect_to_adjacent_stop": "Yhdistä viereiseen pysäkkialueeseen",
   "connect_to_adjacent_stop_description": "Yhdistä tämä pysäkkialue johonkin seuraavista pysäkkialueista",
+  "connect_to_adjacent_stop_from": "Lähtöpysäkki",
   "connect_to_adjacent_stop_no_options": "Tässä pääpysäkkialueessa ei ole muita pysäkkialueita, joihin yhdistää.",
   "connect_to_adjacent_stop_title": "Yhdistä viereiseen pysäkkialueeseen",
   "connected_with_adjacent_stop_places": "Viereiset pysäkkialueet",

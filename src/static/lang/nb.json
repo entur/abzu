@@ -175,6 +175,7 @@
   "confirm": "Bekreft",
   "connect_to_adjacent_stop": "Knytt sammen med nærliggende stopp",
   "connect_to_adjacent_stop_description": "Koble til dette stoppestedet med et av følgende stoppesteder",
+  "connect_to_adjacent_stop_from": "Fra stoppested",
   "connect_to_adjacent_stop_no_options": "Det finnes ingen andre stoppesteder i dette multimodale stoppestedet å koble til.",
   "connect_to_adjacent_stop_title": "Knytt sammen med nærliggende stopp",
   "connected_with_adjacent_stop_places": "Tilstøtende stoppesteder",

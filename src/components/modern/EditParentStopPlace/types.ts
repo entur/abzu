@@ -19,6 +19,8 @@ export interface ChildStopPlace {
   stopPlaceType: string;
   submode?: string;
   notSaved?: boolean;
+  /** Links to sibling children; stored on both children of a pair. */
+  adjacentSites?: Array<{ ref: string }> | null;
 }
 
 export interface AdjacentSite {
@@ -137,7 +139,6 @@ export interface ParentStopPlaceDetailsProps {
 
 export interface ParentStopPlaceChildrenProps {
   children: ChildStopPlace[];
-  adjacentSites?: AdjacentSite[];
   canEdit: boolean;
   isLoading?: boolean;
   onAddChildren: () => void;

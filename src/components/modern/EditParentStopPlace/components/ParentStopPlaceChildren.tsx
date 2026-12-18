@@ -16,8 +16,11 @@ import { Box, Divider } from "@mui/material";
 import { useIntl } from "react-intl";
 import { LoadingDialog, useNavigateToStopPlace } from "../../Shared";
 import { ParentStopPlaceChildrenProps } from "../types";
+import { findAdjacentLinks } from "../utils/adjacentLinks";
 import { AdjacentSitesSection } from "./AdjacentSitesSection";
 import { ChildrenSection } from "./ChildrenSection";
+
+const MIN_CHILDREN_TO_LINK = 2;
 
 /**
  * Collapsible children + adjacent sites sections — matches QuaysSection pattern.
@@ -28,7 +31,6 @@ export const ParentStopPlaceChildren: React.FC<
   ParentStopPlaceChildrenProps
 > = ({
   children,
-  adjacentSites,
   canEdit,
   isLoading,
   onAddChildren,
@@ -38,6 +40,10 @@ export const ParentStopPlaceChildren: React.FC<
 }) => {
   const { formatMessage } = useIntl();
   const { loading, loadingName, navigateTo } = useNavigateToStopPlace();
+  const adjacentLinks = findAdjacentLinks(children);
+  /* Two children are enough to link, so Attach is there before any link. */
+  const showAdjacentSites =
+    children.length >= MIN_CHILDREN_TO_LINK || adjacentLinks.length > 0;
 
   return (
     <Box>
@@ -61,9 +67,9 @@ export const ParentStopPlaceChildren: React.FC<
         navigateTo={navigateTo}
       />
 
-      {adjacentSites && adjacentSites.length > 0 && (
+      {showAdjacentSites && (
         <AdjacentSitesSection
-          adjacentSites={adjacentSites}
+          adjacentSites={adjacentLinks}
           canEdit={canEdit}
           onRemoveAdjacentSite={onRemoveAdjacentSite}
           onAddAdjacentSite={onAddAdjacentSite}

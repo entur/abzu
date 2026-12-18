@@ -40,7 +40,6 @@ export const ChildrenDialog: React.FC<ChildrenDialogProps> = ({
   open,
   onClose,
   children,
-  adjacentSites,
   canEdit,
   onAddChildren,
   onRemoveChild,
@@ -80,7 +79,6 @@ export const ChildrenDialog: React.FC<ChildrenDialogProps> = ({
       <DialogContent sx={{ p: 0 }}>
         <ParentStopPlaceChildren
           children={children}
-          adjacentSites={adjacentSites}
           canEdit={canEdit}
           onAddChildren={onAddChildren}
           onRemoveChild={onRemoveChild}

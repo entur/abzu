@@ -278,7 +278,6 @@ export const ParentStopPlaceDialogs: React.FC<ParentStopPlaceDialogsProps> = ({
         <ChildrenDialog
           open={childrenDialogOpen}
           children={stopPlace.children}
-          adjacentSites={stopPlace.adjacentSites}
           canEdit={canEdit}
           onClose={onCloseChildrenDialog}
           onAddChildren={handleOpenAddChildDialog}
