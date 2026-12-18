@@ -63,16 +63,15 @@ export const GroupOfStopPlacesMinimizedBar: React.FC<
 }) => {
   const theme = useTheme();
 
-  // Define minimized bar actions
-
-  if (isOpen) return null;
-
   /* One information tab, matching the stop place and parent editors. The dot
      marks unsaved changes, so collapsing never hides them. */
   const tabs = useMemo(
     () => INFO_ONLY_TABS.map((tab) => ({ ...tab, dirty: isModified })),
     [isModified],
   );
+
+  // After every hook, so the hook order is the same open or minimized.
+  if (isOpen) return null;
 
   /* The same action bar the expanded panel renders. */
   const actionBar = (
