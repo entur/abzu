@@ -18,13 +18,13 @@ import {
   Box,
   Button,
   Dialog,
-  DialogActions,
   DialogContent,
-  DialogTitle,
   Typography,
 } from "@mui/material";
 import { useIntl } from "react-intl";
 import { version as appVersion } from "../../../../package.json";
+import { DialogActionsRow } from "../Dialogs/DialogActionsRow";
+import { DialogHeader } from "../Dialogs/DialogHeader";
 import { useTourFile } from "./hooks/useTourFile";
 import { useTourSession } from "./hooks/useTourSession";
 import { useTourStartDialogOpen } from "./hooks/useTourStartDialogOpen";
@@ -65,84 +65,87 @@ export const TourStartDialog = () => {
       fullWidth
       sx={{ zIndex: tourPopupZIndex }}
     >
-      <DialogTitle>
-        {formatMessage({ id: "guided_tour_start_title" })}
-      </DialogTitle>
-      <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-        <Typography variant="body2">
-          {formatMessage({ id: "guided_tour_start_body" })}
-        </Typography>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-          <Button
-            component="label"
-            variant="outlined"
-            startIcon={<UploadFileIcon />}
-          >
-            {formatMessage({ id: "guided_tour_choose_file" })}
-            <input
-              hidden
-              type="file"
-              accept={TOUR_FILE_TYPES}
-              onChange={onFileChosen}
-            />
-          </Button>
-          {fileName && <Typography variant="body2">{fileName}</Typography>}
-        </Box>
-
-        {errors.length > 0 && (
-          <Alert severity="error">
-            {formatMessage({ id: "guided_tour_file_errors" })}
-            <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
-              {errors.slice(0, 10).map((error) => (
-                <li key={error}>{error}</li>
-              ))}
-            </Box>
-          </Alert>
-        )}
-
-        {tour && (
-          <Box>
-            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-              {tour.title}
-            </Typography>
-            <Typography variant="body2" sx={{ color: "text.secondary" }}>
-              {formatMessage(
-                { id: "guided_tour_steps_count" },
-                { count: tour.steps.length },
-              )}
-              {tour.branch &&
-                ` · ${formatMessage({ id: "guided_tour_branch" }, { branch: tour.branch })}`}
-            </Typography>
+      <DialogHeader
+        title={formatMessage({ id: "guided_tour_start_title" })}
+        onClose={handleClose}
+      />
+      <DialogContent>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          <Typography variant="body2">
+            {formatMessage({ id: "guided_tour_start_body" })}
+          </Typography>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+            <Button
+              component="label"
+              variant="outlined"
+              startIcon={<UploadFileIcon />}
+            >
+              {formatMessage({ id: "guided_tour_choose_file" })}
+              <input
+                hidden
+                type="file"
+                accept={TOUR_FILE_TYPES}
+                onChange={onFileChosen}
+              />
+            </Button>
+            {fileName && <Typography variant="body2">{fileName}</Typography>}
           </Box>
-        )}
-        {tour?.appVersion && tour.appVersion !== appVersion && (
-          <Alert severity="warning">
-            {formatMessage(
-              { id: "guided_tour_version_warning" },
-              { tourVersion: tour.appVersion, appVersion },
-            )}
-          </Alert>
-        )}
-        {replacesOther && (
-          <Alert severity="warning">
-            {formatMessage(
-              { id: "guided_tour_replace_warning" },
-              { title: session.tour.title },
-            )}
-          </Alert>
-        )}
-        {tour && session && !replacesOther && (
-          <Alert severity="info">
-            {formatMessage({ id: "guided_tour_resume_hint" })}
-          </Alert>
-        )}
+
+          {errors.length > 0 && (
+            <Alert severity="error">
+              {formatMessage({ id: "guided_tour_file_errors" })}
+              <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
+                {errors.slice(0, 10).map((error) => (
+                  <li key={error}>{error}</li>
+                ))}
+              </Box>
+            </Alert>
+          )}
+
+          {tour && (
+            <Box>
+              <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                {tour.title}
+              </Typography>
+              <Typography variant="body2" sx={{ color: "text.secondary" }}>
+                {formatMessage(
+                  { id: "guided_tour_steps_count" },
+                  { count: tour.steps.length },
+                )}
+                {tour.branch &&
+                  ` · ${formatMessage({ id: "guided_tour_branch" }, { branch: tour.branch })}`}
+              </Typography>
+            </Box>
+          )}
+          {tour?.appVersion && tour.appVersion !== appVersion && (
+            <Alert severity="warning">
+              {formatMessage(
+                { id: "guided_tour_version_warning" },
+                { tourVersion: tour.appVersion, appVersion },
+              )}
+            </Alert>
+          )}
+          {replacesOther && (
+            <Alert severity="warning">
+              {formatMessage(
+                { id: "guided_tour_replace_warning" },
+                { title: session.tour.title },
+              )}
+            </Alert>
+          )}
+          {tour && session && !replacesOther && (
+            <Alert severity="info">
+              {formatMessage({ id: "guided_tour_resume_hint" })}
+            </Alert>
+          )}
+        </Box>
+        <DialogActionsRow
+          onCancel={handleClose}
+          onConfirm={handleStart}
+          confirmLabel={formatMessage({ id: "guided_tour_start" })}
+          confirmDisabled={!tour}
+        />
       </DialogContent>
-      <DialogActions>
-        <Button onClick={handleClose}>{formatMessage({ id: "cancel" })}</Button>
-        <Button variant="contained" disabled={!tour} onClick={handleStart}>
-          {formatMessage({ id: "guided_tour_start" })}
-        </Button>
-      </DialogActions>
     </Dialog>
   );
 };

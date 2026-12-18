@@ -12,17 +12,12 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import CloseIcon from "@mui/icons-material/Close";
 import {
   Box,
-  Button,
   Checkbox,
-  CircularProgress,
   Dialog,
   DialogContent,
-  DialogTitle,
   FormControlLabel,
-  IconButton,
   Typography,
 } from "@mui/material";
 import React, { useState } from "react";
@@ -30,7 +25,9 @@ import { useIntl } from "react-intl";
 import { useSelector } from "react-redux";
 import { getChildStopPlaceSuggestions } from "../../../modelUtils/leafletUtils";
 import ModalityIconImg from "../../MainPage/ModalityIconImg";
+import { DialogActionsRow } from "./DialogActionsRow";
 import { DialogErrorAlert } from "./DialogErrorAlert";
+import { DialogHeader } from "./DialogHeader";
 import { useDialogMutation } from "./hooks/useDialogMutation";
 
 interface StopPlaceSuggestion {
@@ -87,6 +84,7 @@ export const AddStopPlaceToParentDialog: React.FC<
   };
 
   const handleCloseDialog = () => {
+    if (isRunning) return;
     setCheckedItems([]);
     handleClose();
   };
@@ -112,18 +110,11 @@ export const AddStopPlaceToParentDialog: React.FC<
 
   return (
     <Dialog open={open} onClose={handleCloseDialog} maxWidth="md" fullWidth>
-      <DialogTitle sx={{ display: "flex", alignItems: "center", pr: 1 }}>
-        <Typography variant="h6" component="span" sx={{ flex: 1 }}>
-          {formatMessage({ id: "add_stop_place" })}
-        </Typography>
-        <IconButton
-          aria-label={formatMessage({ id: "close" })}
-          onClick={handleCloseDialog}
-          size="small"
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
+      <DialogHeader
+        title={formatMessage({ id: "add_stop_place" })}
+        onClose={handleCloseDialog}
+        busy={isRunning}
+      />
       <DialogContent>
         <Box sx={{ pt: 1 }}>
           <Box sx={{ mb: 2, maxHeight: 400, overflowY: "auto" }}>
@@ -190,26 +181,13 @@ export const AddStopPlaceToParentDialog: React.FC<
           </Box>
 
           <DialogErrorAlert messageId={errorMessageId} />
-          <Box
-            sx={{
-              display: "flex",
-              gap: 1,
-              justifyContent: "flex-end",
-              mt: errorMessageId ? 2 : 0,
-            }}
-          >
-            <Button variant="outlined" onClick={handleCloseDialog}>
-              {formatMessage({ id: "change_coordinates_cancel" })}
-            </Button>
-            <Button
-              variant="contained"
-              onClick={handleConfirmDialog}
-              disabled={!canSave || isRunning}
-              startIcon={isRunning ? <CircularProgress size={16} /> : null}
-            >
-              {formatMessage({ id: "add" })}
-            </Button>
-          </Box>
+          <DialogActionsRow
+            onCancel={handleCloseDialog}
+            onConfirm={handleConfirmDialog}
+            confirmLabel={formatMessage({ id: "add" })}
+            confirmDisabled={!canSave}
+            busy={isRunning}
+          />
         </Box>
       </DialogContent>
     </Dialog>

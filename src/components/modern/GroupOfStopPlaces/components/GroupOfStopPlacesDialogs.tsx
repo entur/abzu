@@ -104,6 +104,7 @@ export const GroupOfStopPlacesDialogs: React.FC<
 
       {/* Go Back Confirmation Dialog */}
       <ConfirmDialog
+        destructive
         open={confirmGoBackOpen}
         title={formatMessage({ id: "discard_changes_title" })}
         body={formatMessage({ id: "discard_changes_group_body" })}
@@ -115,6 +116,7 @@ export const GroupOfStopPlacesDialogs: React.FC<
 
       {/* Undo Confirmation Dialog */}
       <ConfirmDialog
+        destructive
         open={confirmUndoOpen}
         title={formatMessage({ id: "discard_changes_title" })}
         body={formatMessage({ id: "discard_changes_group_body" })}
@@ -126,6 +128,7 @@ export const GroupOfStopPlacesDialogs: React.FC<
 
       {/* Delete Confirmation Dialog */}
       <ConfirmDialog
+        destructive
         open={confirmDeleteDialogOpen}
         title={formatMessage({ id: "delete_group_title" })}
         body={formatMessage({ id: "delete_group_body" })}

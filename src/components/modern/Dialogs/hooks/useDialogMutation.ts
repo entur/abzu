@@ -32,6 +32,8 @@ interface DialogMutation {
  */
 export const useDialogMutation = (
   fallbackMessageId: string,
+  /** Turns a known rejection into its own message id; null falls back. */
+  describeError?: (error: unknown) => string | null,
 ): DialogMutation => {
   const [isRunning, setIsRunning] = useState(false);
   const [errorMessageId, setErrorMessageId] = useState<string | null>(null);
@@ -44,13 +46,16 @@ export const useDialogMutation = (
         await mutation();
         return true;
       } catch (error) {
-        setErrorMessageId(getMutationErrorMessageId(error, fallbackMessageId));
+        setErrorMessageId(
+          describeError?.(error) ??
+            getMutationErrorMessageId(error, fallbackMessageId),
+        );
         return false;
       } finally {
         setIsRunning(false);
       }
     },
-    [fallbackMessageId],
+    [fallbackMessageId, describeError],
   );
 
   const resetError = useCallback(() => setErrorMessageId(null), []);

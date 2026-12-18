@@ -12,18 +12,11 @@
  See the Licence for the specific language governing permissions and
  limitations under the Licence. */
 
-import CloseIcon from "@mui/icons-material/Close";
-import {
-  Box,
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  Typography,
-} from "@mui/material";
+import { Box, Dialog, DialogContent } from "@mui/material";
 import React from "react";
 import { useIntl } from "react-intl";
 import { ConfirmDialog } from "../ConfirmDialog";
+import { DialogHeader } from "../DialogHeader";
 import { AltNameForm } from "./components/AltNameForm";
 import { AltNamesList } from "./components/AltNamesList";
 import { useAltNamesState } from "./hooks/useAltNamesState";
@@ -57,18 +50,10 @@ export const AltNamesDialog: React.FC<AltNamesDialogProps> = ({
   return (
     <>
       <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
-        <DialogTitle sx={{ display: "flex", alignItems: "center", pr: 1 }}>
-          <Typography variant="h6" component="span" sx={{ flex: 1 }}>
-            {formatMessage({ id: "alternative_names" })}
-          </Typography>
-          <IconButton
-            aria-label={formatMessage({ id: "close" })}
-            onClick={handleClose}
-            size="small"
-          >
-            <CloseIcon />
-          </IconButton>
-        </DialogTitle>
+        <DialogHeader
+          title={formatMessage({ id: "alternative_names" })}
+          onClose={handleClose}
+        />
         <DialogContent>
           <Box sx={{ pt: 1 }}>
             {/* List of existing alternative names */}

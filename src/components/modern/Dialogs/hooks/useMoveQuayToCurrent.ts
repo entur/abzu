@@ -12,16 +12,14 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import { useEffect } from "react";
 import { UserActions } from "../../../../actions";
 import {
   getStopPlaceWithAll,
   moveQuaysToStop,
 } from "../../../../actions/TiamatActions.modern";
-import * as types from "../../../../actions/Types";
 import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
 import type { NeighbourStop } from "../../Map/markers/types";
-import { useDialogMutation } from "./useDialogMutation";
+import { useNotice } from "../../Shared/Notice";
 
 export interface MovingQuay {
   id: string;
@@ -37,8 +35,7 @@ interface MoveQuayToCurrent {
   stopHasBeenModified: boolean;
   /** Name of the quay's stop when this is its last quay (F-99), else null. */
   emptiedStopName: string | null;
-  isMoving: boolean;
-  errorMessageId: string | null;
+  /** Rejects when Tiamat refuses; the dialog shows the error. */
   confirm: () => Promise<void>;
   close: () => void;
 }
@@ -50,6 +47,7 @@ interface MoveQuayToCurrent {
  */
 export const useMoveQuayToCurrent = (): MoveQuayToCurrent => {
   const dispatch = useAppDispatch();
+  const showNotice = useNotice();
   const open = useAppSelector(
     (state) => !!(state as any).mapUtils?.moveQuayDialogOpen,
   );
@@ -73,30 +71,20 @@ export const useMoveQuayToCurrent = (): MoveQuayToCurrent => {
       (stop) => stop.id === movingQuay?.stopPlaceId,
     ),
   );
-  const { isRunning, errorMessageId, run, resetError } =
-    useDialogMutation("move_quay_failed");
-
-  useEffect(() => {
-    if (open) resetError();
-  }, [open, resetError]);
-
   const close = () => dispatch(UserActions.closeMoveQuayDialog());
 
   const confirm = async () => {
     if (!movingQuay || !currentStopId) return;
     const versionComment = `Flyttet ${movingQuay.id} til ${currentStopId}`;
-    const isMoved = await run(() =>
-      dispatch(
-        moveQuaysToStop(
-          currentStopId,
-          movingQuay.id,
-          versionComment,
-          versionComment,
-        ),
+    await dispatch(
+      moveQuaysToStop(
+        currentStopId,
+        movingQuay.id,
+        versionComment,
+        versionComment,
       ),
     );
-    if (!isMoved) return;
-    dispatch(UserActions.openSnackbar(types.SUCCESS));
+    showNotice({ messageId: "notice_moved", severity: "success" });
     close();
     dispatch(getStopPlaceWithAll(currentStopId));
   };
@@ -112,8 +100,6 @@ export const useMoveQuayToCurrent = (): MoveQuayToCurrent => {
     currentStopId,
     stopHasBeenModified,
     emptiedStopName,
-    isMoving: isRunning,
-    errorMessageId,
     confirm,
     close,
   };

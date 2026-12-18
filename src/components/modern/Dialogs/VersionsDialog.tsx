@@ -12,14 +12,11 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import CloseIcon from "@mui/icons-material/Close";
 import {
   Box,
   CircularProgress,
   Dialog,
   DialogContent,
-  DialogTitle,
-  IconButton,
   Table,
   TableBody,
   TableCell,
@@ -31,6 +28,7 @@ import {
 import React from "react";
 import { useIntl } from "react-intl";
 import { DialogErrorAlert } from "./DialogErrorAlert";
+import { DialogHeader } from "./DialogHeader";
 import { useLoadVersion } from "./hooks/useLoadVersion";
 
 interface Version {
@@ -84,18 +82,11 @@ export const VersionsDialog: React.FC<VersionsDialogProps> = ({
 
   return (
     <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
-      <DialogTitle sx={{ display: "flex", alignItems: "center", pr: 1 }}>
-        <Typography variant="h6" component="span" sx={{ flex: 1 }}>
-          {formatMessage({ id: "versions" })}
-        </Typography>
-        <IconButton
-          aria-label={formatMessage({ id: "close" })}
-          onClick={handleClose}
-          size="small"
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
+      <DialogHeader
+        title={formatMessage({ id: "versions" })}
+        onClose={handleClose}
+        busy={isLoading}
+      />
       <DialogContent sx={{ p: 0 }}>
         {errorMessageId && (
           <Box sx={{ px: 2, pb: 1.5 }}>

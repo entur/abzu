@@ -12,7 +12,8 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useNotice } from "../../../Shared/Notice";
 import { getMutationErrorMessageId } from "../../utils/mutationErrorMessage";
 import { useDelayedTagRemoval } from "./useDelayedTagRemoval";
 import { useTagSuggestions } from "./useTagSuggestions";
@@ -26,6 +27,8 @@ export interface Tag {
 }
 
 interface UseTagsDialogProps {
+  /** Whether the dialog is showing; a failure after it closed becomes a notice. */
+  open: boolean;
   idReference?: string;
   addTag: (idReference: string, name: string, comment: string) => Promise<any>;
   getTags: (idReference: string) => Promise<any>;
@@ -39,6 +42,7 @@ const toTagFailureMessageId = (error: unknown): string =>
   getMutationErrorMessageId(error, TAG_CHANGE_FAILED_MESSAGE_ID);
 
 export const useTagsDialog = ({
+  open,
   idReference,
   addTag,
   getTags,
@@ -46,6 +50,11 @@ export const useTagsDialog = ({
   findTagByName,
 }: UseTagsDialogProps) => {
   const [isLoading, setIsLoading] = useState(false);
+  const showNotice = useNotice();
+  const openRef = useRef(open);
+  useEffect(() => {
+    openRef.current = open;
+  }, [open]);
   /* Why the last add or remove failed; shown in the dialog (WB8). */
   const [errorMessageId, setErrorMessageId] = useState<string | null>(null);
   const [tagName, setTagName] = useState("");
@@ -104,12 +113,21 @@ export const useTagsDialog = ({
         await removeTag(name, idReference);
         await getTags(idReference);
       } catch (error) {
-        setErrorMessageId(toTagFailureMessageId(error));
+        /* A delayed removal can fail after the dialog has closed (F-59);
+           then only a notice can say so. */
+        if (openRef.current) {
+          setErrorMessageId(toTagFailureMessageId(error));
+        } else {
+          showNotice({
+            messageId: toTagFailureMessageId(error),
+            severity: "error",
+          });
+        }
       } finally {
         setIsLoading(false);
       }
     },
-    [idReference, removeTag, getTags],
+    [idReference, removeTag, getTags, showNotice],
   );
 
   const {

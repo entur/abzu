@@ -12,18 +12,11 @@
  * See the Licence for the specific language governing permissions and
  * limitations under the Licence. */
 
-import CancelIcon from "@mui/icons-material/Cancel";
 import DriveFileMoveIcon from "@mui/icons-material/DriveFileMove";
 import {
   Alert,
   Box,
-  Button,
   Checkbox,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   FormControlLabel,
   List,
   ListItem,
@@ -41,8 +34,7 @@ import {
   StopNameAndTypeFields,
   useHiddenStopTypes,
 } from "../Shared/StopNameAndType";
-import { DialogErrorAlert } from "./DialogErrorAlert";
-import { useDialogMutation } from "./hooks/useDialogMutation";
+import { ActionDialog } from "./ActionDialog";
 import { useMoveQuaysToNewStop } from "./hooks/useMoveQuaysToNewStop";
 
 interface SelectableQuay {
@@ -91,12 +83,6 @@ export const MoveQuayNewStopDialog = () => {
   const [newStopName, setNewStopName] = useState("");
   const [newStopType, setNewStopType] = useState("");
   const [newStopSubmode, setNewStopSubmode] = useState<string | null>(null);
-  const {
-    isRunning: isLoading,
-    errorMessageId,
-    run,
-    resetError,
-  } = useDialogMutation("move_quay_failed");
   const hiddenStopTypes = useHiddenStopTypes();
   const moveQuaysToNewStop = useMoveQuaysToNewStop();
 
@@ -108,7 +94,6 @@ export const MoveQuayNewStopDialog = () => {
       setNewStopName("");
       setNewStopType("");
       setNewStopSubmode(null);
-      resetError();
     }
   }, [open, movingQuay?.id]);
 
@@ -128,7 +113,6 @@ export const MoveQuayNewStopDialog = () => {
     savedQuayIds.every((id) => selectedQuayIds.includes(id));
 
   const enableConfirm =
-    !isLoading &&
     selectedQuayIds.length > 0 &&
     newStopName.trim().length > 0 &&
     isStopPlaceTypeValid(newStopType, hiddenStopTypes) &&
@@ -151,16 +135,14 @@ export const MoveQuayNewStopDialog = () => {
   const handleConfirm = async () => {
     if (selectedQuayIds.length === 0 || !currentStopId || !movingQuay) return;
 
-    const isMoved = await run(() =>
-      moveQuaysToNewStop({
-        quayIds: selectedQuayIds,
-        sourceStopId: movingQuay.stopPlaceId ?? currentStopId,
-        name: newStopName.trim(),
-        stopType: newStopType,
-        submode: newStopSubmode,
-      }),
-    );
-    if (isMoved) handleClose();
+    await moveQuaysToNewStop({
+      quayIds: selectedQuayIds,
+      sourceStopId: movingQuay.stopPlaceId ?? currentStopId,
+      name: newStopName.trim(),
+      stopType: newStopType,
+      submode: newStopSubmode,
+    });
+    handleClose();
   };
 
   if (!movingQuay) return null;
@@ -171,120 +153,103 @@ export const MoveQuayNewStopDialog = () => {
       : "move_quay_new_stop_consequence";
 
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
-      <DialogTitle>
-        {formatMessage({ id: "move_quay_new_stop_title" })}
-      </DialogTitle>
-      <DialogContent>
-        <Typography variant="body2" sx={{ mb: 1.5, fontWeight: 600 }}>
-          {selectedQuayIds.length} {formatMessage({ id: consequenceKey })}
-        </Typography>
+    <ActionDialog
+      open={open}
+      title={formatMessage({ id: "move_quay_new_stop_title" })}
+      onClose={handleClose}
+      confirmLabel={formatMessage({ id: "confirm" })}
+      confirmIcon={<DriveFileMoveIcon />}
+      onConfirm={handleConfirm}
+      confirmDisabled={!enableConfirm}
+      failureMessageId="move_quay_failed"
+      destructive
+    >
+      <Typography variant="body2" sx={{ mb: 1.5, fontWeight: 600 }}>
+        {selectedQuayIds.length} {formatMessage({ id: consequenceKey })}
+      </Typography>
 
-        <List
-          dense
-          sx={{ border: 1, borderColor: "divider", borderRadius: 1, mb: 1.5 }}
-        >
-          {allQuays.map((quay) => {
-            const label = quay.publicCode
-              ? `${quay.id} (${quay.publicCode})`
-              : quay.id;
-            return (
-              <ListItem key={quay.id} sx={{ py: 0.25 }}>
-                <FormControlLabel
-                  sx={{ width: "100%", mx: 0 }}
-                  control={
-                    <Checkbox
-                      checked={selectedQuayIds.includes(quay.id)}
-                      onChange={() => handleToggleQuay(quay.id)}
-                      size="small"
-                      sx={{ py: 0.5 }}
-                    />
-                  }
-                  label={
-                    <ListItemText
-                      primary={label}
-                      slotProps={{ primary: { variant: "body2" } }}
-                    />
-                  }
-                />
-              </ListItem>
-            );
-          })}
-        </List>
-
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mb: 1.5 }}>
-          <StopNameAndTypeFields
-            name={newStopName}
-            stopType={newStopType}
-            submode={newStopSubmode}
-            onNameChange={setNewStopName}
-            onModalityChange={(stopType, submode) => {
-              setNewStopType(stopType);
-              setNewStopSubmode(submode);
-            }}
-            allowance={allowance}
-          />
-        </Box>
-
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-          <Typography variant="body2" sx={{ color: "text.secondary" }}>
-            {formatMessage({ id: "move_quay_new_stop_info" })}
-          </Typography>
-
-          {isEmptyingStop && (
-            <Alert severity="warning">
-              {formatMessage(
-                { id: "move_quay_last_quay_warning" },
-                { name: currentStop?.name ?? currentStopId },
-              )}
-            </Alert>
-          )}
-
-          {stopHasBeenModified && (
-            <>
-              <Alert severity="warning">
-                {formatMessage({ id: "merge_stop_warning" })}
-              </Alert>
+      <List
+        dense
+        sx={{ border: 1, borderColor: "divider", borderRadius: 1, mb: 1.5 }}
+      >
+        {allQuays.map((quay) => {
+          const label = quay.publicCode
+            ? `${quay.id} (${quay.publicCode})`
+            : quay.id;
+          return (
+            <ListItem key={quay.id} sx={{ py: 0.25 }}>
               <FormControlLabel
+                sx={{ width: "100%", mx: 0 }}
                 control={
                   <Checkbox
-                    checked={changesUnderstood}
-                    onChange={(_, checked) => setChangesUnderstood(checked)}
+                    checked={selectedQuayIds.includes(quay.id)}
+                    onChange={() => handleToggleQuay(quay.id)}
                     size="small"
+                    sx={{ py: 0.5 }}
                   />
                 }
                 label={
-                  <Typography variant="body2">
-                    {formatMessage({ id: "accept_changes" })}
-                  </Typography>
+                  <ListItemText
+                    primary={label}
+                    slotProps={{ primary: { variant: "body2" } }}
+                  />
                 }
               />
-            </>
-          )}
-        </Box>
-        <DialogErrorAlert messageId={errorMessageId} />
-      </DialogContent>
-      <DialogActions>
-        <Button
-          variant="outlined"
-          color="secondary"
-          startIcon={<CancelIcon />}
-          onClick={handleClose}
-        >
-          {formatMessage({ id: "cancel" })}
-        </Button>
-        <Button
-          variant="contained"
-          color="primary"
-          startIcon={
-            isLoading ? <CircularProgress size={16} /> : <DriveFileMoveIcon />
-          }
-          onClick={handleConfirm}
-          disabled={!enableConfirm}
-        >
-          {formatMessage({ id: "confirm" })}
-        </Button>
-      </DialogActions>
-    </Dialog>
+            </ListItem>
+          );
+        })}
+      </List>
+
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mb: 1.5 }}>
+        <StopNameAndTypeFields
+          name={newStopName}
+          stopType={newStopType}
+          submode={newStopSubmode}
+          onNameChange={setNewStopName}
+          onModalityChange={(stopType, submode) => {
+            setNewStopType(stopType);
+            setNewStopSubmode(submode);
+          }}
+          allowance={allowance}
+        />
+      </Box>
+
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+        <Typography variant="body2" sx={{ color: "text.secondary" }}>
+          {formatMessage({ id: "move_quay_new_stop_info" })}
+        </Typography>
+
+        {isEmptyingStop && (
+          <Alert severity="warning">
+            {formatMessage(
+              { id: "move_quay_last_quay_warning" },
+              { name: currentStop?.name ?? currentStopId },
+            )}
+          </Alert>
+        )}
+
+        {stopHasBeenModified && (
+          <>
+            <Alert severity="warning">
+              {formatMessage({ id: "merge_stop_warning" })}
+            </Alert>
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={changesUnderstood}
+                  onChange={(_, checked) => setChangesUnderstood(checked)}
+                  size="small"
+                />
+              }
+              label={
+                <Typography variant="body2">
+                  {formatMessage({ id: "accept_changes" })}
+                </Typography>
+              }
+            />
+          </>
+        )}
+      </Box>
+    </ActionDialog>
   );
 };

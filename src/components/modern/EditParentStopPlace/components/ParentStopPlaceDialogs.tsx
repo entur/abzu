@@ -173,6 +173,7 @@ export const ParentStopPlaceDialogs: React.FC<ParentStopPlaceDialogsProps> = ({
 
       {/* Go Back Confirmation Dialog */}
       <ConfirmDialog
+        destructive
         open={confirmGoBackOpen}
         title={formatMessage({ id: "discard_changes_title" })}
         body={formatMessage({ id: "discard_changes_body" })}
@@ -184,6 +185,7 @@ export const ParentStopPlaceDialogs: React.FC<ParentStopPlaceDialogsProps> = ({
 
       {/* Undo Confirmation Dialog */}
       <ConfirmDialog
+        destructive
         open={confirmUndoOpen}
         title={formatMessage({ id: "discard_changes_title" })}
         body={formatMessage({ id: "discard_changes_body" })}

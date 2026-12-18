@@ -40,6 +40,7 @@ export const UnsavedChangesGuard = ({ children }: UnsavedChangesGuardProps) => {
     <UnsavedChangesGuardContext.Provider value={confirmLeave}>
       {children}
       <ConfirmDialog
+        destructive
         open={pendingEditor !== null}
         title={formatMessage({ id: "discard_changes_title" })}
         body={formatMessage({ id: bodyKey })}

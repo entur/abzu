@@ -125,24 +125,6 @@ export const fareZoneLoadingContainer: SxProps<Theme> = {
 };
 
 // ============================================================================
-// Dialog Styles
-// ============================================================================
-
-export const dialogTitleContainer: SxProps<Theme> = {
-  display: "flex",
-  alignItems: "center",
-  pr: 1,
-};
-
-export const dialogTitleText: SxProps<Theme> = {
-  flex: 1,
-};
-
-export const dialogCloseButton = (theme: Theme): SxProps<Theme> => ({
-  color: theme.palette.text.secondary,
-});
-
-// ============================================================================
 // Header Styles
 // ============================================================================
 

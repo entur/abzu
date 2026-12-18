@@ -12,22 +12,21 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import CloseIcon from "@mui/icons-material/Close";
 import {
   Alert,
   Box,
   CircularProgress,
   Dialog,
   DialogContent,
-  DialogTitle,
-  IconButton,
-  Typography,
 } from "@mui/material";
 import React from "react";
 import { useIntl } from "react-intl";
 import { AddTagForm, TagsList } from "./TagsDialog/components";
 import { DialogErrorAlert } from "./DialogErrorAlert";
+import { DialogHeader } from "./DialogHeader";
 import { Tag, useTagsDialog } from "./TagsDialog/hooks/useTagsDialog";
+
+const TITLE_SPINNER_SIZE = 20;
 
 export interface TagsDialogProps {
   open: boolean;
@@ -74,6 +73,7 @@ export const TagsDialog: React.FC<TagsDialogProps> = ({
     undoRemoval,
     flushRemoval,
   } = useTagsDialog({
+    open,
     idReference,
     addTag,
     getTags,
@@ -89,19 +89,18 @@ export const TagsDialog: React.FC<TagsDialogProps> = ({
 
   return (
     <Dialog open={open} onClose={closeDialog} maxWidth="md" fullWidth>
-      <DialogTitle sx={{ display: "flex", alignItems: "center", pr: 1 }}>
-        <Typography variant="h6" component="span" sx={{ flex: 1 }}>
-          {formatMessage({ id: "tags" })}
-        </Typography>
-        {isLoading && <CircularProgress size={24} sx={{ mr: 1 }} />}
-        <IconButton
-          aria-label={formatMessage({ id: "close" })}
-          onClick={closeDialog}
-          size="small"
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
+      <DialogHeader
+        title={
+          <Box
+            component="span"
+            sx={{ display: "inline-flex", alignItems: "center", gap: 1 }}
+          >
+            {formatMessage({ id: "tags" })}
+            {isLoading && <CircularProgress size={TITLE_SPINNER_SIZE} />}
+          </Box>
+        }
+        onClose={closeDialog}
+      />
       <DialogContent>
         <Box sx={{ pt: 1 }}>
           {/* Tags are a separate Tiamat entity written by their own mutations, so

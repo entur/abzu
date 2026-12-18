@@ -12,16 +12,9 @@
  See the Licence for the specific language governing permissions and
  limitations under the Licence. */
 
-import CloseIcon from "@mui/icons-material/Close";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  useMediaQuery,
-  useTheme,
-} from "@mui/material";
+import { Dialog, DialogContent, useMediaQuery, useTheme } from "@mui/material";
 import { useIntl } from "react-intl";
+import { DialogHeader } from "../../Dialogs/DialogHeader";
 import { ParentStopPlaceChildrenProps } from "../types";
 import { ParentStopPlaceChildren } from "./ParentStopPlaceChildren";
 
@@ -58,24 +51,10 @@ export const ChildrenDialog: React.FC<ChildrenDialogProps> = ({
       fullWidth
       fullScreen={isMobile}
     >
-      <DialogTitle
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          pr: 1,
-        }}
-      >
-        {formatMessage({ id: "children" })}
-        <IconButton
-          edge="end"
-          onClick={onClose}
-          aria-label={formatMessage({ id: "close" })}
-          size="small"
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
+      <DialogHeader
+        title={formatMessage({ id: "children" })}
+        onClose={onClose}
+      />
       <DialogContent sx={{ p: 0 }}>
         <ParentStopPlaceChildren
           children={children}

@@ -94,6 +94,7 @@ export const StopPlaceDialogs: React.FC<StopPlaceDialogsProps> = ({
 
       {/* 2. Go Back Confirmation */}
       <ConfirmDialog
+        destructive
         open={confirmGoBackOpen}
         title={formatMessage({ id: "discard_changes_title" })}
         body={formatMessage({ id: "discard_changes_body" })}
@@ -105,6 +106,7 @@ export const StopPlaceDialogs: React.FC<StopPlaceDialogsProps> = ({
 
       {/* 3. Undo Confirmation */}
       <ConfirmDialog
+        destructive
         open={confirmUndoOpen}
         title={formatMessage({ id: "discard_changes_title" })}
         body={formatMessage({ id: "discard_changes_body" })}
@@ -129,6 +131,7 @@ export const StopPlaceDialogs: React.FC<StopPlaceDialogsProps> = ({
 
       {/* 5. Delete Quay Confirmation */}
       <ConfirmDialog
+        destructive
         open={deleteQuayDialogOpen}
         title={formatMessage({ id: "delete_quay" })}
         body={formatMessage({ id: "delete_quay_confirm" })}
@@ -145,6 +148,7 @@ export const StopPlaceDialogs: React.FC<StopPlaceDialogsProps> = ({
 
       {/* 6. Delete Parking Confirmation */}
       <ConfirmDialog
+        destructive
         open={deleteParkingDialogOpen}
         title={formatMessage({ id: "delete_parking" })}
         body={formatMessage({ id: "delete_parking_confirm" })}

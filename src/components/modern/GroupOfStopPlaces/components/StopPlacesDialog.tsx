@@ -12,16 +12,9 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import CloseIcon from "@mui/icons-material/Close";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  useMediaQuery,
-  useTheme,
-} from "@mui/material";
+import { Dialog, DialogContent, useMediaQuery, useTheme } from "@mui/material";
 import { useIntl } from "react-intl";
+import { DialogHeader } from "../../Dialogs/DialogHeader";
 import { GroupOfStopPlacesListProps } from "../types";
 import { GroupOfStopPlacesList } from "./GroupOfStopPlacesList";
 
@@ -53,24 +46,10 @@ export const StopPlacesDialog: React.FC<StopPlacesDialogProps> = ({
       fullWidth
       fullScreen={isMobile}
     >
-      <DialogTitle
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          pr: 1,
-        }}
-      >
-        {formatMessage({ id: "stop_places" })}
-        <IconButton
-          edge="end"
-          onClick={onClose}
-          aria-label={formatMessage({ id: "close" })}
-          size="small"
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
+      <DialogHeader
+        title={formatMessage({ id: "stop_places" })}
+        onClose={onClose}
+      />
       <DialogContent sx={{ p: 0 }}>
         <GroupOfStopPlacesList
           stopPlaces={stopPlaces}

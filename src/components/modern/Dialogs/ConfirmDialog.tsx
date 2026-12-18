@@ -12,27 +12,14 @@
  See the Licence for the specific language governing permissions and
  limitations under the Licence. */
 
-import CloseIcon from "@mui/icons-material/Close";
-import {
-  Button,
-  CircularProgress,
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  Typography,
-} from "@mui/material";
-import { useEffect } from "react";
-import { useIntl } from "react-intl";
+import { Typography } from "@mui/material";
 import { ConfirmDialogProps } from "../GroupOfStopPlaces";
-import { DialogErrorAlert } from "./DialogErrorAlert";
-import { useDialogMutation } from "./hooks/useDialogMutation";
-
-const DEFAULT_FAILURE_MESSAGE_ID = "action_failed";
+import { ActionDialog } from "./ActionDialog";
 
 /**
- * Modern confirmation dialog component with X close button
- * Follows the established modern UI pattern
+ * A question with one answer: the body, optional extra content, then Cancel
+ * and the confirm. Built on ActionDialog, so a failing confirm shows inline
+ * and the dialog can't be closed while it runs.
  */
 export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   open,
@@ -43,68 +30,22 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   onConfirm,
   onClose,
   additionalContent,
-  failureMessageId = DEFAULT_FAILURE_MESSAGE_ID,
-}) => {
-  const { formatMessage } = useIntl();
-  const { isRunning, errorMessageId, run, resetError } =
-    useDialogMutation(failureMessageId);
-
-  useEffect(() => {
-    if (open) resetError();
-  }, [open, resetError]);
-
-  // A synchronous onConfirm resolves at once, so plain confirms work as before.
-  const handleConfirm = () => run(async () => onConfirm());
-
-  return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          pr: 1,
-        }}
-      >
-        <Typography variant="h6" component="span" sx={{ flex: 1 }}>
-          {title}
-        </Typography>
-        <IconButton
-          aria-label={formatMessage({ id: "close" })}
-          onClick={onClose}
-          size="small"
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
-      <DialogContent>
-        <Typography variant="body1" sx={{ mb: additionalContent ? 2 : 3 }}>
-          {body}
-        </Typography>
-        {additionalContent}
-        <DialogErrorAlert messageId={errorMessageId} />
-        <div
-          style={{
-            display: "flex",
-            gap: "8px",
-            justifyContent: "flex-end",
-          }}
-        >
-          {cancelText && (
-            <Button variant="outlined" onClick={onClose} color="secondary">
-              {cancelText}
-            </Button>
-          )}
-          <Button
-            variant="contained"
-            onClick={handleConfirm}
-            disabled={isRunning}
-            startIcon={isRunning ? <CircularProgress size={16} /> : null}
-          >
-            {confirmText}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-};
+  failureMessageId,
+  destructive = false,
+}) => (
+  <ActionDialog
+    open={open}
+    title={title}
+    onClose={onClose}
+    confirmLabel={confirmText}
+    onConfirm={onConfirm}
+    cancelLabel={cancelText ?? null}
+    destructive={destructive}
+    failureMessageId={failureMessageId}
+  >
+    <Typography variant="body1" sx={{ mb: additionalContent ? 2 : 1 }}>
+      {body}
+    </Typography>
+    {additionalContent}
+  </ActionDialog>
+);

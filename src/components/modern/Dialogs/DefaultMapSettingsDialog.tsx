@@ -12,24 +12,12 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import { Close as CloseIcon } from "@mui/icons-material";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  Typography,
-  useTheme,
-} from "@mui/material";
+import { Dialog, DialogContent, Typography } from "@mui/material";
 import React from "react";
 import { useIntl } from "react-intl";
 import { InitialMapSettingsForm } from "../Header/components";
 import "../modern.css";
-import {
-  dialogCloseButton,
-  dialogTitleContainer,
-  dialogTitleText,
-} from "../styles";
+import { DialogHeader } from "./DialogHeader";
 
 interface DefaultMapSettingsDialogProps {
   open: boolean;
@@ -40,24 +28,16 @@ export const DefaultMapSettingsDialog: React.FC<
   DefaultMapSettingsDialogProps
 > = ({ open, onClose }) => {
   const { formatMessage } = useIntl();
-  const theme = useTheme();
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle sx={dialogTitleContainer}>
-        <Typography variant="h6" component="span" sx={dialogTitleText}>
-          {formatMessage({ id: "default_map_location" }) ||
-            "Default map location"}
-        </Typography>
-        <IconButton
-          aria-label={formatMessage({ id: "close" })}
-          onClick={onClose}
-          size="small"
-          sx={dialogCloseButton(theme)}
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
+      <DialogHeader
+        title={
+          formatMessage({ id: "default_map_location" }) ||
+          "Default map location"
+        }
+        onClose={onClose}
+      />
       <DialogContent>
         <Typography variant="body2" sx={{ color: "text.secondary", mb: 2 }}>
           {formatMessage({ id: "default_map_settings_description" }) ||

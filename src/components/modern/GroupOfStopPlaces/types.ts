@@ -145,6 +145,8 @@ export interface ConfirmDialogProps {
   additionalContent?: React.ReactNode;
   /** Shown when `onConfirm` rejects; defaults to a generic message. */
   failureMessageId?: string;
+  /** Irreversible: the confirm button is red (D1). */
+  destructive?: boolean;
 }
 
 export interface SaveGroupDialogProps {

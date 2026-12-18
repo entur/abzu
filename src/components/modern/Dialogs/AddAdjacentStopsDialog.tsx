@@ -12,15 +12,11 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import CloseIcon from "@mui/icons-material/Close";
 import {
   Box,
-  Button,
   Dialog,
   DialogContent,
-  DialogTitle,
   FormControlLabel,
-  IconButton,
   Radio,
   RadioGroup,
   Typography,
@@ -32,6 +28,8 @@ import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import HasExpiredInfo from "../../MainPage/HasExpiredInfo";
 import ModalityIconImg from "../../MainPage/ModalityIconImg";
 import { AdjacentFromSelect } from "./AdjacentFromSelect";
+import { DialogActionsRow } from "./DialogActionsRow";
+import { DialogHeader } from "./DialogHeader";
 
 interface ChildStop {
   id: string;
@@ -118,18 +116,10 @@ export const AddAdjacentStopsDialog: React.FC = () => {
 
   return (
     <Dialog open={!!open} onClose={handleClose} maxWidth="sm" fullWidth>
-      <DialogTitle sx={{ display: "flex", alignItems: "center", pr: 1 }}>
-        <Typography variant="h6" component="span" sx={{ flex: 1 }}>
-          {formatMessage({ id: "connect_to_adjacent_stop_title" })}
-        </Typography>
-        <IconButton
-          aria-label={formatMessage({ id: "close" })}
-          onClick={handleClose}
-          size="small"
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
+      <DialogHeader
+        title={formatMessage({ id: "connect_to_adjacent_stop_title" })}
+        onClose={handleClose}
+      />
       <DialogContent>
         <Box sx={{ pt: 1 }}>
           {isChoosingFrom && (
@@ -229,22 +219,12 @@ export const AddAdjacentStopsDialog: React.FC = () => {
             </>
           )}
 
-          <Box
-            sx={{ display: "flex", gap: 1, justifyContent: "flex-end", mt: 2 }}
-          >
-            <Button variant="outlined" onClick={handleClose}>
-              {formatMessage({ id: "cancel" })}
-            </Button>
-            {filteredChildren.length > 0 && (
-              <Button
-                variant="contained"
-                onClick={handleConfirm}
-                disabled={selectedStopPlace === "NONE"}
-              >
-                {formatMessage({ id: "confirm" })}
-              </Button>
-            )}
-          </Box>
+          <DialogActionsRow
+            onCancel={handleClose}
+            onConfirm={filteredChildren.length > 0 ? handleConfirm : undefined}
+            confirmLabel={formatMessage({ id: "confirm" })}
+            confirmDisabled={selectedStopPlace === "NONE"}
+          />
         </Box>
       </DialogContent>
     </Dialog>
