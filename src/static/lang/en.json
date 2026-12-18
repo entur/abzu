@@ -469,6 +469,7 @@
   "move_quay_new_stop_title": "Create new stop with existing quays",
   "move_quay_title": "You are about to move a quay to current stop place",
   "move_quay_to_current": "Move to current",
+  "move_quays_new_stop_naming_failed": "The quays were moved, but the new stop place's name and type weren't saved. Set them here and save.",
   "move_quays_to_new_stop": "Move quay to new stop place",
   "multimodal": "Multimodal",
   "multimodal_child_pending_detach": "detached when you save",

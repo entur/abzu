@@ -469,6 +469,7 @@
   "move_quay_new_stop_title": "Créer un nouveau point d'arrêt avec des quais existants",
   "move_quay_title": "Vous vous apprêtez à déplacer un quai vers le point d'arrêt courant.",
   "move_quay_to_current": "Déplacer vers le point d'arrêt courant",
+  "move_quays_new_stop_naming_failed": "Les quais ont été déplacés, mais le nom et le type du nouvel arrêt n'ont pas été enregistrés. Définissez-les ici et enregistrez.",
   "move_quays_to_new_stop": "Déplacer le quai vers un nouveau point d'arrêt",
   "multimodal": "Multimodal",
   "multimodal_child_pending_detach": "détaché à l'enregistrement",

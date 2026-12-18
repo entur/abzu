@@ -469,6 +469,7 @@
   "move_quay_new_stop_title": "Opprett nytt stopp med eksisterende quayer",
   "move_quay_title": "Du flytter en quay",
   "move_quay_to_current": "Flytt til gjeldende",
+  "move_quays_new_stop_naming_failed": "Kaiene ble flyttet, men navnet og typen til det nye stoppestedet ble ikke lagret. Sett dem her og lagre.",
   "move_quays_to_new_stop": "Flytt quay til nytt stoppested",
   "multimodal": "Multimodalt",
   "multimodal_child_pending_detach": "kobles fra når du lagrer",

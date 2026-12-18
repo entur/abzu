@@ -23,6 +23,9 @@ import stopTypes from "../../../../models/stopTypes";
 import formatHelpers from "../../../../modelUtils/mapToClient";
 import AppRoutes from "../../../../routes";
 import { useAppDispatch } from "../../../../store/hooks";
+import { useMapNotice } from "../../Map/notices/useMapNotice";
+
+const NAMING_FAILED_MESSAGE_ID = "move_quays_new_stop_naming_failed";
 
 export interface MoveQuaysToNewStopInput {
   quayIds: string[];
@@ -43,11 +46,13 @@ export type MoveQuaysToNewStopHandler = (
  * returned stop is saved once more with them, through the same mapping as a
  * normal editor save. The new stop is then opened, freshly loaded.
  *
- * If naming fails the new stop still exists, so it is opened anyway: the
- * editor's required-field rules then ask for the missing name and type.
+ * If naming fails the new stop still exists, so it is opened anyway, with a
+ * notice that its name and type weren't saved (WB7); the editor's
+ * required-field rules then ask for them.
  */
 export const useMoveQuaysToNewStop = (): MoveQuaysToNewStopHandler => {
   const dispatch = useAppDispatch();
+  const showNotice = useMapNotice();
 
   return useCallback(
     async ({ quayIds, sourceStopId, name, stopType, submode }) => {
@@ -79,12 +84,12 @@ export const useMoveQuaysToNewStop = (): MoveQuaysToNewStopHandler => {
         saveStopPlaceBasedOnType(namedStop, { comment: versionComment }),
       )
         .then(() => dispatch(UserActions.openSnackbar(types.SUCCESS)))
-        .catch(() => undefined);
+        .catch(() => showNotice(NAMING_FAILED_MESSAGE_ID));
 
       dispatch(
         UserActions.navigateTo(`/${AppRoutes.STOP_PLACE}/`, movedStop.id),
       );
     },
-    [dispatch],
+    [dispatch, showNotice],
   );
 };

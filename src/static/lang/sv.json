@@ -470,6 +470,7 @@
   "move_quay_new_stop_title": "Skapa ny hållplats med existerande quays",
   "move_quay_title": "Du flyttar en quay",
   "move_quay_to_current": "Flytta till gällande",
+  "move_quays_new_stop_naming_failed": "Plattformarna flyttades, men den nya hållplatsens namn och typ sparades inte. Ange dem här och spara.",
   "move_quays_to_new_stop": "Flytta quay till ny hållplats",
   "multimodal": "Multimodalt",
   "multimodal_child_pending_detach": "kopplas loss när du sparar",

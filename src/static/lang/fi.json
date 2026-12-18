@@ -469,6 +469,7 @@
   "move_quay_new_stop_title": "Luo uusi pysäkkialue olemassa olevilla laitureilla",
   "move_quay_title": "Olet siirtämässä laituria nykyiseen pysäkkialueeseen",
   "move_quay_to_current": "Siirrä nykyiseen",
+  "move_quays_new_stop_naming_failed": "Laiturit siirrettiin, mutta uuden pysäkin nimeä ja tyyppiä ei tallennettu. Aseta ne tässä ja tallenna.",
   "move_quays_to_new_stop": "Siirrä laituri uuteen pysäkkialueeseen",
   "multimodal": "Monimuotoinen",
   "multimodal_child_pending_detach": "irrotetaan, kun tallennat",
