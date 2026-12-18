@@ -13,16 +13,23 @@ See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
 import { useCallback, useEffect, useState } from "react";
+import { Helmet } from "react-helmet";
+import { useIntl } from "react-intl";
 import { useParams } from "react-router-dom";
 import { StopPlacesGroupActions, UserActions } from "../../actions/";
 import { getGroupOfStopPlacesById } from "../../actions/TiamatActions.modern";
 import { wasGroupJustPrefetched } from "../../components/modern/Shared/Membership/groupPrefetch";
-import GroupErrorDialog from "../../components/Dialogs/GroupErrorDialog";
-import Loader from "../../components/Dialogs/Loader";
 import { EditGroupOfStopPlaces } from "../../components/modern/GroupOfStopPlaces";
+import { LoadingDialog } from "../../components/modern/Shared";
+import { LoadErrorDialog } from "../../components/modern/Shared/LoadErrorDialog";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 
 type ErrorType = "NOT_FOUND" | "SERVER_ERROR";
+
+const ERROR_MESSAGE_IDS: Record<ErrorType, string> = {
+  NOT_FOUND: "group_not_found",
+  SERVER_ERROR: "error_unable_to_load_stop",
+};
 
 interface ErrorDialog {
   open: boolean;
@@ -35,6 +42,7 @@ interface ErrorDialog {
  */
 const GroupOfStopPlaces: React.FC = () => {
   const dispatch = useAppDispatch();
+  const { formatMessage } = useIntl();
   const [isLoadingGroup, setIsLoadingGroup] = useState(false);
   const [errorDialog, setErrorDialog] = useState<ErrorDialog>({
     open: false,
@@ -47,6 +55,10 @@ const GroupOfStopPlaces: React.FC = () => {
   );
   const sourceForNewGroup = useAppSelector(
     (state) => state.stopPlacesGroup.sourceForNewGroup,
+  );
+  const groupName = useAppSelector(
+    (state) =>
+      (state.stopPlacesGroup as any).current?.name as string | undefined,
   );
 
   const handleErrorDialogClose = () => {
@@ -105,19 +117,23 @@ const GroupOfStopPlaces: React.FC = () => {
     }
   }, [groupId, handleNewGroupOfStopPlace, handleFetchGroup]); // Re-fetch when groupId changes
 
+  const pageTitle =
+    groupId === "new" ? formatMessage({ id: "new_group" }) : groupName;
+
+  /* The same loading and error dialogs as the stop place route (C1), and
+     the group's name in the browser tab. */
   return (
     <div>
-      {isLoadingGroup || errorDialog.open ? (
-        <Loader />
-      ) : (
-        <EditGroupOfStopPlaces />
-      )}
-      {isFetchingMember && <Loader />}
-
-      <GroupErrorDialog
+      {pageTitle && <Helmet title={pageTitle} />}
+      {!isLoadingGroup && !errorDialog.open && <EditGroupOfStopPlaces />}
+      <LoadingDialog
+        open={isLoadingGroup || !!isFetchingMember}
+        message={formatMessage({ id: "loading" })}
+      />
+      <LoadErrorDialog
         open={errorDialog.open}
-        errorType={errorDialog.type}
-        handleOK={handleErrorDialogClose}
+        message={formatMessage({ id: ERROR_MESSAGE_IDS[errorDialog.type] })}
+        onClose={handleErrorDialogClose}
       />
     </div>
   );

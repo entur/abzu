@@ -12,7 +12,6 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import { Button, Dialog, DialogActions, DialogContent } from "@mui/material";
 import { createSelector } from "@reduxjs/toolkit";
 import { useCallback, useEffect, useState } from "react";
 import { Helmet } from "react-helmet";
@@ -23,6 +22,7 @@ import { getStopPlaceWithAll } from "../../actions/TiamatActions.modern";
 import { EditParentStopPlace } from "../../components/modern/EditParentStopPlace";
 import { EditStopPage } from "../../components/modern/EditStopPage";
 import { LoadingDialog } from "../../components/modern/Shared";
+import { LoadErrorDialog } from "../../components/modern/Shared/LoadErrorDialog";
 import { LoadTimerBadge } from "../../components/modern/Shared/LoadTimerBadge";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { RootState } from "../../store/store";
@@ -116,27 +116,15 @@ export const StopPlace = () => {
         open={isLoading}
         message={formatMessage({ id: "loading" })}
       />
-      <Dialog
+      <LoadErrorDialog
         open={error.showErrorDialog}
-        onClose={() =>
-          setError((prev) => ({ ...prev, showErrorDialog: false }))
-        }
-      >
-        <DialogContent>
-          {error.resourceNotFound
+        message={
+          error.resourceNotFound
             ? formatMessage({ id: "error_stopPlace_404" }) + stopId
-            : formatMessage({ id: "error_unable_to_load_stop" })}
-        </DialogContent>
-        <DialogActions>
-          <Button
-            variant="text"
-            onClick={handleCloseErrorDialog}
-            color="secondary"
-          >
-            {formatMessage({ id: "cancel" })}
-          </Button>
-        </DialogActions>
-      </Dialog>
+            : formatMessage({ id: "error_unable_to_load_stop" })
+        }
+        onClose={handleCloseErrorDialog}
+      />
       {stopPlace &&
         !stopPlaceLoading &&
         (stopPlace.isParent ? <EditParentStopPlace /> : <EditStopPage />)}
