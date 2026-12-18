@@ -21,8 +21,9 @@ import {
   keepNewMembers,
   MemberLookupData,
 } from "../components/modern/GroupOfStopPlaces/utils/keepNewMembers";
+import Routes from "../routes";
 import type { AppDispatch, RootState } from "../store/store";
-import { createThunk } from "./index";
+import { createThunk, UserActions } from "./index";
 import { getAddStopPlaceInfo } from "./TiamatActions.modern";
 import * as types from "./Types";
 
@@ -63,4 +64,17 @@ export const addMembersToGroup =
         dispatch(createThunk(types.DISCARDED_GOS_CHANGES, null));
       }
     }
+  };
+
+/**
+ * Starts a new group from one stop: records the stop and opens /group/new.
+ * The group container then creates the draft, once. The classic
+ * useStopPlaceIdForNewGroup also created it here, so the stop was looked up
+ * twice (WB9).
+ */
+export const startNewGroupFrom =
+  (stopPlaceId: string) =>
+  (dispatch: AppDispatch): void => {
+    dispatch(createThunk(types.CREATED_NEW_GROUP_OF_STOP_PLACES, stopPlaceId));
+    dispatch(UserActions.navigateTo(`/${Routes.GROUP_OF_STOP_PLACE}/`, "new"));
   };

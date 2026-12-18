@@ -21,8 +21,10 @@ import LinkOffIcon from "@mui/icons-material/LinkOff";
 import { Box, Button, Divider } from "@mui/material";
 import { useIntl } from "react-intl";
 import { StopPlacesGroupActions, UserActions } from "../../../../actions";
+import { startNewGroupFrom } from "../../../../actions/StopPlacesGroupActions.modern";
 import { useConfig } from "../../../../config/ConfigContext";
 import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
+import { useConfirmLeave } from "../../Shared/UnsavedChangesGuard";
 import { useCanEditOnMap } from "../hooks/useCanEditOnMap";
 import { useIsEditingGroup } from "../hooks/useIsEditingGroup";
 import { MarkerPopup } from "./MarkerPopup";
@@ -58,6 +60,7 @@ export const StopPlacePopup = ({
 }: StopPlacePopupProps) => {
   const { formatMessage } = useIntl();
   const dispatch = useAppDispatch();
+  const confirmLeave = useConfirmLeave();
 
   const { modalityConfig } = useConfig();
   const groupCurrent = useAppSelector(
@@ -111,14 +114,18 @@ export const StopPlacePopup = ({
     showConnectAdjacent ||
     showRemoveFromGroup;
 
+  /* Both replace the open editor, so they ask about unsaved changes before
+     doing anything (WB4). */
   const handleCreateGroup = () => {
     onClose();
-    dispatch(StopPlacesGroupActions.useStopPlaceIdForNewGroup(stopPlace.id));
+    confirmLeave(() => dispatch(startNewGroupFrom(stopPlace.id)));
   };
 
   const handleCreateMultimodal = () => {
     onClose();
-    dispatch(UserActions.createMultimodalWith(stopPlace.id, true));
+    confirmLeave(() =>
+      dispatch(UserActions.createMultimodalWith(stopPlace.id, true)),
+    );
   };
 
   const handleAdjustCentroid = () => {
