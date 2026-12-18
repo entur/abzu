@@ -12,8 +12,8 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
+import { replaceTo } from "../../../../../actions/NavigationActions.modern";
 import { useCallback } from "react";
-import { UserActions } from "../../../../../actions";
 import {
   addToMultiModalStopPlace,
   createParentStopPlace,
@@ -117,7 +117,8 @@ export const useParentStopPlaceSave = (
       if (!id) throw MutationErrorCodes.ERROR_STOP_PLACE;
       onCloseSaveDialog();
       showNotice({ messageId: "notice_saved", severity: "success" });
-      dispatch(UserActions.navigateTo(`/stop_place/`, id));
+      // Replace /stop_place/new, so Back doesn't reopen an empty draft (W5).
+      dispatch(replaceTo(`/stop_place/`, id));
     },
     [stopPlace, dispatch, onCloseSaveDialog, showNotice],
   );

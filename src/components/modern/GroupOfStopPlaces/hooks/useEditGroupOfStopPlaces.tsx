@@ -20,6 +20,7 @@ import {
   getGroupOfStopPlacesById,
   saveGroupOfStopPlaces,
 } from "../../../../actions/TiamatActions.modern";
+import { replaceTo } from "../../../../actions/NavigationActions.modern";
 import { addMembersToGroup } from "../../../../actions/StopPlacesGroupActions.modern";
 import mapHelper from "../../../../modelUtils/mapToQueryVariables";
 import Routes from "../../../../routes/";
@@ -82,9 +83,11 @@ export const useEditGroupOfStopPlaces = (): UseEditGroupOfStopPlacesReturn => {
       await dispatch(getGroupOfStopPlacesById(groupId)).catch(() => undefined);
     }
     setConfirmSaveDialogOpen(false);
-    dispatch(
-      UserActions.navigateTo(`/${Routes.GROUP_OF_STOP_PLACE}/`, groupId),
-    );
+    /* A new group leaves /group/new for its id, replacing the entry so Back
+       doesn't reopen an empty draft; an existing one stays where it is (W5). */
+    if (!groupOfStopPlaces.id) {
+      dispatch(replaceTo(`/${Routes.GROUP_OF_STOP_PLACE}/`, groupId));
+    }
     showNotice({ messageId: "notice_saved", severity: "success" });
   };
 
@@ -131,7 +134,8 @@ export const useEditGroupOfStopPlaces = (): UseEditGroupOfStopPlacesReturn => {
       throw new Error(GROUP_DELETE_REFUSED);
     }
     setConfirmDeleteDialogOpen(false);
-    dispatch(UserActions.navigateTo("/", ""));
+    // Replace, so Back doesn't land on the deleted group (W5).
+    dispatch(replaceTo("/", ""));
     showNotice({ messageId: "notice_deleted", severity: "success" });
   };
 

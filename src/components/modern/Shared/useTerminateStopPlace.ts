@@ -12,6 +12,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
+import { replaceToMainAfterDelete } from "../../../actions/NavigationActions.modern";
 import { useCallback } from "react";
 import { UserActions } from "../../../actions";
 import {
@@ -71,7 +72,7 @@ export const useTerminateStopPlace = (
           throw new Error("Stop place not deleted");
         }
         dispatch(UserActions.hideDeleteStopDialog());
-        dispatch(UserActions.navigateToMainAfterDelete());
+        dispatch(replaceToMainAfterDelete());
         showNotice({ messageId: "notice_deleted", severity: "success" });
         return;
       }
