@@ -56,6 +56,8 @@ const runDeferredMutation =
   (
     mutation: any,
     variables: Record<string, any>,
+    /** The mutation's own field in `data`; an answer without it fails (W1). */
+    resultField?: string,
   ): DeferredThunk<DeferredMutation> =>
   async (dispatch, getState) => {
     dispatch({ type: "GLOBAL_LOADING_START" });
@@ -69,6 +71,9 @@ const runDeferredMutation =
       // Apollo rejects on GraphQL errors by default; this covers a client
       // configured to return them instead.
       if (result?.errors?.length) throw { errors: result.errors };
+      if (resultField && !result?.data?.[resultField]) {
+        throw new Error(`${resultField} returned nothing`);
+      }
       return {
         data: result.data,
         commit: () =>
@@ -87,10 +92,10 @@ const runDeferredMutation =
   };
 
 export const deleteStagedQuay = (stopPlaceId: string, quayId: string) =>
-  runDeferredMutation(mutateDeleteQuay, { stopPlaceId, quayId });
+  runDeferredMutation(mutateDeleteQuay, { stopPlaceId, quayId }, "deleteQuay");
 
 export const deleteStagedParking = (id: string) =>
-  runDeferredMutation(deleteParkingMutation, { id });
+  runDeferredMutation(deleteParkingMutation, { id }, "deleteParking");
 
 /** Same mapping and mutation choice as the classic saveStopPlaceBasedOnType. */
 export const saveStopPlaceDeferred =
@@ -116,7 +121,7 @@ export const saveStopPlaceDeferred =
   };
 
 export const savePathLinkDeferred = (pathLink: unknown) =>
-  runDeferredMutation(mutatePathLink, { PathLink: pathLink });
+  runDeferredMutation(mutatePathLink, { PathLink: pathLink }, "mutatePathlink");
 
 export const saveParkingDeferred = (parking: unknown) =>
-  runDeferredMutation(mutateParking, { Parking: parking });
+  runDeferredMutation(mutateParking, { Parking: parking }, "mutateParking");

@@ -33,7 +33,13 @@ import {
   mergeQuays,
 } from "../../../actions/TiamatActions.modern";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
+import { requireMutationData } from "../Shared/requireMutationResult";
 import { ActionDialog } from "./ActionDialog";
+
+const requireMergeResult = requireMutationData(
+  "mergeQuays",
+  new Error("Quays not merged"),
+);
 import { useNotice } from "../Shared/Notice";
 
 /**
@@ -93,8 +99,10 @@ export const MergeQuayDialog = () => {
 
     const versionComment = `Flettet quay ${fromQuay.id} til ${toQuay.id}`;
 
-    await dispatch(
-      mergeQuays(currentStopId, fromQuay.id, toQuay.id, versionComment),
+    requireMergeResult(
+      await dispatch(
+        mergeQuays(currentStopId, fromQuay.id, toQuay.id, versionComment),
+      ),
     );
 
     showNotice({ messageId: "notice_merged", severity: "success" });

@@ -14,6 +14,7 @@ limitations under the Licence. */
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNotice } from "../../../Shared/Notice";
+import { requireMutationData } from "../../../Shared/requireMutationResult";
 import { getMutationErrorMessageId } from "../../utils/mutationErrorMessage";
 import { useDelayedTagRemoval } from "./useDelayedTagRemoval";
 import { useTagSuggestions } from "./useTagSuggestions";
@@ -37,6 +38,16 @@ interface UseTagsDialogProps {
 }
 
 const TAG_CHANGE_FAILED_MESSAGE_ID = "tag_change_failed";
+
+const requireTagAdded = requireMutationData(
+  "createTag",
+  new Error("Tag not added"),
+);
+const requireTagRemoved = requireMutationData(
+  "removeTag",
+  new Error("Tag not removed"),
+  (value) => (value as { removed?: boolean } | null)?.removed === true,
+);
 
 const toTagFailureMessageId = (error: unknown): string =>
   getMutationErrorMessageId(error, TAG_CHANGE_FAILED_MESSAGE_ID);
@@ -90,7 +101,7 @@ export const useTagsDialog = ({
     setIsLoading(true);
     setErrorMessageId(null);
     try {
-      await addTag(idReference, tagName, comment);
+      requireTagAdded(await addTag(idReference, tagName, comment));
       await getTags(idReference);
       setTagName("");
       setComment("");
@@ -110,7 +121,7 @@ export const useTagsDialog = ({
       setIsLoading(true);
       setErrorMessageId(null);
       try {
-        await removeTag(name, idReference);
+        requireTagRemoved(await removeTag(name, idReference));
         await getTags(idReference);
       } catch (error) {
         /* A delayed removal can fail after the dialog has closed (F-59);

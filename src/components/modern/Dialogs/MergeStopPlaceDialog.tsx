@@ -36,7 +36,13 @@ import {
   mergeAllQuaysFromStop,
 } from "../../../actions/TiamatActions.modern";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
+import { requireMutationData } from "../Shared/requireMutationResult";
 import { ActionDialog } from "./ActionDialog";
+
+const requireMergeResult = requireMutationData(
+  "mergeStopPlaces",
+  new Error("Stop places not merged"),
+);
 import { useNotice } from "../Shared/Notice";
 
 // Matches the map's neighbour-visibility gate in ModernEditStopMap — below this
@@ -105,8 +111,15 @@ export const MergeStopPlaceDialog = () => {
     const fromVersionComment = `Flettet ${fromId} til ${toId}`;
     const toVersionComment = `Flettet ${fromId} til ${toId}`;
 
-    await dispatch(
-      mergeAllQuaysFromStop(fromId, toId, fromVersionComment, toVersionComment),
+    requireMergeResult(
+      await dispatch(
+        mergeAllQuaysFromStop(
+          fromId,
+          toId,
+          fromVersionComment,
+          toVersionComment,
+        ),
+      ),
     );
 
     showNotice({ messageId: "notice_merged", severity: "success" });

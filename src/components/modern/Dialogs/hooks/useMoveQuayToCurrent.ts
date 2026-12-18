@@ -20,6 +20,12 @@ import {
 import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
 import type { NeighbourStop } from "../../Map/markers/types";
 import { useNotice } from "../../Shared/Notice";
+import { requireMutationData } from "../../Shared/requireMutationResult";
+
+const requireMoveResult = requireMutationData(
+  "moveQuaysToStop",
+  new Error("Quay not moved"),
+);
 
 export interface MovingQuay {
   id: string;
@@ -76,12 +82,14 @@ export const useMoveQuayToCurrent = (): MoveQuayToCurrent => {
   const confirm = async () => {
     if (!movingQuay || !currentStopId) return;
     const versionComment = `Flyttet ${movingQuay.id} til ${currentStopId}`;
-    await dispatch(
-      moveQuaysToStop(
-        currentStopId,
-        movingQuay.id,
-        versionComment,
-        versionComment,
+    requireMoveResult(
+      await dispatch(
+        moveQuaysToStop(
+          currentStopId,
+          movingQuay.id,
+          versionComment,
+          versionComment,
+        ),
       ),
     );
     showNotice({ messageId: "notice_moved", severity: "success" });

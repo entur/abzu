@@ -27,7 +27,10 @@ import { shouldMutatePathLinks } from "../../../../../modelUtils/shouldMutate";
 import { useAppDispatch, useAppSelector } from "../../../../../store/hooks";
 import { useReloadStopPlace } from "../../../Shared/hooks/useReloadStopPlace";
 import { useNotice } from "../../../Shared/Notice";
-import { requireMutationResult } from "../../../Shared/requireMutationResult";
+import {
+  requireMutationData,
+  requireMutationResult,
+} from "../../../Shared/requireMutationResult";
 import { findStagedChildChanges } from "../../utils/stagedChildChanges";
 
 /** Rejects with a MutationErrorCodes value so SaveDialog can show it. */
@@ -38,6 +41,10 @@ const failWith = (errorCode: string) => () => {
 /* A refusal from Tiamat resolves empty; without this the save carried on
    and closed as if it had worked. */
 const requireSaved = requireMutationResult(MutationErrorCodes.ERROR_STOP_PLACE);
+const requirePathLinks = requireMutationData(
+  "mutatePathlink",
+  MutationErrorCodes.ERROR_PATH_LINKS,
+);
 
 interface ParentStopVariables {
   children?: { id?: string }[];
@@ -90,9 +97,9 @@ export const useParentStopPlaceSave = (
     if (!shouldMutatePathLinks(pathLinkVariables, pathLink, originalPathLink)) {
       return;
     }
-    await dispatch(savePathLink(pathLinkVariables)).catch(
-      failWith(MutationErrorCodes.ERROR_PATH_LINKS),
-    );
+    await dispatch(savePathLink(pathLinkVariables))
+      .catch(failWith(MutationErrorCodes.ERROR_PATH_LINKS))
+      .then(requirePathLinks);
   }, [dispatch, pathLink, originalPathLink]);
 
   const reloadAfterSave = useReloadStopPlace();
