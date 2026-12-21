@@ -20,7 +20,6 @@ import { useAppDispatch, useAppSelector } from "../../../../../store/hooks";
 import { getCrosshairPreference, type CrosshairSetting } from "../../crosshair";
 import { useMapNotice } from "../../notices/useMapNotice";
 import { useIgnoreMarkerClicks } from "./useIgnoreMarkerClicks";
-import { useEscapeKey } from "../../hooks/useEscapeKey";
 
 export type ElementType =
   "quay" | "parkAndRide" | "bikeParking" | "boardingPosition";
@@ -166,8 +165,6 @@ export const usePlacement = (): Placement => {
       map.getCanvas().style.cursor = "";
     };
   }, [mapRef, placementType, crosshairSetting, dispatch, showNotice]);
-
-  useEscapeKey(!!placementType, cancelPlacement);
 
   return {
     placementType,

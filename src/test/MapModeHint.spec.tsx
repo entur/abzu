@@ -16,19 +16,15 @@ import "@testing-library/jest-dom/vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { IntlProvider } from "react-intl";
 import { describe, expect, test, vi } from "vitest";
-import { PlacementHint } from "../components/modern/Map/controls/PlacementHint";
+import { MapModeHint } from "../components/modern/Map/controls/MapModeHint";
 import enMessages from "../static/lang/en.json";
 
-describe("PlacementHint (F-13c)", () => {
+describe("MapModeHint (F-13c, W4)", () => {
   test("says that Esc cancels, and the × names its shortcut", () => {
     const onCancel = vi.fn();
     render(
       <IntlProvider locale="en" messages={enMessages}>
-        <PlacementHint
-          messageKey="map_creating_stop_hint"
-          onCancel={onCancel}
-          left={64}
-        />
+        <MapModeHint messageKey="map_creating_stop_hint" onCancel={onCancel} />
       </IntlProvider>,
     );
     expect(
@@ -40,5 +36,35 @@ describe("PlacementHint (F-13c)", () => {
     expect(cancel).toHaveAttribute("aria-keyshortcuts", "Escape");
     fireEvent.click(cancel);
     expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  test("Esc ends the mode while the hint is shown", () => {
+    const onCancel = vi.fn();
+    render(
+      <IntlProvider locale="en" messages={enMessages}>
+        <MapModeHint messageKey="map_bearing_hint" onCancel={onCancel} />
+      </IntlProvider>,
+    );
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  test("a mode that is finished, not cancelled, says Done", () => {
+    render(
+      <IntlProvider locale="en" messages={enMessages}>
+        <MapModeHint
+          messageKey="map_bearing_hint"
+          escapeHintKey="map_mode_finish_hint"
+          closeLabelKey="map_mode_finish"
+          onCancel={vi.fn()}
+        />
+      </IntlProvider>,
+    );
+    expect(
+      screen.getByText(enMessages.map_mode_finish_hint),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: enMessages.map_mode_finish }),
+    ).toBeInTheDocument();
   });
 });

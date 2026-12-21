@@ -36,6 +36,7 @@ import { QuayMarkerLabel } from "./QuayMarkerLabel";
 import { QuayPopup } from "./QuayPopup";
 import type { LatLng, MapQuay } from "./types";
 import { fitQuayLabel } from "./utils/quayLabelFit";
+import { MapModeHint } from "../controls/MapModeHint";
 
 const QUAY_SIZE = 32;
 const LABEL_FONT_REM = 0.75;
@@ -128,6 +129,15 @@ export const QuayMarkerItem = ({
         isEditing={isEditingBearing}
         onEndEditing={handleEndEditBearing}
       />
+      {isEditingBearing && (
+        <MapModeHint
+          labelKey="change_compass_bearing"
+          messageKey="map_bearing_hint"
+          escapeHintKey="map_mode_finish_hint"
+          closeLabelKey="map_mode_finish"
+          onCancel={handleEndEditBearing}
+        />
+      )}
       <Marker
         latitude={lat}
         longitude={lng}

@@ -19,9 +19,7 @@ import { usePlacement } from "./hooks/usePlacement";
 import { NewStopConfirm } from "./NewStopConfirm";
 import { NewStopFab } from "./NewStopFab";
 import { PlacementCrosshair } from "./PlacementCrosshair";
-import { PlacementHint } from "./PlacementHint";
-import { FAB_SIZE } from "./utils/addElementFabSx";
-import { FAB_GAP } from "./utils/fabPosition";
+import { MapModeHint } from "./MapModeHint";
 import { placementLabelKey } from "./utils/stopElementActions";
 
 /**
@@ -62,8 +60,7 @@ export const AddElementFab = () => {
       )}
 
       {placementType && (
-        <PlacementHint
-          left={fabLeft + FAB_SIZE + FAB_GAP}
+        <MapModeHint
           messageKey={
             placementType === "stopPlace"
               ? "map_creating_stop_hint"
