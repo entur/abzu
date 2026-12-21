@@ -15,11 +15,11 @@ limitations under the Licence. */
 import { Box, Typography } from "@mui/material";
 import ModalityIconImg from "../../../MainPage/ModalityIconImg";
 import ModalityIconTray from "../../../ReportPage/ModalityIconTray";
-import { CopyIdButton } from "../../Shared";
 import { StopPlace } from "../types";
 import { ExpiredChip } from "../../Shared/ExpiredChip";
 import { MultimodalStopIcon } from "../../Shared/entityIcons";
 import { modalityIconStyle } from "../../Shared/modalityIconSizes";
+import { EntityIdText } from "../../Shared/EntityIdText";
 
 interface GroupMemberLabelProps {
   stopPlace: StopPlace;
@@ -61,17 +61,7 @@ export const GroupMemberLabel: React.FC<GroupMemberLabelProps> = ({
           <ExpiredChip hintId="group_member_expired_hint" />
         )}
       </Box>
-      {stopPlace.id && (
-        <Box sx={{ display: "flex", alignItems: "center", gap: 0.25 }}>
-          <Typography
-            variant="caption"
-            sx={{ color: "text.secondary", fontFamily: "monospace" }}
-          >
-            {stopPlace.id}
-          </Typography>
-          <CopyIdButton idToCopy={stopPlace.id} size="small" />
-        </Box>
-      )}
+      {stopPlace.id && <EntityIdText id={stopPlace.id} />}
     </Box>
   </Box>
 );

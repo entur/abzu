@@ -28,7 +28,7 @@ import { useIntl } from "react-intl";
 import { capacityEntriesTotal } from "../../../../models/parkingCapacity";
 import { parkingTitleMessageId } from "../../../../models/parkingType";
 import { parkingVehicleTypeLabel } from "../../../../models/parkingVehicleType";
-import { CenterMapButton, CopyIdButton } from "../../Shared";
+import { CenterMapButton } from "../../Shared";
 import { ParkingPanelProps } from "../types";
 import { CycleStorageFields } from "./CycleStorageFields";
 import { ParkAndRideFields } from "./ParkAndRideFields";
@@ -38,6 +38,7 @@ import { OpeningHoursFields } from "./OpeningHoursFields";
 import { StopPlaceBreadcrumb } from "./StopPlaceBreadcrumb";
 import { BikeParkingIcon, ParkAndRideIcon } from "../../Shared/entityIcons";
 import { ExpiredChip } from "../../Shared/ExpiredChip";
+import { EntityIdText } from "../../Shared/EntityIdText";
 
 /**
  * Full parking editor panel.
@@ -123,25 +124,7 @@ export const ParkingPanel: React.FC<ParkingPanelProps> = ({
             </Typography>
             {isExpired && <ExpiredChip />}
           </Box>
-          {parking.id && (
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                gap: 0.25,
-                mt: -0.25,
-              }}
-            >
-              <Typography
-                variant="caption"
-                noWrap
-                sx={{ color: "text.secondary" }}
-              >
-                {parking.id}
-              </Typography>
-              <CopyIdButton idToCopy={parking.id} size="small" />
-            </Box>
-          )}
+          {parking.id && <EntityIdText id={parking.id} sx={{ mt: -0.25 }} />}
         </Box>
         {/* A parking has its own marker; one without a location is drawn at the stop. */}
         <CenterMapButton location={parking.location ?? stopPlace.location} />

@@ -13,9 +13,9 @@ See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
 import EditIcon from "@mui/icons-material/Edit";
-import { Box, ButtonBase, Tooltip, Typography } from "@mui/material";
+import { ButtonBase, Tooltip, Typography } from "@mui/material";
 import { useIntl } from "react-intl";
-import { CopyIdButton } from "../../Shared/CopyIdButton";
+import { EntityIdText } from "../../Shared/EntityIdText";
 
 const COORDINATE_DECIMALS = 6;
 
@@ -39,14 +39,7 @@ export const MarkerPopupDetails = ({
 
   return (
     <>
-      {id && (
-        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, mb: 0.5 }}>
-          <Typography variant="caption" sx={{ color: "text.secondary" }}>
-            {id}
-          </Typography>
-          <CopyIdButton idToCopy={id} />
-        </Box>
-      )}
+      {id && <EntityIdText id={id} sx={{ mb: 0.5 }} />}
 
       {onEditCoordinates ? (
         <Tooltip

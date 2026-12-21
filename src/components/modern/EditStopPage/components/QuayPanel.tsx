@@ -29,12 +29,7 @@ import { StopPlaceActions } from "../../../../actions";
 import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
 import AccessibilityQuayTab from "../../../EditStopPage/AccessibilityAssessment/AccessibilityQuayTab";
 import { ModernFacilitiesTab } from "../facilities/ModernFacilitiesTab";
-import {
-  CenterMapButton,
-  CopyIdButton,
-  EntityTabStrip,
-  ImportedId,
-} from "../../Shared";
+import { CenterMapButton, EntityTabStrip, ImportedId } from "../../Shared";
 import { useQuayTabDirty } from "../hooks/useQuayTabDirty";
 import {
   QUAY_BOARDING_POSITIONS_TAB,
@@ -48,6 +43,7 @@ import { StopPlaceBreadcrumb } from "./StopPlaceBreadcrumb";
 import { TEXT_FIELD_MAX_LENGTH } from "../../Shared/fieldLimits";
 import { getQuayTitle } from "../../Shared/quayLabels";
 import { QuayIcon } from "../../Shared/entityIcons";
+import { EntityIdText } from "../../Shared/EntityIdText";
 
 /**
  * Full quay editor panel.
@@ -150,25 +146,7 @@ export const QuayPanel: React.FC<QuayPanelProps> = ({
           <Typography variant="subtitle1" sx={{ fontWeight: 600 }} noWrap>
             {displayCode}
           </Typography>
-          {quay.id && (
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                gap: 0.25,
-                mt: -0.25,
-              }}
-            >
-              <Typography
-                variant="caption"
-                noWrap
-                sx={{ color: "text.secondary" }}
-              >
-                {quay.id}
-              </Typography>
-              <CopyIdButton idToCopy={quay.id} size="small" />
-            </Box>
-          )}
+          {quay.id && <EntityIdText id={quay.id} sx={{ mt: -0.25 }} />}
         </Box>
         <CenterMapButton
           location={

@@ -14,9 +14,9 @@ limitations under the Licence. */
 
 import { Box, Typography } from "@mui/material";
 import ModalityIconImg from "../../../MainPage/ModalityIconImg";
-import { CopyIdButton } from "../../Shared";
 import { ChildStopPlace } from "../types";
 import { modalityIconStyle } from "../../Shared/modalityIconSizes";
+import { EntityIdText } from "../../Shared/EntityIdText";
 
 interface ChildStopLabelProps {
   child: ChildStopPlace;
@@ -36,17 +36,7 @@ export const ChildStopLabel: React.FC<ChildStopLabelProps> = ({ child }) => (
       <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
         {child.name}
       </Typography>
-      {child.id && (
-        <Box sx={{ display: "flex", alignItems: "center", gap: 0.25 }}>
-          <Typography
-            variant="caption"
-            sx={{ color: "text.secondary", fontFamily: "monospace" }}
-          >
-            {child.id}
-          </Typography>
-          <CopyIdButton idToCopy={child.id} size="small" />
-        </Box>
-      )}
+      {child.id && <EntityIdText id={child.id} />}
     </Box>
   </Box>
 );

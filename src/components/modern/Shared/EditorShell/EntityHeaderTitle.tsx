@@ -14,9 +14,9 @@
 
 import { Box, Typography } from "@mui/material";
 import React from "react";
-import { CopyIdButton } from "../CopyIdButton";
 import { UnsavedDot } from "../ElementStatus";
 import { entityTitleFontSize, shouldTitleEllipsise } from "./entityTitleSize";
+import { EntityIdText } from "../EntityIdText";
 
 const TITLE_LINE_HEIGHT = 1.2;
 
@@ -68,16 +68,7 @@ export const EntityHeaderTitle = ({
           {placeLine}
         </Typography>
       )}
-      {id && (
-        <Box
-          sx={{ display: "flex", alignItems: "center", gap: 0.25, mt: -0.25 }}
-        >
-          <Typography variant="caption" noWrap sx={{ color: "text.secondary" }}>
-            {id}
-          </Typography>
-          <CopyIdButton idToCopy={id} size="small" />
-        </Box>
-      )}
+      {id && <EntityIdText id={id} sx={{ mt: -0.25 }} />}
     </Box>
   );
 };

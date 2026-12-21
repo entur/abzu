@@ -14,6 +14,7 @@ limitations under the Licence. */
 
 import { Box, Typography } from "@mui/material";
 import React from "react";
+import { ENTITY_ID_FONT_FAMILY } from "../../Shared/EntityIdText";
 
 const SECONDARY_TEXT_SIZE = "0.75rem";
 
@@ -75,7 +76,10 @@ export const SearchResultRow = ({
           {location}
         </Typography>
       ))}
-      <Typography noWrap sx={{ ...secondaryTextSx, fontFamily: "monospace" }}>
+      <Typography
+        noWrap
+        sx={{ ...secondaryTextSx, fontFamily: ENTITY_ID_FONT_FAMILY }}
+      >
         {id}
       </Typography>
       {status && (

@@ -13,10 +13,10 @@
  * limitations under the Licence. */
 
 import RemoveCircleOutlineOutlinedIcon from "@mui/icons-material/RemoveCircleOutlineOutlined";
-import { Box, IconButton, TextField, Tooltip, Typography } from "@mui/material";
+import { Box, IconButton, TextField, Tooltip } from "@mui/material";
 import { useIntl } from "react-intl";
-import { CopyIdButton } from "../../Shared";
 import { Quay } from "../types";
+import { EntityIdText } from "../../Shared/EntityIdText";
 
 const PUBLIC_CODE_MAX_LENGTH = 3;
 
@@ -29,14 +29,7 @@ interface BoardingPositionIdProps {
 /** The id line under a boarding position, with a copy button. */
 export const BoardingPositionId = ({ id }: BoardingPositionIdProps) => {
   if (!id) return null;
-  return (
-    <Box sx={{ display: "flex", alignItems: "center", gap: 0.25, mt: 0.5 }}>
-      <Typography variant="caption" sx={{ color: "text.secondary" }}>
-        {id}
-      </Typography>
-      <CopyIdButton idToCopy={id} size="small" />
-    </Box>
-  );
+  return <EntityIdText id={id} sx={{ mt: 0.5 }} />;
 };
 
 interface BoardingPositionRowProps {

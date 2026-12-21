@@ -15,9 +15,9 @@ limitations under the Licence. */
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { Box, IconButton, Tooltip, Typography } from "@mui/material";
 import { useIntl } from "react-intl";
-import { CopyIdButton } from "../../Shared";
 import { AdjacentSiteListItemProps } from "../types";
 import { DetachIcon } from "../../Shared/entityIcons";
+import { EntityIdText } from "../../Shared/EntityIdText";
 
 /**
  * Adjacent site row — matches QuayItem row style. Clicking the row navigates
@@ -51,19 +51,7 @@ export const AdjacentSiteItem: React.FC<AdjacentSiteListItemProps> = ({
         <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
           {site.name}
         </Typography>
-        {site.id && (
-          <Box sx={{ display: "flex", alignItems: "center", gap: 0.25 }}>
-            <Typography
-              variant="caption"
-
-              noWrap
-              sx={{ color: "text.secondary", fontFamily: "monospace" }}
-            >
-              {site.id}
-            </Typography>
-            <CopyIdButton idToCopy={site.id} size="small" />
-          </Box>
-        )}
+        {site.id && <EntityIdText id={site.id} />}
       </Box>
       {onRemove && (
         <Tooltip title={disconnectLabel}>
