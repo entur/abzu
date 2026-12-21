@@ -1,7 +1,12 @@
 # Modern UI: coherent UX and UI
 
-**Status:** decisions made 2026-12-17 and the scope narrowed (see "Scope"). Phase 0 is next.
-**Written:** 2026-11-29 · **Branch:** `fix/modern-ui-coherent-ux-and-ui-round`, created from the round 3 tip `50213fe1`. **Re-checked:** 2026-12-16 against master `639fa080`.
+**Status:** decisions made 2026-12-17 and the scope narrowed (see "Scope"). Phases 0a, 1, 2 and 3 are done on this branch (2026-12-21), each change browser-tested on dev with every write blocked or faked; no PR yet. Phase 0b (Reports bugs) is not started.
+
+Found while doing phase 3, not fixed (outside its scope):
+
+- The classic accessibility and facility rows that the modern quay panel embeds have icon buttons with no name.
+- Opening the saved stop places, closing them with Esc and then opening the filters throws a page error in MUI's Autocomplete (`inputRef` is null), which the user doesn't see.
+  **Written:** 2026-11-29 · **Branch:** `fix/modern-ui-coherent-ux-and-ui-round`, created from the round 3 tip `50213fe1`. **Re-checked:** 2026-12-16 against master `639fa080`.
 
 ## Why
 
