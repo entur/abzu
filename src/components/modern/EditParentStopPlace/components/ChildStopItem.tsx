@@ -13,11 +13,11 @@ See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
-import LinkOffIcon from "@mui/icons-material/LinkOff";
 import { Box, IconButton, Tooltip } from "@mui/material";
 import { useIntl } from "react-intl";
 import { ChildStopPlaceListItemProps } from "../types";
 import { ChildStopLabel } from "./ChildStopLabel";
+import { DetachIcon } from "../../Shared/entityIcons";
 
 /**
  * Child stop place row — matches QuayItem row style. Clicking the row
@@ -60,7 +60,7 @@ export const ChildStopItem: React.FC<ChildStopPlaceListItemProps> = ({
               onClick={() => onRemove(child.id)}
               sx={{ ml: 0.5 }}
             >
-              <LinkOffIcon fontSize="small" />
+              <DetachIcon fontSize="small" />
             </IconButton>
           </span>
         </Tooltip>

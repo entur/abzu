@@ -12,13 +12,13 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import AccountTreeIcon from "@mui/icons-material/AccountTree";
 import { Button } from "@mui/material";
 import { useIntl } from "react-intl";
 import { UserActions } from "../../../../actions";
 import { useConfig } from "../../../../config/ConfigContext";
 import { useAppDispatch } from "../../../../store/hooks";
 import { useConfirmLeave } from "../../Shared/UnsavedChangesGuard";
+import { MultimodalStopIcon } from "../../Shared/entityIcons";
 
 interface StopForMultimodal {
   id?: string;
@@ -70,7 +70,7 @@ export const CreateMultimodalButton = ({
     <Button
       size="small"
       variant="outlined"
-      startIcon={<AccountTreeIcon />}
+      startIcon={<MultimodalStopIcon />}
       onClick={handleCreate}
       sx={{ alignSelf: "flex-start", textTransform: "none", mb: 1.5 }}
     >

@@ -29,6 +29,7 @@ import { DialogActionsRow } from "./DialogActionsRow";
 import { DialogErrorAlert } from "./DialogErrorAlert";
 import { DialogHeader } from "./DialogHeader";
 import { useDialogMutation } from "./hooks/useDialogMutation";
+import { modalityIconStyle } from "../Shared/modalityIconSizes";
 
 interface StopPlaceSuggestion {
   id: string;
@@ -145,6 +146,7 @@ export const AddStopPlaceToParentDialog: React.FC<
                             <ModalityIconImg
                               type={suggestion.stopPlaceType}
                               submode={suggestion.submode}
+                              svgStyle={modalityIconStyle("medium")}
                             />
                           </Box>
                         )}

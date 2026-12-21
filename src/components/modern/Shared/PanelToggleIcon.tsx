@@ -31,9 +31,8 @@ interface PanelToggleIconProps {
  * - desktop — the panel hangs from the top, so it collapses *upward*
  * - mobile — the panel is a bottom sheet, so it collapses *downward*
  *
- * Which means mobile inverts. `MinimizedBarHeader` already did this; the three
- * entity headers did not, so on a phone their arrow pointed away from the
- * direction the sheet actually travelled.
+ * Which means mobile inverts. The entity headers once didn't, so on a phone
+ * their arrow pointed away from the direction the sheet actually travelled.
  *
  * Defined once because the same ternary had been written out in four files —
  * the `SettingIndicator` problem, where fixing one leaves three unchanged.

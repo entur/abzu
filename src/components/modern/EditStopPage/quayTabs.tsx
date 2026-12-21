@@ -14,8 +14,6 @@
 
 import AccessibleIcon from "@mui/icons-material/Accessible";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import NearMeIcon from "@mui/icons-material/NearMe";
-import VpnKeyIcon from "@mui/icons-material/VpnKey";
 import React from "react";
 import BusShelter from "../../../static/icons/facilities/BusShelter";
 import {
@@ -23,6 +21,7 @@ import {
   FACILITIES_TAB_KEYS,
   KEY_VALUES_TAB_KEYS,
 } from "../Shared/ElementStatus";
+import { BoardingPositionIcon, KeyValuesIcon } from "../Shared/entityIcons";
 
 const BUS_SHELTER_FONT_SIZE = "1.25rem";
 
@@ -66,14 +65,14 @@ export const QUAY_TABS: readonly QuayTabDefinition[] = [
     index: QUAY_BOARDING_POSITIONS_TAB,
     id: "boardingPositions",
     labelId: "boarding_positions_tab_label",
-    renderIcon: () => <NearMeIcon fontSize="small" />,
+    renderIcon: () => <BoardingPositionIcon fontSize="small" />,
     dirtyKeys: BOARDING_POSITIONS_TAB_KEYS,
   },
   {
     index: 4,
     id: "keyValues",
     labelId: "key_values_hint",
-    renderIcon: () => <VpnKeyIcon fontSize="small" />,
+    renderIcon: () => <KeyValuesIcon fontSize="small" />,
     dirtyKeys: KEY_VALUES_TAB_KEYS,
   },
 ];

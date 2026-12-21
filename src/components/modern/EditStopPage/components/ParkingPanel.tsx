@@ -14,12 +14,9 @@ limitations under the Licence. */
 
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import RemoveCircleOutlineOutlinedIcon from "@mui/icons-material/RemoveCircleOutlineOutlined";
-import DirectionsBikeIcon from "@mui/icons-material/DirectionsBike";
-import LocalParkingIcon from "@mui/icons-material/LocalParking";
 import {
   Box,
   Button,
-  Chip,
   Divider,
   IconButton,
   TextField,
@@ -39,6 +36,8 @@ import { ParkingCoveredField } from "./ParkingCoveredField";
 import { ParkingOrganisationRefField } from "./ParkingOrganisationRefField";
 import { OpeningHoursFields } from "./OpeningHoursFields";
 import { StopPlaceBreadcrumb } from "./StopPlaceBreadcrumb";
+import { BikeParkingIcon, ParkAndRideIcon } from "../../Shared/entityIcons";
+import { ExpiredChip } from "../../Shared/ExpiredChip";
 
 /**
  * Full parking editor panel.
@@ -108,9 +107,9 @@ export const ParkingPanel: React.FC<ParkingPanelProps> = ({
           </IconButton>
         </Tooltip>
         {isForPedalCycle ? (
-          <DirectionsBikeIcon sx={{ fontSize: "1.3rem", flexShrink: 0 }} />
+          <BikeParkingIcon sx={{ fontSize: "1.3rem", flexShrink: 0 }} />
         ) : (
-          <LocalParkingIcon sx={{ fontSize: "1.3rem", flexShrink: 0 }} />
+          <ParkAndRideIcon sx={{ fontSize: "1.3rem", flexShrink: 0 }} />
         )}
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography variant="subtitle1" sx={{ fontWeight: 600 }} noWrap>
@@ -122,13 +121,7 @@ export const ParkingPanel: React.FC<ParkingPanelProps> = ({
                 id: parkingTitleMessageId(parking.parkingType),
               })}
             </Typography>
-            {isExpired && (
-              <Chip
-                label={formatMessage({ id: "parking_expired" })}
-                size="small"
-                color="warning"
-              />
-            )}
+            {isExpired && <ExpiredChip />}
           </Box>
           {parking.id && (
             <Box
@@ -216,7 +209,7 @@ export const ParkingPanel: React.FC<ParkingPanelProps> = ({
         ) : (
           /* ── bikeParking: capacity only ── */
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <DirectionsBikeIcon fontSize="small" color="action" />
+            <BikeParkingIcon fontSize="small" color="action" />
             <TextField
               label={formatMessage({ id: "totalCapacity" })}
               value={

@@ -120,7 +120,6 @@ export interface ParentStopPlaceDetailsProps {
   description?: string;
   url?: string;
   location?: [number, number];
-  hasExpired?: boolean;
   version?: number;
   tags?: Tag[];
   importedId?: string;

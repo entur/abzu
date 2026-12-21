@@ -14,8 +14,6 @@ limitations under the Licence. */
 
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import HistoryIcon from "@mui/icons-material/History";
-import LabelIcon from "@mui/icons-material/Label";
-import ShortTextIcon from "@mui/icons-material/ShortText";
 import {
   Box,
   Button,
@@ -51,6 +49,8 @@ import { StopPostalAddressFields } from "../../Shared/StopDetails/StopPostalAddr
 import { StopUrlField } from "../../Shared/StopDetails/StopUrlField";
 import { StopPlaceCodesFields } from "./StopPlaceCodesFields";
 import { generalSectionStyles as sx } from "./StopPlaceGeneralSection.styles";
+import { AlternativeNamesIcon, TagsIcon } from "../../Shared/entityIcons";
+import { modalityIconStyle } from "../../Shared/modalityIconSizes";
 
 /**
  * General info section: name, description, stop type, submode, tags, actions
@@ -180,7 +180,7 @@ export const StopPlaceGeneralSection: React.FC<
           <ModalityIconImg
             type={stopPlace.stopPlaceType || "other"}
             submode={stopPlace.submode}
-            svgStyle={{ width: 28, height: 28 }}
+            svgStyle={modalityIconStyle("medium")}
           />
         </Box>
         <StopTypePresetSelect
@@ -285,7 +285,7 @@ export const StopPlaceGeneralSection: React.FC<
               /* No dirty dot: tags are a separate Tiamat entity attached by
                  idReference and mutated immediately, so they are never part of
                  the stop place's unsaved state. See stopPlaceFieldStatus.ts. */
-              startIcon={<LabelIcon fontSize="small" />}
+              startIcon={<TagsIcon fontSize="small" />}
               onClick={onOpenTags}
               disabled={!isSavedStop}
               variant="outlined"
@@ -298,7 +298,7 @@ export const StopPlaceGeneralSection: React.FC<
           size="small"
           startIcon={
             <DirtyBadge dirty={isDirty("alternativeNames")}>
-              <ShortTextIcon fontSize="small" />
+              <AlternativeNamesIcon fontSize="small" />
             </DirtyBadge>
           }
           onClick={onOpenAltNames}

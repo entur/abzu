@@ -110,7 +110,6 @@ export const ParentStopPlaceDrawerContent: React.FC<
       description={stopPlace.description}
       url={stopPlace.url}
       location={stopPlace.location}
-      hasExpired={stopPlace.hasExpired}
       version={stopPlace.version}
       tags={stopPlace.tags}
       importedId={stopPlace.importedId}

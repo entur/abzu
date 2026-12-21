@@ -13,10 +13,8 @@
  limitations under the Licence. */
 
 import GroupAddIcon from "@mui/icons-material/GroupAdd";
-import LinkIcon from "@mui/icons-material/Link";
 import MergeIcon from "@mui/icons-material/MergeType";
 import OpenInFullIcon from "@mui/icons-material/OpenInFull";
-import LinkOffIcon from "@mui/icons-material/LinkOff";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import { Box, Button, Divider } from "@mui/material";
@@ -35,6 +33,7 @@ import { useMapCurrentStop } from "../hooks/useMapCurrentStop";
 import { MarkerPopup } from "./MarkerPopup";
 import type { MapStopPlace, NeighbourStop } from "./types";
 import { useConfirmLeave } from "../../Shared/UnsavedChangesGuard";
+import { AttachIcon, DetachIcon } from "../../Shared/entityIcons";
 
 interface NeighbourStopPopupProps {
   anchorEl: HTMLElement | null;
@@ -203,7 +202,7 @@ export const NeighbourStopPopup = ({
               <Button
                 size="small"
                 variant="outlined"
-                startIcon={<LinkOffIcon />}
+                startIcon={<DetachIcon />}
                 onClick={handleRemoveFromGroup}
                 fullWidth
               >
@@ -243,7 +242,7 @@ export const NeighbourStopPopup = ({
               <Button
                 size="small"
                 variant="outlined"
-                startIcon={<LinkIcon />}
+                startIcon={<AttachIcon />}
                 onClick={handleConnectAdjacent}
                 fullWidth
               >

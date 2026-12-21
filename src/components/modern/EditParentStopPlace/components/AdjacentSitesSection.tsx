@@ -12,8 +12,6 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import LinkIcon from "@mui/icons-material/Link";
-import CompareArrowsIcon from "@mui/icons-material/CompareArrows";
 import { Collapse, Divider, Typography } from "@mui/material";
 import { useState } from "react";
 import { useIntl } from "react-intl";
@@ -21,6 +19,7 @@ import { AdjacentSite } from "../types";
 import { AdjacentSiteItem } from "./AdjacentSiteItem";
 import { CollapsibleSectionHeader } from "../../Shared/CollapsibleSectionHeader";
 import { PendingRemovalRow } from "../../Shared/ElementStatus";
+import { AdjacentStopsIcon, AttachIcon } from "../../Shared/entityIcons";
 
 interface AdjacentSitesSectionProps {
   adjacentSites: AdjacentSite[];
@@ -49,7 +48,7 @@ export const AdjacentSitesSection: React.FC<AdjacentSitesSectionProps> = ({
     <>
       <Divider />
       <CollapsibleSectionHeader
-        icon={<CompareArrowsIcon fontSize="small" color="action" />}
+        icon={<AdjacentStopsIcon fontSize="small" color="action" />}
         title={formatMessage({ id: "connected_with_adjacent_stop_places" })}
         count={adjacentSites.length}
         expanded={expanded}
@@ -57,7 +56,7 @@ export const AdjacentSitesSection: React.FC<AdjacentSitesSectionProps> = ({
         action={{
           label: formatMessage({ id: "attach" }),
           tooltip: formatMessage({ id: "connect_to_adjacent_stop" }),
-          icon: <LinkIcon fontSize="small" />,
+          icon: <AttachIcon fontSize="small" />,
           onClick: onAddAdjacentSite,
           disabled: !canEdit,
         }}

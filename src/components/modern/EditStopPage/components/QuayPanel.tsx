@@ -14,7 +14,6 @@ limitations under the Licence. */
 
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import RemoveCircleOutlineOutlinedIcon from "@mui/icons-material/RemoveCircleOutlineOutlined";
-import LocationOnIcon from "@mui/icons-material/LocationOn";
 import {
   Box,
   Button,
@@ -48,6 +47,7 @@ import { KeyValuesTab } from "./KeyValuesTab";
 import { StopPlaceBreadcrumb } from "./StopPlaceBreadcrumb";
 import { TEXT_FIELD_MAX_LENGTH } from "../../Shared/fieldLimits";
 import { getQuayTitle } from "../../Shared/quayLabels";
+import { QuayIcon } from "../../Shared/entityIcons";
 
 /**
  * Full quay editor panel.
@@ -145,7 +145,7 @@ export const QuayPanel: React.FC<QuayPanelProps> = ({
             <ArrowBackIcon fontSize="small" />
           </IconButton>
         </Tooltip>
-        <LocationOnIcon sx={{ fontSize: "1.3rem", flexShrink: 0 }} />
+        <QuayIcon sx={{ fontSize: "1.3rem", flexShrink: 0 }} />
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography variant="subtitle1" sx={{ fontWeight: 600 }} noWrap>
             {displayCode}

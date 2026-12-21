@@ -12,7 +12,6 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import LocationOnIcon from "@mui/icons-material/LocationOn";
 import { Box, Collapse, Divider } from "@mui/material";
 import React from "react";
 import { useIntl } from "react-intl";
@@ -29,6 +28,7 @@ import { QuaysSectionProps } from "../types";
 
 import { QuayItem } from "./QuayItem";
 import { CollapsibleSectionHeader } from "../../Shared/CollapsibleSectionHeader";
+import { QuayIcon } from "../../Shared/entityIcons";
 
 export const QuaysSection: React.FC<QuaysSectionProps> = ({
   quays,
@@ -75,7 +75,7 @@ export const QuaysSection: React.FC<QuaysSectionProps> = ({
       <CollapsibleSectionHeader
         icon={
           <DirtyBadge dirty={isStatusEnabled && hasPendingEntry}>
-            <LocationOnIcon fontSize="small" color="action" />
+            <QuayIcon fontSize="small" color="action" />
           </DirtyBadge>
         }
         title={formatMessage({ id: "quays" })}

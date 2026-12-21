@@ -17,6 +17,7 @@ import React from "react";
 import { useIntl } from "react-intl";
 import ModalityIconImg from "../../../MainPage/ModalityIconImg";
 import { StopPlace } from "../types";
+import { modalityIconStyle } from "../../Shared/modalityIconSizes";
 
 export interface StopPlaceBreadcrumbProps {
   stopPlace: StopPlace;
@@ -47,7 +48,7 @@ export const StopPlaceBreadcrumb: React.FC<StopPlaceBreadcrumbProps> = ({
         <ModalityIconImg
           type={stopPlace.stopPlaceType || "other"}
           submode={stopPlace.submode}
-          svgStyle={{ width: 14, height: 14 }}
+          svgStyle={modalityIconStyle("small")}
         />
       </Box>
       <Typography variant="caption" noWrap sx={{ color: "text.secondary" }}>

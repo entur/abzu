@@ -13,12 +13,12 @@
  * limitations under the Licence. */
 
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
-import LinkOffIcon from "@mui/icons-material/LinkOff";
 import { Box, IconButton, Tooltip } from "@mui/material";
 import { useIntl } from "react-intl";
 import { LoadingDialog, useNavigateToStopPlace } from "../../Shared";
 import { StopPlaceListItemProps } from "../types";
 import { GroupMemberLabel } from "./GroupMemberLabel";
+import { DetachIcon } from "../../Shared/entityIcons";
 
 /**
  * Stop place list item — matches QuayItem row style.
@@ -73,7 +73,7 @@ export const StopPlaceListItem: React.FC<StopPlaceListItemProps> = ({
                 onClick={() => onRemove(stopPlace.id)}
                 sx={{ ml: 0.5 }}
               >
-                <LinkOffIcon fontSize="small" />
+                <DetachIcon fontSize="small" />
               </IconButton>
             </span>
           </Tooltip>

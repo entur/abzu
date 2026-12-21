@@ -19,9 +19,10 @@ import { useIntl } from "react-intl";
 import { useElementStatusEnabled } from "../ElementStatus";
 import { PanelToggleIcon } from "../PanelToggleIcon";
 import { EntityHeaderTitle } from "./EntityHeaderTitle";
+import { MODALITY_ICON_SIZE } from "../modalityIconSizes";
 
 /** The icon slot's size; MUI icons passed in should use it as their font size. */
-export const ENTITY_HEADER_ICON_SIZE = 32;
+export const ENTITY_HEADER_ICON_SIZE = MODALITY_ICON_SIZE.large;
 
 interface EntityHeaderProps {
   /** The entity type's icon, centred in a fixed-size slot. */

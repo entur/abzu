@@ -12,8 +12,8 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import TagIcon from "@mui/icons-material/LocalOfferOutlined";
 import { Chip, ChipProps } from "@mui/material";
+import { TagsIcon } from "./entityIcons";
 
 type TagChipProps = Omit<ChipProps, "icon" | "variant" | "size"> & {
   name: string;
@@ -27,7 +27,7 @@ type TagChipProps = Omit<ChipProps, "icon" | "variant" | "size"> & {
 export const TagChip = ({ name, sx, ...chipProps }: TagChipProps) => (
   <Chip
     {...chipProps}
-    icon={<TagIcon />}
+    icon={<TagsIcon />}
     label={name}
     size="small"
     variant="outlined"

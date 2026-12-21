@@ -12,7 +12,6 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import LinkIcon from "@mui/icons-material/Link";
 import { useIntl } from "react-intl";
 import { Entities } from "../../../../models/Entities";
 import { CenterMapButton, FavoriteButton } from "../../Shared";
@@ -26,6 +25,7 @@ import {
 } from "../../Shared/ElementStatus";
 import { StopStatusBanner } from "../../Shared/StopStatus";
 import { ParentStopPlaceHeaderProps } from "../types";
+import { MultimodalStopIcon } from "../../Shared/entityIcons";
 
 const HEADER_NAME_KEYS = ["name"] as const;
 
@@ -56,7 +56,7 @@ export const ParentStopPlaceHeader: React.FC<ParentStopPlaceHeaderProps> = ({
 
   return (
     <EntityHeader
-      icon={<LinkIcon sx={{ fontSize: ENTITY_HEADER_ICON_SIZE }} />}
+      icon={<MultimodalStopIcon sx={{ fontSize: ENTITY_HEADER_ICON_SIZE }} />}
       title={title}
       isTitleDirty={hasChangedKey(dirtyKeys, HEADER_NAME_KEYS)}
       placeLine={topographicPlace ? placeLine : undefined}

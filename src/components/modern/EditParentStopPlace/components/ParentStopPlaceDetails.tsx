@@ -13,10 +13,6 @@ See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
 import HistoryIcon from "@mui/icons-material/History";
-import LabelIcon from "@mui/icons-material/Label";
-import MyLocationIcon from "@mui/icons-material/MyLocation";
-import ShortTextIcon from "@mui/icons-material/ShortText";
-import WarningIcon from "@mui/icons-material/Warning";
 import {
   Box,
   Button,
@@ -24,19 +20,22 @@ import {
   IconButton,
   TextField,
   Tooltip,
-  Typography,
 } from "@mui/material";
 import { useIntl } from "react-intl";
 import { ImportedId, StopPlaceMembership, TagTray } from "../../Shared";
 import { ParentStopPlaceDetailsProps } from "../types";
 import { StopPostalAddressFields } from "../../Shared/StopDetails/StopPostalAddressFields";
 import { isNameMissing } from "../../Shared/StopNameAndType";
-import { useIsViewingOlderVersion } from "../../Shared/StopStatus";
 import {
   DirtyLabel,
   useElementStatusEnabled,
   useStopPlaceDirtyKeys,
 } from "../../Shared/ElementStatus";
+import {
+  AlternativeNamesIcon,
+  SetCentroidIcon,
+  TagsIcon,
+} from "../../Shared/entityIcons";
 
 /**
  * Details section for parent stop place
@@ -47,7 +46,6 @@ export const ParentStopPlaceDetails: React.FC<ParentStopPlaceDetailsProps> = ({
   description,
   url,
   location,
-  hasExpired,
   version,
   tags,
   importedId,
@@ -63,8 +61,6 @@ export const ParentStopPlaceDetails: React.FC<ParentStopPlaceDetailsProps> = ({
   onOpenVersions,
 }) => {
   const { formatMessage } = useIntl();
-  // An older version from the history is not "expired" (F-42).
-  const isViewingOlderVersion = useIsViewingOlderVersion();
   // Same field marks as the stop editor, behind the same setting (F-38).
   const isStatusEnabled = useElementStatusEnabled();
   const dirtyKeys = useStopPlaceDirtyKeys();
@@ -73,16 +69,6 @@ export const ParentStopPlaceDetails: React.FC<ParentStopPlaceDetailsProps> = ({
 
   return (
     <Box sx={{ p: 2, display: "flex", flexDirection: "column", gap: 1.5 }}>
-      {/* Expired Warning */}
-      {hasExpired && !isViewingOlderVersion && (
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-          <WarningIcon sx={{ color: "warning.main", fontSize: "1rem" }} />
-          <Typography variant="caption" sx={{ color: "error.main" }}>
-            {formatMessage({ id: "stop_has_expired" })}
-          </Typography>
-        </Box>
-      )}
-
       {/* Tags display */}
       {tags && tags.length > 0 && <TagTray tags={tags.map((t) => t.name)} />}
 
@@ -108,7 +94,7 @@ export const ParentStopPlaceDetails: React.FC<ParentStopPlaceDetailsProps> = ({
                 onClick={onOpenCoordinates}
                 disabled={!canEdit}
               >
-                <MyLocationIcon fontSize="small" />
+                <SetCentroidIcon fontSize="small" />
               </IconButton>
             </span>
           </Tooltip>
@@ -176,7 +162,7 @@ export const ParentStopPlaceDetails: React.FC<ParentStopPlaceDetailsProps> = ({
       <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
         <Button
           size="small"
-          startIcon={<ShortTextIcon fontSize="small" />}
+          startIcon={<AlternativeNamesIcon fontSize="small" />}
           onClick={onOpenAltNames}
           variant="outlined"
         >
@@ -185,7 +171,7 @@ export const ParentStopPlaceDetails: React.FC<ParentStopPlaceDetailsProps> = ({
         {canEdit && (
           <Button
             size="small"
-            startIcon={<LabelIcon fontSize="small" />}
+            startIcon={<TagsIcon fontSize="small" />}
             onClick={onOpenTags}
             variant="outlined"
           >

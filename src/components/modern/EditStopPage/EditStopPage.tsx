@@ -378,12 +378,8 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
     <>
       <EditorMinimizedFrame isVisible={!isOpen && !!originalStopPlace}>
         <MinimizedBar
-          icon={<span />}
-          hasId={!!stopPlace.id}
-          onExpand={handleToggle}
-          onClose={handleAllowUserToGoBack}
           isMobile={isMobile}
-          customHeader={renderHeader(false)}
+          header={renderHeader(false)}
           tabStrip={
             <StopPlaceTabStrip
               activeTab={activeTab}

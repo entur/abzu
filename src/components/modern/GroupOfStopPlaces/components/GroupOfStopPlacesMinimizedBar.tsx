@@ -57,8 +57,6 @@ export const GroupOfStopPlacesMinimizedBar: React.FC<
 }) => (
   <EditorMinimizedFrame isVisible={!isOpen}>
     <MinimizedBar
-      icon={<span />}
-      hasId={!!groupOfStopPlaces?.id}
       actionBar={
         <GroupOfStopPlacesActions
           hasId={!!groupOfStopPlaces?.id}
@@ -73,11 +71,8 @@ export const GroupOfStopPlacesMinimizedBar: React.FC<
           onSave={onOpenSave}
         />
       }
-      onExpand={onExpand}
-      onClose={onClose}
-      centerLocation={centerLocation}
       isMobile={isMobile}
-      customHeader={
+      header={
         <GroupOfStopPlacesHeader
           groupOfStopPlaces={groupOfStopPlaces}
           originalGOS={originalGOS}

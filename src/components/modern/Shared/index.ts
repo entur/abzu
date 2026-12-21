@@ -2,7 +2,7 @@ export { addItemButtonSx } from "./addItemButtonSx";
 export { CenterMapButton } from "./CenterMapButton";
 export { CopyIdButton } from "./CopyIdButton";
 export { CountBadge } from "./CountBadge";
-export { ExpiredWarning } from "./ExpiredWarning";
+export { ExpiredChip } from "./ExpiredChip";
 export { EntityTabStrip, type EntityTabDefinition } from "./EntityTabStrip";
 export { FavoriteButton } from "./FavoriteButton";
 export { GroupMembership } from "./GroupMembership";

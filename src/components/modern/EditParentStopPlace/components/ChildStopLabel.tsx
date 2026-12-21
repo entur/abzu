@@ -16,8 +16,7 @@ import { Box, Typography } from "@mui/material";
 import ModalityIconImg from "../../../MainPage/ModalityIconImg";
 import { CopyIdButton } from "../../Shared";
 import { ChildStopPlace } from "../types";
-
-const MODALITY_ICON_SIZE = 20;
+import { modalityIconStyle } from "../../Shared/modalityIconSizes";
 
 interface ChildStopLabelProps {
   child: ChildStopPlace;
@@ -30,7 +29,7 @@ export const ChildStopLabel: React.FC<ChildStopLabelProps> = ({ child }) => (
       <ModalityIconImg
         type={child.stopPlaceType}
         submode={child.submode}
-        svgStyle={{ width: MODALITY_ICON_SIZE, height: MODALITY_ICON_SIZE }}
+        svgStyle={modalityIconStyle("medium")}
       />
     </Box>
     <Box sx={{ flex: 1, minWidth: 0 }}>

@@ -25,11 +25,12 @@ import React, { useState } from "react";
 import { useIntl } from "react-intl";
 import { StopPlaceActions, UserActions } from "../../../actions";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
-import HasExpiredInfo from "../../MainPage/HasExpiredInfo";
 import ModalityIconImg from "../../MainPage/ModalityIconImg";
 import { AdjacentFromSelect } from "./AdjacentFromSelect";
 import { DialogActionsRow } from "./DialogActionsRow";
 import { DialogHeader } from "./DialogHeader";
+import { ExpiredChip } from "../Shared/ExpiredChip";
+import { modalityIconStyle } from "../Shared/modalityIconSizes";
 
 interface ChildStop {
   id: string;
@@ -183,6 +184,7 @@ export const AddAdjacentStopsDialog: React.FC = () => {
                                 <ModalityIconImg
                                   type={child.stopPlaceType}
                                   submode={child.submode}
+                                  svgStyle={modalityIconStyle("medium")}
                                 />
                               </Box>
                             )}
@@ -205,10 +207,7 @@ export const AddAdjacentStopsDialog: React.FC = () => {
                             >
                               {child.id}
                             </Typography>
-                            <HasExpiredInfo
-                              show={child.hasExpired}
-                              formatMessage={formatMessage}
-                            />
+                            {child.hasExpired && <ExpiredChip />}
                           </Box>
                         }
                       />

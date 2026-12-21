@@ -12,11 +12,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import {
-  BookmarkRemove as RemoveFavoriteIcon,
-  GroupWork as GroupIcon,
-  Link as LinkIcon,
-} from "@mui/icons-material";
+import { BookmarkRemove as RemoveFavoriteIcon } from "@mui/icons-material";
 import {
   Box,
   IconButton,
@@ -32,6 +28,11 @@ import { useIntl } from "react-intl";
 import { Entities } from "../../../../../../models/Entities";
 import { FavoriteStopPlace } from "../../../../../../utils/favoriteStopPlaces";
 import ModalityIconImg from "../../../../../MainPage/ModalityIconImg";
+import {
+  GroupOfStopPlacesIcon,
+  MultimodalStopIcon,
+} from "../../../../Shared/entityIcons";
+import { modalityIconStyle } from "../../../../Shared/modalityIconSizes";
 
 interface FavoriteItemProps {
   favorite: FavoriteStopPlace;
@@ -53,21 +54,23 @@ export const FavoriteItem: React.FC<FavoriteItemProps> = ({
 
   const getIcon = () => {
     if (favorite.entityType === Entities.GROUP_OF_STOP_PLACE) {
-      return <GroupIcon sx={{ color: theme.palette.primary.main }} />;
+      return (
+        <GroupOfStopPlacesIcon sx={{ color: theme.palette.primary.main }} />
+      );
     }
 
     if (
       favorite.isParent ||
       (!favorite.stopPlaceType && favorite.entityType === Entities.STOP_PLACE)
     ) {
-      return <LinkIcon sx={{ color: theme.palette.primary.main }} />;
+      return <MultimodalStopIcon sx={{ color: theme.palette.primary.main }} />;
     }
 
     return (
       <ModalityIconImg
         type={favorite.stopPlaceType}
         submode={favorite.submode}
-        svgStyle={{ transform: "scale(0.8)" }}
+        svgStyle={modalityIconStyle("medium")}
       />
     );
   };

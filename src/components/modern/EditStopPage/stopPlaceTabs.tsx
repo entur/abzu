@@ -15,7 +15,6 @@ limitations under the Licence. */
 import AccessibleIcon from "@mui/icons-material/Accessible";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import SupportAgentIcon from "@mui/icons-material/SupportAgent";
-import VpnKeyIcon from "@mui/icons-material/VpnKey";
 import React from "react";
 import BusShelter from "../../../static/icons/facilities/BusShelter";
 import {
@@ -24,6 +23,7 @@ import {
   FACILITIES_TAB_KEYS,
   KEY_VALUES_TAB_KEYS,
 } from "../Shared/ElementStatus";
+import { KeyValuesIcon } from "../Shared/entityIcons";
 
 const BUS_SHELTER_FONT_SIZE = "1.25rem";
 
@@ -76,7 +76,7 @@ export const STOP_PLACE_TABS: readonly StopPlaceTabDefinition[] = [
     index: 4,
     id: "keyValues",
     labelId: "key_values_hint",
-    renderIcon: () => <VpnKeyIcon fontSize="small" />,
+    renderIcon: () => <KeyValuesIcon fontSize="small" />,
     dirtyKeys: KEY_VALUES_TAB_KEYS,
   },
 ];

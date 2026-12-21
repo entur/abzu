@@ -58,8 +58,6 @@ export const ParentStopPlaceMinimizedBar: React.FC<
 }) => (
   <EditorMinimizedFrame isVisible={!isOpen && !!originalStopPlace}>
     <MinimizedBar
-      icon={<span />}
-      hasId={!!stopPlace?.id}
       actionBar={
         <ParentStopPlaceActions
           hasId={!!stopPlace?.id}
@@ -74,11 +72,8 @@ export const ParentStopPlaceMinimizedBar: React.FC<
           onSave={onOpenSave}
         />
       }
-      onExpand={onExpand}
-      onClose={onClose}
-      centerLocation={centerLocation}
       isMobile={isMobile}
-      customHeader={
+      header={
         <ParentStopPlaceHeader
           stopPlace={stopPlace}
           originalStopPlace={originalStopPlace}

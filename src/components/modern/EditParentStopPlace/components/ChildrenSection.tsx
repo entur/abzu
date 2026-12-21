@@ -12,8 +12,6 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import AccountTreeIcon from "@mui/icons-material/AccountTree";
-import LinkIcon from "@mui/icons-material/Link";
 import {
   Box,
   CircularProgress,
@@ -35,6 +33,7 @@ import {
 import { useRemovedChildren } from "../hooks/useRemovedChildren";
 import { ChildStopLabel } from "./ChildStopLabel";
 import { LastChildWarning } from "./LastChildWarning";
+import { AttachIcon, MultimodalStopIcon } from "../../Shared/entityIcons";
 
 interface ChildrenSectionProps {
   children: ChildStopPlace[];
@@ -69,7 +68,7 @@ export const ChildrenSection: React.FC<ChildrenSectionProps> = ({
       <CollapsibleSectionHeader
         icon={
           <DirtyBadge dirty={hasStagedChildChanges}>
-            <AccountTreeIcon fontSize="small" color="action" />
+            <MultimodalStopIcon fontSize="small" color="action" />
           </DirtyBadge>
         }
         title={formatMessage({ id: "children" })}
@@ -79,7 +78,7 @@ export const ChildrenSection: React.FC<ChildrenSectionProps> = ({
         action={{
           label: formatMessage({ id: "attach" }),
           tooltip: formatMessage({ id: "attach_stop_place" }),
-          icon: <LinkIcon fontSize="small" />,
+          icon: <AttachIcon fontSize="small" />,
           onClick: onAddChildren,
           disabled: !canEdit || isLoading,
         }}

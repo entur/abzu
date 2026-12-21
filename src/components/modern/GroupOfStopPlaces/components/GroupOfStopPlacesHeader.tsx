@@ -12,7 +12,6 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import GroupWorkIcon from "@mui/icons-material/GroupWork";
 import { Box, Tooltip } from "@mui/material";
 import { useIntl } from "react-intl";
 import { Entities } from "../../../../models/Entities";
@@ -24,6 +23,7 @@ import {
 import { useGroupFieldDirty } from "../hooks/useGroupFieldDirty";
 import { useGroupMemberFit } from "../hooks/useGroupMemberFit";
 import { GroupOfStopPlacesHeaderProps, GroupTopographicPlace } from "../types";
+import { GroupOfStopPlacesIcon } from "../../Shared/entityIcons";
 
 const formatPlace = (place: GroupTopographicPlace) =>
   `${place.topographicPlace}, ${place.parentTopographicPlace}`;
@@ -82,7 +82,9 @@ export const GroupOfStopPlacesHeader: React.FC<
 
   return (
     <EntityHeader
-      icon={<GroupWorkIcon sx={{ fontSize: ENTITY_HEADER_ICON_SIZE }} />}
+      icon={
+        <GroupOfStopPlacesIcon sx={{ fontSize: ENTITY_HEADER_ICON_SIZE }} />
+      }
       title={title}
       isTitleDirty={isNameDirty}
       placeLine={placeLine}

@@ -12,7 +12,6 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import LocalParkingIcon from "@mui/icons-material/LocalParking";
 import { Box, Collapse, Divider } from "@mui/material";
 import React from "react";
 import { useIntl } from "react-intl";
@@ -28,6 +27,7 @@ import { useScrollToReturnedRow } from "../hooks/useScrollToReturnedRow";
 import { ParkingSectionProps } from "../types";
 import { ParkingItem } from "./ParkingItem";
 import { CollapsibleSectionHeader } from "../../Shared/CollapsibleSectionHeader";
+import { ParkAndRideIcon } from "../../Shared/entityIcons";
 
 export const ParkingSection: React.FC<ParkingSectionProps> = ({
   parking,
@@ -67,7 +67,7 @@ export const ParkingSection: React.FC<ParkingSectionProps> = ({
       <CollapsibleSectionHeader
         icon={
           <DirtyBadge dirty={isStatusEnabled && hasPendingEntry}>
-            <LocalParkingIcon fontSize="small" color="action" />
+            <ParkAndRideIcon fontSize="small" color="action" />
           </DirtyBadge>
         }
         title={formatMessage({ id: "parking" })}

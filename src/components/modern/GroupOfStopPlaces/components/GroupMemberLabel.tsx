@@ -12,15 +12,14 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import InsertLinkIcon from "@mui/icons-material/InsertLink";
 import { Box, Typography } from "@mui/material";
 import ModalityIconImg from "../../../MainPage/ModalityIconImg";
 import ModalityIconTray from "../../../ReportPage/ModalityIconTray";
 import { CopyIdButton } from "../../Shared";
 import { StopPlace } from "../types";
-import { ExpiredMemberChip } from "./ExpiredMemberChip";
-
-const MODALITY_ICON_SIZE = 20;
+import { ExpiredChip } from "../../Shared/ExpiredChip";
+import { MultimodalStopIcon } from "../../Shared/entityIcons";
+import { modalityIconStyle } from "../../Shared/modalityIconSizes";
 
 interface GroupMemberLabelProps {
   stopPlace: StopPlace;
@@ -43,11 +42,11 @@ export const GroupMemberLabel: React.FC<GroupMemberLabelProps> = ({
         <ModalityIconImg
           type={stopPlace.stopPlaceType}
           submode={stopPlace.submode}
-          svgStyle={{ width: MODALITY_ICON_SIZE, height: MODALITY_ICON_SIZE }}
+          svgStyle={modalityIconStyle("medium")}
         />
       )}
       {stopPlace.adjacentSites && stopPlace.adjacentSites.length > 0 && (
-        <InsertLinkIcon
+        <MultimodalStopIcon
           sx={{ fontSize: "0.9rem", color: "text.secondary", ml: -0.5 }}
         />
       )}
@@ -58,7 +57,9 @@ export const GroupMemberLabel: React.FC<GroupMemberLabelProps> = ({
         <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
           {stopPlace.name}
         </Typography>
-        {stopPlace.hasExpired && <ExpiredMemberChip />}
+        {stopPlace.hasExpired && (
+          <ExpiredChip hintId="group_member_expired_hint" />
+        )}
       </Box>
       {stopPlace.id && (
         <Box sx={{ display: "flex", alignItems: "center", gap: 0.25 }}>
