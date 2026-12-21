@@ -16,6 +16,7 @@ import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { Box, Button, Chip, Tooltip, Typography } from "@mui/material";
 import React from "react";
+import { sectionHeaderSx } from "./SectionHeader";
 
 const TOGGLE_KEYS = new Set(["Enter", " "]);
 /** Marks the action, so a click on it (even when disabled) doesn't toggle. */
@@ -76,12 +77,7 @@ export const CollapsibleSectionHeader = ({
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       sx={{
-        display: "flex",
-        alignItems: "center",
-        gap: 1,
-        px: 2,
-        py: 1.5,
-        bgcolor: "background.default",
+        ...sectionHeaderSx,
         cursor: "pointer",
         userSelect: "none",
         "&:focus-visible": {

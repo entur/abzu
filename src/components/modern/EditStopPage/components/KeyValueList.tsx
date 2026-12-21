@@ -14,10 +14,10 @@
 
 import { Box, Divider, List, ListItem, Typography } from "@mui/material";
 import React from "react";
-import { useIntl } from "react-intl";
 import { PendingRemovalRow } from "../../Shared/ElementStatus";
 import type { KeyValue } from "../hooks/useKeyValueForm";
 import { KeyValueRow } from "./KeyValueRow";
+import { EmptyListMessage } from "../../Shared/EmptyListMessage";
 
 const VALUE_SEPARATOR = ", ";
 
@@ -40,14 +40,8 @@ export const KeyValueList = ({
   onRemove,
   onRestore,
 }: KeyValueListProps) => {
-  const { formatMessage } = useIntl();
-
   if (keyValues.length === 0 && removedKeyValues.length === 0) {
-    return (
-      <Typography variant="body2" sx={{ color: "text.secondary", py: 1 }}>
-        {formatMessage({ id: "key_values_no" })}
-      </Typography>
-    );
+    return <EmptyListMessage messageId="key_values_no" inset={false} />;
   }
 
   return (

@@ -12,13 +12,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import {
-  Box,
-  CircularProgress,
-  Collapse,
-  Divider,
-  Typography,
-} from "@mui/material";
+import { Box, CircularProgress, Collapse, Divider } from "@mui/material";
 import { useState } from "react";
 import { useIntl } from "react-intl";
 import { ChildStopPlace } from "../types";
@@ -34,6 +28,7 @@ import { useRemovedChildren } from "../hooks/useRemovedChildren";
 import { ChildStopLabel } from "./ChildStopLabel";
 import { LastChildWarning } from "./LastChildWarning";
 import { AttachIcon, MultimodalStopIcon } from "../../Shared/entityIcons";
+import { EmptyListMessage } from "../../Shared/EmptyListMessage";
 
 interface ChildrenSectionProps {
   children: ChildStopPlace[];
@@ -65,6 +60,7 @@ export const ChildrenSection: React.FC<ChildrenSectionProps> = ({
 
   return (
     <>
+      <Divider />
       <CollapsibleSectionHeader
         icon={
           <DirtyBadge dirty={hasStagedChildChanges}>
@@ -91,13 +87,7 @@ export const ChildrenSection: React.FC<ChildrenSectionProps> = ({
             <CircularProgress size={24} />
           </Box>
         )}
-        {!isLoading && isEmpty && (
-          <Box sx={{ p: 3, textAlign: "center", color: "text.secondary" }}>
-            <Typography variant="body2">
-              {formatMessage({ id: "no_children" })}
-            </Typography>
-          </Box>
-        )}
+        {!isLoading && isEmpty && <EmptyListMessage messageId="no_children" />}
         {children.map((child) => (
           <ChildStopItem
             key={child.id}

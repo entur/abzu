@@ -20,6 +20,7 @@ import { AdjacentSiteItem } from "./AdjacentSiteItem";
 import { CollapsibleSectionHeader } from "../../Shared/CollapsibleSectionHeader";
 import { PendingRemovalRow } from "../../Shared/ElementStatus";
 import { AdjacentStopsIcon, AttachIcon } from "../../Shared/entityIcons";
+import { EmptyListMessage } from "../../Shared/EmptyListMessage";
 
 interface AdjacentSitesSectionProps {
   adjacentSites: AdjacentSite[];
@@ -54,7 +55,7 @@ export const AdjacentSitesSection: React.FC<AdjacentSitesSectionProps> = ({
         expanded={expanded}
         onToggle={() => setExpanded((v) => !v)}
         action={{
-          label: formatMessage({ id: "attach" }),
+          label: formatMessage({ id: "connect_adjacent_confirm" }),
           tooltip: formatMessage({ id: "connect_to_adjacent_stop" }),
           icon: <AttachIcon fontSize="small" />,
           onClick: onAddAdjacentSite,
@@ -64,6 +65,9 @@ export const AdjacentSitesSection: React.FC<AdjacentSitesSectionProps> = ({
 
       <Collapse in={expanded}>
         <Divider />
+        {adjacentSites.length === 0 && removedLinks.length === 0 && (
+          <EmptyListMessage messageId="no_adjacent_stop_places" />
+        )}
         {adjacentSites.map((site) => (
           <AdjacentSiteItem
             key={site.ref}

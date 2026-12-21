@@ -13,27 +13,18 @@
  limitations under the Licence. */
 
 import AddIcon from "@mui/icons-material/Add";
-import ExpandLessIcon from "@mui/icons-material/ExpandLess";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import PlaceIcon from "@mui/icons-material/Place";
-import {
-  Box,
-  Chip,
-  Collapse,
-  Divider,
-  IconButton,
-  Tooltip,
-  Typography,
-} from "@mui/material";
+import { Box, Collapse, Divider } from "@mui/material";
 import { useState } from "react";
 import { useIntl } from "react-intl";
 import { AddMemberToGroup } from "../../Dialogs";
-import { addItemButtonSx } from "../../Shared";
+import { CollapsibleSectionHeader } from "../../Shared/CollapsibleSectionHeader";
 import { PendingRemovalRow } from "../../Shared/ElementStatus";
 import { useRemovedMembers } from "../hooks/useRemovedMembers";
 import { GroupOfStopPlacesListProps } from "../types";
 import { GroupMemberLabel } from "./GroupMemberLabel";
 import { StopPlaceListItem } from "./StopPlaceListItem";
+import { EmptyListMessage } from "../../Shared/EmptyListMessage";
 
 /**
  * Collapsible list of stop places in a group — matches QuaysSection pattern.
@@ -60,58 +51,25 @@ export const GroupOfStopPlacesList: React.FC<GroupOfStopPlacesListProps> = ({
     <Box>
       <Divider />
 
-      {/* Section header — click to toggle */}
-      <Box
-        onClick={() => setExpanded((v) => !v)}
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          gap: 1,
-          px: 2,
-          py: 1.5,
-          bgcolor: "background.default",
-          cursor: "pointer",
-          userSelect: "none",
+      <CollapsibleSectionHeader
+        icon={<PlaceIcon fontSize="small" color="action" />}
+        title={formatMessage({ id: "stop_places" })}
+        count={stopPlaces.length}
+        expanded={expanded}
+        onToggle={() => setExpanded((v) => !v)}
+        action={{
+          label: formatMessage({ id: "add" }),
+          tooltip: formatMessage({ id: "add_stop_place_to_group" }),
+          icon: <AddIcon fontSize="small" />,
+          onClick: () => setAddDialogOpen(true),
+          disabled: !canEdit,
         }}
-      >
-        <PlaceIcon fontSize="small" color="action" />
-        <Typography variant="subtitle2" sx={{ fontWeight: 600, flex: 1 }}>
-          {formatMessage({ id: "stop_places" })}
-        </Typography>
-        <Chip label={stopPlaces.length} size="small" />
-        {expanded ? (
-          <ExpandLessIcon fontSize="small" color="action" />
-        ) : (
-          <ExpandMoreIcon fontSize="small" color="action" />
-        )}
-        <Tooltip title={formatMessage({ id: "add_stop_place_to_group" })}>
-          <span>
-            <IconButton
-              aria-label={formatMessage({ id: "add_stop_place_to_group" })}
-              size="small"
-              onClick={(e) => {
-                e.stopPropagation();
-                setAddDialogOpen(true);
-              }}
-              disabled={!canEdit}
-              sx={addItemButtonSx("primary.main")}
-            >
-              <AddIcon fontSize="small" />
-            </IconButton>
-          </span>
-        </Tooltip>
-      </Box>
+      />
 
       {/* Collapsible list */}
       <Collapse in={expanded}>
         <Divider />
-        {isEmpty && (
-          <Box sx={{ p: 3, textAlign: "center", color: "text.secondary" }}>
-            <Typography variant="body2">
-              {formatMessage({ id: "no_stop_places" })}
-            </Typography>
-          </Box>
-        )}
+        {isEmpty && <EmptyListMessage messageId="no_stop_places" />}
         {stopPlaces.map((stopPlace) => (
           <StopPlaceListItem
             key={`stop-place-${stopPlace.id}`}

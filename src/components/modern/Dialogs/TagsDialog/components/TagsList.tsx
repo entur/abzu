@@ -12,12 +12,12 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import { Box, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 import React from "react";
-import { useIntl } from "react-intl";
 import { Tag } from "../hooks/useTagsDialog";
 import { TagItem } from "./TagItem";
 import { TagRemovedRow } from "./TagRemovedRow";
+import { EmptyListMessage } from "../../../Shared/EmptyListMessage";
 
 interface TagsListProps {
   tags: Tag[];
@@ -37,8 +37,6 @@ export const TagsList: React.FC<TagsListProps> = ({
   onDeleteTag,
   onUndoRemoval,
 }) => {
-  const { formatMessage } = useIntl();
-
   return (
     <Box sx={{ mb: 3, maxHeight: 300, overflowY: "auto" }}>
       {tags && tags.length > 0 ? (
@@ -54,12 +52,7 @@ export const TagsList: React.FC<TagsListProps> = ({
           ),
         )
       ) : (
-        <Typography
-          variant="body2"
-          sx={{ textAlign: "center", py: 3, color: "text.secondary" }}
-        >
-          {formatMessage({ id: "no_tags" })}
-        </Typography>
+        <EmptyListMessage messageId="no_tags" inset={false} />
       )}
     </Box>
   );

@@ -25,6 +25,7 @@ import {
 import { useAppDispatch } from "../../../../store/hooks";
 import { Parking } from "../types";
 import { OpeningHoursRow } from "./OpeningHoursRow";
+import { EmptyListMessage } from "../../Shared/EmptyListMessage";
 
 interface OpeningHoursFieldsProps {
   parking: Parking;
@@ -68,9 +69,7 @@ export const OpeningHoursFields: React.FC<OpeningHoursFieldsProps> = ({
       </Typography>
 
       {conditions.length === 0 && (
-        <Typography variant="body2" sx={{ color: "text.secondary" }}>
-          {formatMessage({ id: "opening_hours_none" })}
-        </Typography>
+        <EmptyListMessage messageId="opening_hours_none" inset={false} />
       )}
 
       {conditions.map((condition, conditionIndex) => (

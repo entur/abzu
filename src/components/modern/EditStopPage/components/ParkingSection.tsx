@@ -28,6 +28,7 @@ import { ParkingSectionProps } from "../types";
 import { ParkingItem } from "./ParkingItem";
 import { CollapsibleSectionHeader } from "../../Shared/CollapsibleSectionHeader";
 import { ParkAndRideIcon } from "../../Shared/entityIcons";
+import { EmptyListMessage } from "../../Shared/EmptyListMessage";
 
 export const ParkingSection: React.FC<ParkingSectionProps> = ({
   parking,
@@ -82,6 +83,7 @@ export const ParkingSection: React.FC<ParkingSectionProps> = ({
       {/* Collapsible parking list */}
       <Collapse in={expanded}>
         <Divider />
+        {entries.length === 0 && <EmptyListMessage messageId="no_parking" />}
         {entries.map((entry, position) => (
           <ParkingItem
             key={entry.element.id || `parking-${position}`}

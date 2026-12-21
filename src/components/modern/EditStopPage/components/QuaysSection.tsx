@@ -29,6 +29,7 @@ import { QuaysSectionProps } from "../types";
 import { QuayItem } from "./QuayItem";
 import { CollapsibleSectionHeader } from "../../Shared/CollapsibleSectionHeader";
 import { QuayIcon } from "../../Shared/entityIcons";
+import { EmptyListMessage } from "../../Shared/EmptyListMessage";
 
 export const QuaysSection: React.FC<QuaysSectionProps> = ({
   quays,
@@ -87,6 +88,7 @@ export const QuaysSection: React.FC<QuaysSectionProps> = ({
       {/* Collapsible quay list */}
       <Collapse in={expanded}>
         <Divider />
+        {entries.length === 0 && <EmptyListMessage messageId="no_quays" />}
         {entries.map((entry, position) => (
           <QuayItem
             key={entry.element.id || `quay-${position}`}

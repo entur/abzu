@@ -12,7 +12,7 @@
  * See the Licence for the specific language governing permissions and
  * limitations under the Licence. */
 
-import { Box, Chip, Divider, Typography } from "@mui/material";
+import { Box, Divider, Typography } from "@mui/material";
 import React from "react";
 import { useIntl } from "react-intl";
 import { StopPlaceActions } from "../../../../actions";
@@ -26,6 +26,9 @@ import {
 import { useSavedQuay } from "../hooks/useSavedQuay";
 import { Quay } from "../types";
 import { BoardingPositionId, BoardingPositionRow } from "./BoardingPositionRow";
+import { EmptyListMessage } from "../../Shared/EmptyListMessage";
+import { BoardingPositionIcon } from "../../Shared/entityIcons";
+import { SectionHeader } from "../../Shared/SectionHeader";
 
 /** Shown for a removed boarding position that had no public code. */
 const MISSING_PUBLIC_CODE = "–";
@@ -67,33 +70,14 @@ export const BoardingPositionsTab: React.FC<BoardingPositionsTabProps> = ({
 
   return (
     <Box>
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          gap: 1,
-          px: 2,
-          py: 1,
-          bgcolor: "background.default",
-        }}
-      >
-        <Typography
-          variant="caption"
-          sx={{ color: "text.secondary", flex: 1, fontWeight: 600 }}
-        >
-          {formatMessage({ id: "boarding_positions_tab_label" })}
-        </Typography>
-        <Chip label={boardingPositions.length} size="small" />
-      </Box>
+      <SectionHeader
+        icon={<BoardingPositionIcon fontSize="small" color="action" />}
+        title={formatMessage({ id: "boarding_positions_tab_label" })}
+        count={boardingPositions.length}
+      />
       <Divider />
 
-      {isEmpty && (
-        <Box sx={{ px: 2, py: 1 }}>
-          <Typography variant="body2" sx={{ color: "text.secondary" }}>
-            {formatMessage({ id: "no_boarding_positions" })}
-          </Typography>
-        </Box>
-      )}
+      {isEmpty && <EmptyListMessage messageId="no_boarding_positions" />}
 
       {boardingPositions.map((boardingPosition, index) => (
         <BoardingPositionRow
