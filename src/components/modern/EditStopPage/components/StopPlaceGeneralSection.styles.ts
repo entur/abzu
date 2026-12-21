@@ -22,19 +22,4 @@ export const generalSectionStyles: Record<string, SxProps<Theme>> = {
   fieldRow: {
     mb: 1.5,
   },
-  sectionLabel: {
-    fontWeight: 600,
-    mb: 0.5,
-    color: "text.secondary",
-    textTransform: "uppercase",
-    fontSize: "0.7rem",
-    letterSpacing: "0.08em",
-  },
-  tagRow: {
-    display: "flex",
-    alignItems: "center",
-    gap: 1,
-    flexWrap: "wrap",
-    mb: 1,
-  },
 };

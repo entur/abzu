@@ -13,14 +13,7 @@ See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
 import { MyLocationOutlined } from "@mui/icons-material";
-import {
-  Divider,
-  ListItemIcon,
-  ListItemText,
-  MenuItem,
-  MenuList,
-  useTheme,
-} from "@mui/material";
+import { Divider, MenuList } from "@mui/material";
 import React, { useState } from "react";
 import { useIntl } from "react-intl";
 import { useSelector } from "react-redux";
@@ -29,11 +22,10 @@ import { useAppDispatch } from "../../../../store/hooks";
 import { DefaultMapSettingsDialog } from "../../Dialogs/DefaultMapSettingsDialog";
 import { CrosshairPicker } from "../crosshair";
 import { MarkerSizePicker } from "../markerSize/MarkerSizePicker";
-import { SettingIndicator } from "../../Shared";
+import { SettingMenuItem } from "../../Shared/SettingMenuItem";
 
 export const MapSettingsPanel: React.FC = () => {
   const { formatMessage } = useIntl();
-  const theme = useTheme();
   const dispatch = useAppDispatch();
   const [showSettingsDialog, setShowSettingsDialog] = useState(false);
 
@@ -85,20 +77,6 @@ export const MapSettingsPanel: React.FC = () => {
     dispatch(UserActions.toggleShowPublicCode(value));
   };
 
-  const settingItemStyle = {
-    py: 1,
-    px: 1.5,
-    borderRadius: 1,
-    mb: 0.5,
-    fontSize: "0.875rem",
-    minHeight: 40,
-    display: "flex",
-    alignItems: "center",
-    "&:hover": {
-      backgroundColor: theme.palette.action.hover,
-    },
-  };
-
   const settingItems = [
     {
       key: "pathLinks",
@@ -136,58 +114,27 @@ export const MapSettingsPanel: React.FC = () => {
     <>
       <MenuList sx={{ p: 0 }}>
         {/* Default Map Settings - at the top */}
-        <MenuItem
-          onClick={() => setShowSettingsDialog(true)}
-          sx={settingItemStyle}
-        >
-          <ListItemIcon sx={{ minWidth: 32 }}>
+        <SettingMenuItem
+          label={formatMessage({ id: "default_map_location" })}
+          icon={
             <MyLocationOutlined
               fontSize="small"
-              sx={{ color: theme.palette.text.secondary }}
+              sx={{ color: "text.secondary" }}
             />
-          </ListItemIcon>
-          <ListItemText
-            primary={
-              formatMessage({ id: "default_map_location" }) ||
-              "Default map location"
-            }
-            slotProps={{
-              primary: {
-                sx: {
-                  fontSize: "0.875rem",
-                },
-              },
-            }}
-          />
-        </MenuItem>
+          }
+          onClick={() => setShowSettingsDialog(true)}
+        />
 
         <Divider sx={{ my: 1 }} />
 
         {/* Other settings items */}
         {settingItems.map((item) => (
-          <MenuItem
-            role="menuitemcheckbox"
-            aria-checked={item.checked}
+          <SettingMenuItem
             key={item.key}
+            label={item.label}
+            checked={item.checked}
             onClick={() => item.onChange(!item.checked)}
-            sx={settingItemStyle}
-          >
-            <ListItemIcon sx={{ minWidth: 32 }}>
-              <SettingIndicator checked={item.checked} />
-            </ListItemIcon>
-            <ListItemText
-              primary={item.label}
-              slotProps={{
-                primary: {
-                  sx: {
-                    fontSize: "0.875rem",
-                    // MenuItem doesn't wrap; long labels were cut off.
-                    whiteSpace: "normal",
-                  },
-                },
-              }}
-            />
-          </MenuItem>
+          />
         ))}
       </MenuList>
 

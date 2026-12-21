@@ -12,10 +12,10 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import CloseIcon from "@mui/icons-material/Close";
 import MinimizeIcon from "@mui/icons-material/Minimize";
-import { Box, IconButton, Tooltip, Typography } from "@mui/material";
+import { IconButton, Tooltip, Typography } from "@mui/material";
 import { useIntl } from "react-intl";
+import { PanelHeader } from "../Shared/PanelHeader";
 
 interface TourPanelHeaderProps {
   title: string;
@@ -35,25 +35,22 @@ export const TourPanelHeader = ({
   const end = formatMessage({ id: "guided_tour_end" });
 
   return (
-    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-      <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Typography variant="subtitle2" noWrap sx={{ fontWeight: 600 }}>
-          {title}
-        </Typography>
+    <PanelHeader
+      title={title}
+      caption={
         <Typography variant="caption" sx={{ color: "text.secondary" }}>
           {progress}
         </Typography>
-      </Box>
-      <Tooltip title={minimise}>
-        <IconButton size="small" aria-label={minimise} onClick={onMinimise}>
-          <MinimizeIcon fontSize="small" />
-        </IconButton>
-      </Tooltip>
-      <Tooltip title={end}>
-        <IconButton size="small" aria-label={end} onClick={onEnd}>
-          <CloseIcon fontSize="small" />
-        </IconButton>
-      </Tooltip>
-    </Box>
+      }
+      actions={
+        <Tooltip title={minimise}>
+          <IconButton size="small" aria-label={minimise} onClick={onMinimise}>
+            <MinimizeIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+      }
+      onClose={onEnd}
+      closeLabel={end}
+    />
   );
 };

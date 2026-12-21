@@ -12,17 +12,8 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import RemoveCircleOutlineOutlinedIcon from "@mui/icons-material/RemoveCircleOutlineOutlined";
-import {
-  Box,
-  Button,
-  Divider,
-  IconButton,
-  TextField,
-  Tooltip,
-  Typography,
-} from "@mui/material";
+import { Box, Button, Divider, TextField, Typography } from "@mui/material";
 import React from "react";
 import { useIntl } from "react-intl";
 import { capacityEntriesTotal } from "../../../../models/parkingCapacity";
@@ -39,6 +30,7 @@ import { StopPlaceBreadcrumb } from "./StopPlaceBreadcrumb";
 import { BikeParkingIcon, ParkAndRideIcon } from "../../Shared/entityIcons";
 import { ExpiredChip } from "../../Shared/ExpiredChip";
 import { EntityIdText } from "../../Shared/EntityIdText";
+import { PanelHeader } from "../../Shared/PanelHeader";
 
 /**
  * Full parking editor panel.
@@ -92,43 +84,35 @@ export const ParkingPanel: React.FC<ParkingPanelProps> = ({
       <Divider />
 
       {/* ── Parking header ── */}
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          px: 1,
-          py: 0.5,
-          minHeight: 48,
-          gap: 0.5,
-        }}
-      >
-        <Tooltip title={formatMessage({ id: "back" })}>
-          <IconButton size="small" onClick={onBack}>
-            <ArrowBackIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
-        {isForPedalCycle ? (
-          <BikeParkingIcon sx={{ fontSize: "1.3rem", flexShrink: 0 }} />
-        ) : (
-          <ParkAndRideIcon sx={{ fontSize: "1.3rem", flexShrink: 0 }} />
-        )}
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography variant="subtitle1" sx={{ fontWeight: 600 }} noWrap>
-            {displayName}
-          </Typography>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-            <Typography variant="caption" sx={{ color: "text.secondary" }}>
-              {formatMessage({
-                id: parkingTitleMessageId(parking.parkingType),
-              })}
-            </Typography>
-            {isExpired && <ExpiredChip />}
-          </Box>
-          {parking.id && <EntityIdText id={parking.id} sx={{ mt: -0.25 }} />}
-        </Box>
-        {/* A parking has its own marker; one without a location is drawn at the stop. */}
-        <CenterMapButton location={parking.location ?? stopPlace.location} />
-      </Box>
+      <PanelHeader
+        onBack={onBack}
+        icon={
+          isForPedalCycle ? (
+            <BikeParkingIcon sx={{ fontSize: "1.3rem", flexShrink: 0 }} />
+          ) : (
+            <ParkAndRideIcon sx={{ fontSize: "1.3rem", flexShrink: 0 }} />
+          )
+        }
+        title={displayName}
+        caption={
+          <>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+              <Typography variant="caption" sx={{ color: "text.secondary" }}>
+                {formatMessage({
+                  id: parkingTitleMessageId(parking.parkingType),
+                })}
+              </Typography>
+              {isExpired && <ExpiredChip />}
+            </Box>
+            {parking.id && <EntityIdText id={parking.id} sx={{ mt: -0.25 }} />}
+          </>
+        }
+        actions={
+          /* A parking has its own marker; one without a location is drawn at the stop. */
+          <CenterMapButton location={parking.location ?? stopPlace.location} />
+        }
+        sx={{ px: 1, py: 0.5, minHeight: 48, gap: 0.5 }}
+      />
 
       <Divider />
 

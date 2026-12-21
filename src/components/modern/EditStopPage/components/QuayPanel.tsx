@@ -12,17 +12,8 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import RemoveCircleOutlineOutlinedIcon from "@mui/icons-material/RemoveCircleOutlineOutlined";
-import {
-  Box,
-  Button,
-  Divider,
-  IconButton,
-  TextField,
-  Tooltip,
-  Typography,
-} from "@mui/material";
+import { Box, Button, Divider, TextField, Typography } from "@mui/material";
 import React, { useEffect, useLayoutEffect, useState } from "react";
 import { useIntl } from "react-intl";
 import { StopPlaceActions } from "../../../../actions";
@@ -44,6 +35,7 @@ import { TEXT_FIELD_MAX_LENGTH } from "../../Shared/fieldLimits";
 import { getQuayTitle } from "../../Shared/quayLabels";
 import { QuayIcon } from "../../Shared/entityIcons";
 import { EntityIdText } from "../../Shared/EntityIdText";
+import { PanelHeader } from "../../Shared/PanelHeader";
 
 /**
  * Full quay editor panel.
@@ -125,37 +117,22 @@ export const QuayPanel: React.FC<QuayPanelProps> = ({
       <Divider />
 
       {/* ── Quay header ── */}
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          px: 1,
-          py: 0.5,
-          minHeight: 48,
-          gap: 0.5,
-          flexShrink: 0,
-        }}
-      >
-        <Tooltip title={formatMessage({ id: "back" })}>
-          <IconButton size="small" onClick={onBack}>
-            <ArrowBackIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
-        <QuayIcon sx={{ fontSize: "1.3rem", flexShrink: 0 }} />
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography variant="subtitle1" sx={{ fontWeight: 600 }} noWrap>
-            {displayCode}
-          </Typography>
-          {quay.id && <EntityIdText id={quay.id} sx={{ mt: -0.25 }} />}
-        </Box>
-        <CenterMapButton
-          location={
-            quay.location
-              ? ([quay.location[0], quay.location[1]] as [number, number])
-              : stopPlace.location
-          }
-        />
-      </Box>
+      <PanelHeader
+        onBack={onBack}
+        icon={<QuayIcon sx={{ fontSize: "1.3rem", flexShrink: 0 }} />}
+        title={displayCode}
+        caption={quay.id && <EntityIdText id={quay.id} sx={{ mt: -0.25 }} />}
+        actions={
+          <CenterMapButton
+            location={
+              quay.location
+                ? ([quay.location[0], quay.location[1]] as [number, number])
+                : stopPlace.location
+            }
+          />
+        }
+        sx={{ px: 1, py: 0.5, minHeight: 48, gap: 0.5, flexShrink: 0 }}
+      />
 
       <Divider />
 

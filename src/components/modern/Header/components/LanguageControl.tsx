@@ -12,9 +12,8 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import { Check, Language } from "@mui/icons-material";
+import { Language } from "@mui/icons-material";
 import {
-  Box,
   IconButton,
   ListItemIcon,
   ListItemText,
@@ -30,12 +29,9 @@ import { AnyAction } from "redux";
 import { UserActions } from "../../../../actions";
 import { useConfig } from "../../../../config/ConfigContext";
 import { DEFAULT_LOCALE } from "../../../../localization/localization";
-import {
-  emptyCheckbox,
-  menuItemIconSecondary,
-  menuItemPrimary,
-} from "../../styles";
+import { menuItemIconSecondary, menuItemPrimary } from "../../styles";
 import { getLanguageOption } from "../languageOptions";
+import { SettingIndicator } from "../../Shared/SettingIndicator";
 
 const MENU_MIN_WIDTH = 220;
 
@@ -106,16 +102,17 @@ export const LanguageControl: React.FC = () => {
           return (
             <MenuItem
               key={`language-${localeOption}`}
+              role="menuitemradio"
+              aria-checked={locale === localeOption}
               selected={locale === localeOption}
               onClick={() => handleSelectLocale(localeOption)}
               sx={menuItemPrimary(theme)}
             >
               <ListItemIcon sx={menuItemIconSecondary}>
-                {locale === localeOption ? (
-                  <Check fontSize="small" color="primary" />
-                ) : (
-                  <Box sx={emptyCheckbox} />
-                )}
+                <SettingIndicator
+                  variant="radio"
+                  checked={locale === localeOption}
+                />
               </ListItemIcon>
               <ListItemText primary={`${flag} ${nativeName}`} />
             </MenuItem>

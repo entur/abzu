@@ -12,7 +12,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import { Check } from "@mui/icons-material";
+import { Check, Remove } from "@mui/icons-material";
 import { Box } from "@mui/material";
 
 const INDICATOR_SIZE = 20;
@@ -23,6 +23,8 @@ const RADIO_DOT_SIZE = 10;
 
 interface SettingIndicatorProps {
   checked: boolean;
+  /** Some but not all of the rows under it are on (fare zones). */
+  indeterminate?: boolean;
   /** "radio" for a single choice among several (e.g. the base map, F-27). */
   variant?: "checkbox" | "radio";
 }
@@ -46,9 +48,11 @@ interface SettingIndicatorProps {
  */
 export const SettingIndicator = ({
   checked,
+  indeterminate = false,
   variant = "checkbox",
 }: SettingIndicatorProps) => {
   const isRadio = variant === "radio";
+  const isOn = checked || indeterminate;
   return (
     <Box
       data-variant={variant}
@@ -56,7 +60,7 @@ export const SettingIndicator = ({
         width: INDICATOR_SIZE,
         height: INDICATOR_SIZE,
         border: `${INDICATOR_BORDER_WIDTH}px solid`,
-        borderColor: checked ? "primary.main" : "action.active",
+        borderColor: isOn ? "primary.main" : "action.active",
         borderRadius: isRadio ? "50%" : 0.5,
         display: "flex",
         alignItems: "center",
@@ -75,8 +79,11 @@ export const SettingIndicator = ({
           }}
         />
       )}
-      {checked && !isRadio && (
+      {checked && !isRadio && !indeterminate && (
         <Check color="primary" sx={{ fontSize: CHECK_ICON_SIZE }} />
+      )}
+      {indeterminate && !isRadio && (
+        <Remove color="primary" sx={{ fontSize: CHECK_ICON_SIZE }} />
       )}
     </Box>
   );

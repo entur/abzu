@@ -12,22 +12,13 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import { Close as CloseIcon } from "@mui/icons-material";
-import {
-  Autocomplete,
-  Box,
-  Button,
-  IconButton,
-  Paper,
-  TextField,
-  useTheme,
-} from "@mui/material";
+import { Autocomplete, Box, Button, TextField, useTheme } from "@mui/material";
 import React from "react";
 import { useIntl } from "react-intl";
 import TopographicalFilter from "../../../MainPage/TopographicalFilter";
 import { ModalityFilter } from "../../Shared";
-import { modernCard } from "../../styles";
 import { FilterSectionProps } from "../types";
+import { PanelHeader } from "../../Shared/PanelHeader";
 
 // The header search panel sits at zIndex.modal + 5; the topography
 // suggestions must open above it (F-115), like the search results do.
@@ -49,33 +40,20 @@ export const FilterSection: React.FC<FilterSectionProps> = ({
   const { formatMessage, locale } = useIntl();
 
   return (
-    <Paper elevation={0} sx={modernCard(theme)}>
+    <Box sx={{ p: 2 }}>
       {showMoreFilterOptions ? (
         <Box>
-          <Box
+          <PanelHeader
+            title={formatMessage({ id: "filters" })}
+            onClose={() => onToggleFilter(false)}
+            closeLabel={formatMessage({ id: "close_filters" })}
             sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginBottom: 2,
-              paddingBottom: 1,
-              borderBottom: `1px solid ${theme.palette.divider}`,
+              mb: 2,
+              pb: 1,
+              borderBottom: 1,
+              borderColor: "divider",
             }}
-          >
-            <span style={{ fontWeight: 500, fontSize: "0.9375rem" }}>
-              {formatMessage({ id: "filters" })}
-            </span>
-            <IconButton
-              onClick={() => onToggleFilter(false)}
-              size="small"
-              sx={{
-                color: theme.palette.action.active,
-              }}
-              aria-label={formatMessage({ id: "close_filters" })}
-            >
-              <CloseIcon fontSize="small" />
-            </IconButton>
-          </Box>
+          />
 
           <Box
             sx={{
@@ -175,6 +153,6 @@ export const FilterSection: React.FC<FilterSectionProps> = ({
           </Box>
         </Box>
       )}
-    </Paper>
+    </Box>
   );
 };
