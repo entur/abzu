@@ -25,6 +25,7 @@ import {
 import { getColorByCodespace } from "../../../Zones/getColorByCodespace";
 import { toZoneGeometry } from "../../../Zones/toZoneGeometry";
 import { useZones } from "../../../Zones/useZones";
+import { useEscapeKey } from "../hooks/useEscapeKey";
 
 const FILL_OPACITY = 0.1;
 const OUTLINE_WIDTH = 2;
@@ -111,8 +112,10 @@ export const FareZonesLayer = () => {
     if (!show) setPopup(null);
   }, [show]);
 
-  if (!show || geoJson.features.length === 0) return null;
+  // Esc closes the zone popup, like the marker popups (C10).
+  useEscapeKey(popup !== null, () => setPopup(null));
 
+  if (!show || geoJson.features.length === 0) return null;
   return (
     <>
       <Source id="fare-zones" type="geojson" data={geoJson}>

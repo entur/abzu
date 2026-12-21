@@ -84,17 +84,17 @@ export const ParentStopPlaceDetails: React.FC<ParentStopPlaceDetailsProps> = ({
       {/* Set Centroid (if no location) */}
       {!location && (
         <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-          <Tooltip title={formatMessage({ id: "set_centroid" })} arrow>
-            <span>
+          {canEdit && (
+            <Tooltip title={formatMessage({ id: "set_centroid" })} arrow>
               <IconButton
                 size="small"
+                aria-label={formatMessage({ id: "set_centroid" })}
                 onClick={onOpenCoordinates}
-                disabled={!canEdit}
               >
                 <SetCentroidIcon fontSize="small" />
               </IconButton>
-            </span>
-          </Tooltip>
+            </Tooltip>
+          )}
         </Box>
       )}
 

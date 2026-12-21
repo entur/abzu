@@ -26,7 +26,9 @@ interface DisabledReasonTooltipProps {
 /**
  * Says why a control is disabled. A disabled button fires no mouse events,
  * so the tooltip listens on a wrapper instead; the wrapper is only added
- * while there is a reason, so the layout is unchanged otherwise.
+ * while there is a reason, so the layout is unchanged otherwise. The reason
+ * is the wrapper's description, not its name, so a screen reader still
+ * names the button inside (C10).
  */
 export const DisabledReasonTooltip = ({
   reason,
@@ -35,7 +37,7 @@ export const DisabledReasonTooltip = ({
 }: DisabledReasonTooltipProps) => {
   if (!reason) return children;
   return (
-    <Tooltip title={reason}>
+    <Tooltip title={reason} describeChild>
       <Box
         component="span"
         tabIndex={0}
