@@ -65,7 +65,7 @@ export const SaveDialog: React.FC<SaveDialogProps> = ({
       open={open}
       title={formatMessage({ id: titleId })}
       onClose={handleClose}
-      confirmLabel={formatMessage({ id: "confirm" })}
+      confirmLabel={formatMessage({ id: "save" })}
       onConfirm={() => handleConfirm({ comment })}
       failureMessageId={failureMessageId}
       describeError={describeSaveError}

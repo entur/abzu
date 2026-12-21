@@ -111,7 +111,7 @@ export const AddStopPlaceToParentDialog: React.FC<
   return (
     <Dialog open={open} onClose={handleCloseDialog} maxWidth="md" fullWidth>
       <DialogHeader
-        title={formatMessage({ id: "add_stop_place" })}
+        title={formatMessage({ id: "attach_stop_place" })}
         onClose={handleCloseDialog}
         busy={isRunning}
       />
@@ -184,7 +184,7 @@ export const AddStopPlaceToParentDialog: React.FC<
           <DialogActionsRow
             onCancel={handleCloseDialog}
             onConfirm={handleConfirmDialog}
-            confirmLabel={formatMessage({ id: "add" })}
+            confirmLabel={formatMessage({ id: "attach" })}
             confirmDisabled={!canSave}
             busy={isRunning}
           />

@@ -207,7 +207,7 @@ describe("EditStopPage - the stop panel after Back from a quay or parking", () =
     setHookState({ handleRemoveParking });
     rerenderPage();
 
-    fireEvent.click(screen.getByRole("button", { name: "Delete parking" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove parking" }));
     rerenderPage();
 
     expect(handleRemoveParking).toHaveBeenCalledWith(0);

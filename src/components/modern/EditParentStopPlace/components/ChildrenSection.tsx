@@ -78,7 +78,7 @@ export const ChildrenSection: React.FC<ChildrenSectionProps> = ({
         onToggle={() => setExpanded((v) => !v)}
         action={{
           label: formatMessage({ id: "attach" }),
-          tooltip: formatMessage({ id: "add_stop_place" }),
+          tooltip: formatMessage({ id: "attach_stop_place" }),
           icon: <LinkIcon fontSize="small" />,
           onClick: onAddChildren,
           disabled: !canEdit || isLoading,

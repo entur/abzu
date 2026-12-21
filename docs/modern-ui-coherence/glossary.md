@@ -1,6 +1,6 @@
 # Glossary: one word per concept
 
-**Status:** agreed through D4 (2026-12-17). Phase 3 (C9) applies it to all five language files. This page lists the English and Norwegian (nb) terms; the other languages follow the same concepts.
+**Status:** agreed through D4 (2026-12-17), applied to all five language files in phase 3 (C9). This page lists the English and Norwegian (nb) terms; the other languages follow the same concepts. Finnish has no separate word for multimodal and uses "pääpysäkkialue" throughout. Swedish and Finnish have one verb for both Remove and Delete.
 
 **Rule:** a concept has one word, and that word is used for the concept everywhere: buttons, titles, confirms, notices and empty states. The words in the "Not" column don't appear in the modern UI.
 
@@ -43,12 +43,14 @@
 | Move quays to another stop place            | Move       | Flytt          |                                       |
 | Link a child to a multimodal stop place     | Attach     | Koble til      | "Add" when it means link              |
 | Unlink a child                              | Detach     | Koble fra      | "Remove" when it means unlink         |
+| Link two children as adjacent stop places   | Connect    | Knytt sammen   |                                       |
+| Unlink two adjacent stop places             | Disconnect | Koble fra      | "Remove" when it means unlink         |
 
 ## Confirm buttons
 
-A confirm button says what will happen: "Delete group", "Deactivate", "Merge quays", "Save stop place". It never says "Confirm" or "OK". Phase 3 (C9) relabels the remaining generic confirms.
+A confirm button says what will happen: "Delete group", "Deactivate", "Merge quays", "Save". It never says "Confirm" or "OK". Phase 3 (C9) relabelled the last generic confirms.
 
-## Norwegian fixes found so far
+## Norwegian fixes (applied in phase 3)
 
 - `expires`: "Uløper" becomes "Utløper".
 - `parking_expired`: "Parking utløpt!" becomes "Parkering utløpt".

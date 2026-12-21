@@ -31,7 +31,7 @@ export const ChildStopItem: React.FC<ChildStopPlaceListItemProps> = ({
   disabled = false,
 }) => {
   const { formatMessage } = useIntl();
-  const removeLabel = formatMessage({ id: "remove_stop_from_parent_title" });
+  const removeLabel = formatMessage({ id: "detach_child" });
 
   return (
     <Box

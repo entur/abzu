@@ -97,7 +97,7 @@ export const GroupOfStopPlacesDialogs: React.FC<
         open={confirmDeleteDialogOpen}
         title={formatMessage({ id: "delete_group_title" })}
         body={formatMessage({ id: "delete_group_body" })}
-        confirmText={formatMessage({ id: "delete_group_confirm" })}
+        confirmText={formatMessage({ id: "delete_group" })}
         cancelText={formatMessage({ id: "delete_group_cancel" })}
         onConfirm={handleDelete}
         onClose={handleCloseDeleteDialog}

@@ -108,7 +108,7 @@ export const MergeQuayDialog = () => {
       open={open}
       title={formatMessage({ id: "merge_quays_title" })}
       onClose={handleClose}
-      confirmLabel={formatMessage({ id: "confirm" })}
+      confirmLabel={formatMessage({ id: "merge_quays_confirm" })}
       confirmIcon={<CallMergeIcon />}
       onConfirm={handleConfirm}
       confirmDisabled={!enableConfirm}

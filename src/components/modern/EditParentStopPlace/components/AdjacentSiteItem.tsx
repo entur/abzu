@@ -31,6 +31,7 @@ export const AdjacentSiteItem: React.FC<AdjacentSiteListItemProps> = ({
   disabled = false,
 }) => {
   const { formatMessage } = useIntl();
+  const disconnectLabel = formatMessage({ id: "disconnect_adjacent" });
 
   return (
     <Box
@@ -65,10 +66,11 @@ export const AdjacentSiteItem: React.FC<AdjacentSiteListItemProps> = ({
         )}
       </Box>
       {onRemove && (
-        <Tooltip title={formatMessage({ id: "remove" })}>
+        <Tooltip title={disconnectLabel}>
           <span onClick={(e) => e.stopPropagation()}>
             <IconButton
               size="small"
+              aria-label={disconnectLabel}
               disabled={disabled}
               onClick={() => onRemove(site.id, site.ref)}
               sx={{ ml: 0.5 }}

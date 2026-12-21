@@ -222,7 +222,7 @@ export const AddAdjacentStopsDialog: React.FC = () => {
           <DialogActionsRow
             onCancel={handleClose}
             onConfirm={filteredChildren.length > 0 ? handleConfirm : undefined}
-            confirmLabel={formatMessage({ id: "confirm" })}
+            confirmLabel={formatMessage({ id: "connect_adjacent_confirm" })}
             confirmDisabled={selectedStopPlace === "NONE"}
           />
         </Box>

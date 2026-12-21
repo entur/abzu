@@ -68,6 +68,16 @@ export interface TerminateStopPlaceDialogProps {
  * Refactored into focused components for better maintainability
  * Handles stop place termination with date/time selection and various options
  */
+/** The confirm says what will happen: delete, terminate for good, or deactivate. */
+const confirmLabelId = (
+  shouldHardDelete: boolean,
+  shouldTerminatePermanently: boolean,
+): string => {
+  if (shouldHardDelete) return "delete_stop_place";
+  if (shouldTerminatePermanently) return "terminate_permanently_confirm";
+  return "terminate_stop_place";
+};
+
 export const TerminateStopPlaceDialog: React.FC<
   TerminateStopPlaceDialogProps
 > = ({
@@ -116,7 +126,9 @@ export const TerminateStopPlaceDialog: React.FC<
       open={open}
       title={formatMessage({ id: "terminate_stop_title" })}
       onClose={handleClose}
-      confirmLabel={formatMessage({ id: "confirm" })}
+      confirmLabel={formatMessage({
+        id: confirmLabelId(shouldHardDelete, shouldTerminatePermanently),
+      })}
       onConfirm={handleConfirmClick}
       confirmDisabled={getConfirmIsDisabled()}
       failureMessageId="terminate_stop_failed"

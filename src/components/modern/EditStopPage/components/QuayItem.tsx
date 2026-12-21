@@ -112,10 +112,10 @@ export const QuayItem: React.FC<QuayItemProps> = ({
       <Box sx={{ flex: 1, minWidth: 0 }}>{label}</Box>
 
       {canEdit && (
-        <Tooltip title={formatMessage({ id: "delete_quay" })}>
+        <Tooltip title={formatMessage({ id: "remove_quay" })}>
           <IconButton
             size="small"
-            aria-label={formatMessage({ id: "delete_quay" })}
+            aria-label={formatMessage({ id: "remove_quay" })}
             onClick={(event) => {
               event.stopPropagation();
               onRemove();

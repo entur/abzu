@@ -34,7 +34,7 @@ export const MoveQuayDialog = () => {
       open={open}
       title={formatMessage({ id: "move_quay_title" })}
       onClose={close}
-      confirmLabel={formatMessage({ id: "confirm" })}
+      confirmLabel={formatMessage({ id: "move_quay" })}
       confirmIcon={<DriveFileMoveIcon />}
       onConfirm={confirm}
       failureMessageId="move_quay_failed"
@@ -58,7 +58,7 @@ export const MoveQuayDialog = () => {
       </Box>
 
       <Typography variant="body2">
-        {formatMessage({ id: "move_quay_info" })}
+        {formatMessage({ id: "move_quay_permanent_info" })}
       </Typography>
 
       {emptiedStopName && (

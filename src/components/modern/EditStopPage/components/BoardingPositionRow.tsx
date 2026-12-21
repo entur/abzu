@@ -54,7 +54,7 @@ export const BoardingPositionRow = ({
   onRemove,
 }: BoardingPositionRowProps) => {
   const { formatMessage } = useIntl();
-  const removeLabel = formatMessage({ id: "delete_boarding_position" });
+  const removeLabel = formatMessage({ id: "remove_boarding_position" });
 
   return (
     <Box

@@ -268,7 +268,7 @@ export const ParkingPanel: React.FC<ParkingPanelProps> = ({
               startIcon={<RemoveCircleOutlineOutlinedIcon />}
               onClick={() => onRemove(parkingIndex)}
             >
-              {formatMessage({ id: "delete_parking" })}
+              {formatMessage({ id: "remove_parking" })}
             </Button>
           </Box>
         </>

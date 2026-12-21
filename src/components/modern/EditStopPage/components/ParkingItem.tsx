@@ -107,10 +107,10 @@ export const ParkingItem: React.FC<ParkingItemProps> = ({
       <Box sx={{ flex: 1, minWidth: 0 }}>{label}</Box>
 
       {canEdit && (
-        <Tooltip title={formatMessage({ id: "delete_parking" })}>
+        <Tooltip title={formatMessage({ id: "remove_parking" })}>
           <IconButton
             size="small"
-            aria-label={formatMessage({ id: "delete_parking" })}
+            aria-label={formatMessage({ id: "remove_parking" })}
             onClick={(event) => {
               event.stopPropagation();
               onRemove();

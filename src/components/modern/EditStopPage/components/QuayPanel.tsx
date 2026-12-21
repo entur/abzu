@@ -318,7 +318,7 @@ export const QuayPanel: React.FC<QuayPanelProps> = ({
               startIcon={<RemoveCircleOutlineOutlinedIcon />}
               onClick={() => onRemove(quayIndex)}
             >
-              {formatMessage({ id: "delete_quay" })}
+              {formatMessage({ id: "remove_quay" })}
             </Button>
           </Box>
         </>

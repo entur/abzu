@@ -150,7 +150,7 @@ export const MoveQuayNewStopDialog = () => {
       open={open}
       title={formatMessage({ id: "move_quay_new_stop_title" })}
       onClose={handleClose}
-      confirmLabel={formatMessage({ id: "confirm" })}
+      confirmLabel={formatMessage({ id: "move_quays_to_new_stop_confirm" })}
       confirmIcon={<DriveFileMoveIcon />}
       onConfirm={handleConfirm}
       confirmDisabled={!enableConfirm}

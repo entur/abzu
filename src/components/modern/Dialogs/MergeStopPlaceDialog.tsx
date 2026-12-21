@@ -128,7 +128,7 @@ export const MergeStopPlaceDialog = () => {
       open={open}
       title={formatMessage({ id: "merge_stop_title" })}
       onClose={handleClose}
-      confirmLabel={formatMessage({ id: "confirm" })}
+      confirmLabel={formatMessage({ id: "merge_stop_places_confirm" })}
       confirmIcon={<CallMergeIcon />}
       onConfirm={handleConfirm}
       confirmDisabled={!enableConfirm}
