@@ -5,5 +5,4 @@ export { GroupOfStopPlacesDrawerContent } from "./GroupOfStopPlacesDrawerContent
 export { GroupOfStopPlacesHeader } from "./GroupOfStopPlacesHeader";
 export { GroupOfStopPlacesList } from "./GroupOfStopPlacesList";
 export { GroupOfStopPlacesMinimizedBar } from "./GroupOfStopPlacesMinimizedBar";
-export { MinimalEditView } from "./MinimalEditView";
 export { StopPlaceListItem } from "./StopPlaceListItem";

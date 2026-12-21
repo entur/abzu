@@ -15,7 +15,6 @@ limitations under the Licence. */
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import { UseSearchBoxProps, UseSearchBoxReturn } from "../types";
-import { useFavoriteHandlers } from "./searchBox/useFavoriteHandlers";
 import { useFilterHandlers } from "./searchBox/useFilterHandlers";
 import { useRerunSearchOnExpiredToggle } from "./searchBox/useRerunSearchOnExpiredToggle";
 import { useSearchHandlers } from "./searchBox/useSearchHandlers";
@@ -88,10 +87,6 @@ export const useSearchBox = ({
       setTopographicPlaceFilterValue,
     );
 
-  // 5. Favorite handlers
-  const { handleSaveAsFavorite, handleRetrieveFilter } =
-    useFavoriteHandlers(handleSearchUpdate);
-
   // Clear loadingSelection once the navigated stop's full data has landed in Redux.
   // Watching currentStopId === pendingNavigationId is robust across all cases:
   // same-stop re-selection (clears immediately), fresh stops, and parent stops.
@@ -140,8 +135,6 @@ export const useSearchBox = ({
     handleToggleFilter,
     handleAddChip,
     handleDeleteChip,
-    handleSaveAsFavorite,
-    handleRetrieveFilter,
     handleTopographicalPlaceInput,
     removeFiltersAndSearch,
 
