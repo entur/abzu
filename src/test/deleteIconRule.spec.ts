@@ -31,10 +31,10 @@ const PLAIN_TRASH = [
   /\bDelete as \w+/,
 ];
 
+/* Quay and parking rows draw their remove button in ElementListRow. */
 const STAGED_REMOVAL_ROWS = [
-  "EditStopPage/components/QuayItem.tsx",
+  "EditStopPage/components/ElementListRow.tsx",
   "EditStopPage/components/QuayPanel.tsx",
-  "EditStopPage/components/ParkingItem.tsx",
   "EditStopPage/components/ParkingPanel.tsx",
   "EditStopPage/components/BoardingPositionRow.tsx",
   "EditStopPage/components/KeyValueRow.tsx",
