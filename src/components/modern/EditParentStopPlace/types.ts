@@ -165,14 +165,12 @@ export interface ChildStopPlaceListItemProps {
   child: ChildStopPlace;
   onNavigate: (id: string, name: string) => void;
   onRemove?: (stopPlaceId: string) => void;
-  disabled?: boolean;
 }
 
 export interface AdjacentSiteListItemProps {
   site: AdjacentSite;
   onNavigate: (id: string, name: string) => void;
   onRemove?: (stopPlaceId: string, adjacentRef: string) => void;
-  disabled?: boolean;
 }
 
 // Hook return types

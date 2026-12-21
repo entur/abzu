@@ -12,8 +12,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import AddIcon from "@mui/icons-material/Add";
-import { Box, Button, Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import React from "react";
 import { useIntl } from "react-intl";
 import { StopPlaceActions } from "../../../../actions";
@@ -26,6 +25,7 @@ import { useAppDispatch } from "../../../../store/hooks";
 import { Parking } from "../types";
 import { OpeningHoursRow } from "./OpeningHoursRow";
 import { EmptyListMessage } from "../../Shared/EmptyListMessage";
+import { AddEntryButton } from "./parkingRowControls";
 
 interface OpeningHoursFieldsProps {
   parking: Parking;
@@ -102,20 +102,15 @@ export const OpeningHoursFields: React.FC<OpeningHoursFieldsProps> = ({
         />
       ))}
 
-      <Button
-        size="small"
-        variant="outlined"
-        startIcon={<AddIcon />}
+      <AddEntryButton
+        label={formatMessage({ id: "opening_hours_add" })}
         disabled={fieldDisabled}
-        onClick={() =>
+        onAdd={() =>
           dispatch(
             StopPlaceActions.addParkingAvailabilityCondition(parkingIndex),
           )
         }
-        sx={{ alignSelf: "flex-start" }}
-      >
-        {formatMessage({ id: "opening_hours_add" })}
-      </Button>
+      />
     </Box>
   );
 };

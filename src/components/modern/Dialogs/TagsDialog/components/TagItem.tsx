@@ -12,7 +12,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import DeleteIcon from "@mui/icons-material/DeleteForever";
+import RemoveCircleOutlineOutlinedIcon from "@mui/icons-material/RemoveCircleOutlineOutlined";
 import { Box, IconButton, Typography } from "@mui/material";
 import React from "react";
 import { useIntl } from "react-intl";
@@ -66,9 +66,8 @@ export const TagItem: React.FC<TagItemProps> = ({ tag, onDelete }) => {
         aria-label={formatMessage({ id: "remove_tag" }, { name })}
         size="small"
         onClick={() => onDelete(name)}
-        color="error"
       >
-        <DeleteIcon fontSize="small" />
+        <RemoveCircleOutlineOutlinedIcon fontSize="small" />
       </IconButton>
     </Box>
   );

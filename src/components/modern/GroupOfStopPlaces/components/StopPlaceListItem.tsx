@@ -29,7 +29,6 @@ import { DetachIcon } from "../../Shared/entityIcons";
 export const StopPlaceListItem: React.FC<StopPlaceListItemProps> = ({
   stopPlace,
   onRemove,
-  disabled = false,
 }) => {
   const { formatMessage } = useIntl();
   const { loading, loadingName, navigateTo } = useNavigateToStopPlace();
@@ -65,17 +64,17 @@ export const StopPlaceListItem: React.FC<StopPlaceListItemProps> = ({
 
         {onRemove && (
           <Tooltip title={removeLabel}>
-            <span onClick={(event) => event.stopPropagation()}>
-              <IconButton
-                size="small"
-                disabled={disabled}
-                aria-label={removeLabel}
-                onClick={() => onRemove(stopPlace.id)}
-                sx={{ ml: 0.5 }}
-              >
-                <DetachIcon fontSize="small" />
-              </IconButton>
-            </span>
+            <IconButton
+              size="small"
+              aria-label={removeLabel}
+              onClick={(event) => {
+                event.stopPropagation();
+                onRemove(stopPlace.id);
+              }}
+              sx={{ ml: 0.5 }}
+            >
+              <DetachIcon fontSize="small" />
+            </IconButton>
           </Tooltip>
         )}
 

@@ -12,10 +12,8 @@
  * See the Licence for the specific language governing permissions and
  * limitations under the Licence. */
 
-import AddCircleIcon from "@mui/icons-material/AddCircle";
 import {
   Box,
-  Button,
   Checkbox,
   FormControl,
   FormControlLabel,
@@ -36,6 +34,7 @@ import { paymentMethods } from "../../../../models/paymentMethod";
 import { useAppDispatch } from "../../../../store/hooks";
 import { Parking } from "../types";
 import { CapacityEntryRow } from "./CapacityEntryRow";
+import { AddEntryButton } from "./parkingRowControls";
 
 interface ParkAndRideFieldsProps {
   parking: Parking;
@@ -302,17 +301,13 @@ export const ParkAndRideFields: React.FC<ParkAndRideFieldsProps> = ({
             />
           ))}
         </Box>
-        <Button
-          startIcon={<AddCircleIcon />}
+        <AddEntryButton
+          label={formatMessage({ id: "parking_capacity_entry_add" })}
           disabled={fieldDisabled}
-          onClick={() =>
+          onAdd={() =>
             dispatch(StopPlaceActions.addParkingCapacityEntry(parkingIndex))
           }
-          size="small"
-          sx={{ mt: 1 }}
-        >
-          {formatMessage({ id: "parking_capacity_entry_add" })}
-        </Button>
+        />
       </Box>
 
       {/* Recharging */}

@@ -12,14 +12,11 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import DeleteIcon from "@mui/icons-material/DeleteForever";
 import {
   Box,
   FormControlLabel,
   FormHelperText,
-  IconButton,
   Switch,
-  Tooltip,
   Typography,
 } from "@mui/material";
 import React from "react";
@@ -31,6 +28,7 @@ import {
 } from "../../../../models/availabilityCondition";
 import { OpeningHoursDayType } from "./OpeningHoursDayType";
 import { OpeningHoursTimes } from "./OpeningHoursTimes";
+import { RemoveEntryButton } from "./parkingRowControls";
 
 interface OpeningHoursRowProps {
   condition: AvailabilityConditionRow;
@@ -79,19 +77,11 @@ export const OpeningHoursRow: React.FC<OpeningHoursRowProps> = ({
           error={error}
           onChange={onChange}
         />
-        <Tooltip title={formatMessage({ id: "opening_hours_delete" })}>
-          <span>
-            <IconButton
-              size="small"
-              color="error"
-              disabled={disabled}
-              onClick={onDelete}
-              aria-label={formatMessage({ id: "opening_hours_delete" })}
-            >
-              <DeleteIcon fontSize="small" />
-            </IconButton>
-          </span>
-        </Tooltip>
+        <RemoveEntryButton
+          label={formatMessage({ id: "opening_hours_delete" })}
+          disabled={disabled}
+          onRemove={onDelete}
+        />
       </Box>
 
       <FormControlLabel

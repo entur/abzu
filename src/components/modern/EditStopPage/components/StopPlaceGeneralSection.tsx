@@ -268,8 +268,20 @@ export const StopPlaceGeneralSection: React.FC<
         </Box>
       )}
 
-      {/* Tags + Alt Names + Key Values + Versions — all in one row */}
+      {/* One order in every editor: Alt names, Tags, Version, Timetable (C5) */}
       <Box sx={{ display: "flex", gap: 1, mb: 1, flexWrap: "wrap" }}>
+        <Button
+          size="small"
+          startIcon={
+            <DirtyBadge dirty={isDirty("alternativeNames")}>
+              <AlternativeNamesIcon fontSize="small" />
+            </DirtyBadge>
+          }
+          onClick={onOpenAltNames}
+          variant="outlined"
+        >
+          {formatMessage({ id: "alternative_names" })}
+        </Button>
         {canEdit && (
           /* Tags attach to a saved stop by its id, so a new stop has nothing
              to attach them to yet (WB8). */
@@ -294,18 +306,6 @@ export const StopPlaceGeneralSection: React.FC<
             </Button>
           </DisabledReasonTooltip>
         )}
-        <Button
-          size="small"
-          startIcon={
-            <DirtyBadge dirty={isDirty("alternativeNames")}>
-              <AlternativeNamesIcon fontSize="small" />
-            </DirtyBadge>
-          }
-          onClick={onOpenAltNames}
-          variant="outlined"
-        >
-          {formatMessage({ id: "alternative_names" })}
-        </Button>
         {version !== undefined &&
           version !== null &&
           !stopPlace.isChildOfParent && (

@@ -177,10 +177,11 @@ describe("CapacityEntryRow - the modern capacity row", () => {
     renderRow(entry({ numberOfSpaces: 30 }), { disabled: true });
 
     expect(spacesField()).toBeDisabled();
+    // Without edit rights there is nothing to remove, so no button (C5).
     expect(
-      screen.getByRole("button", {
+      screen.queryByRole("button", {
         name: enMessages["parking_capacity_entry_remove"],
       }),
-    ).toBeDisabled();
+    ).toBeNull();
   });
 });

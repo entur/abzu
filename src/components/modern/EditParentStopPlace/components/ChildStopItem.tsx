@@ -28,7 +28,6 @@ export const ChildStopItem: React.FC<ChildStopPlaceListItemProps> = ({
   child,
   onNavigate,
   onRemove,
-  disabled = false,
 }) => {
   const { formatMessage } = useIntl();
   const removeLabel = formatMessage({ id: "detach_child" });
@@ -52,17 +51,17 @@ export const ChildStopItem: React.FC<ChildStopPlaceListItemProps> = ({
       </Box>
       {onRemove && (
         <Tooltip title={removeLabel}>
-          <span onClick={(event) => event.stopPropagation()}>
-            <IconButton
-              aria-label={removeLabel}
-              size="small"
-              disabled={disabled}
-              onClick={() => onRemove(child.id)}
-              sx={{ ml: 0.5 }}
-            >
-              <DetachIcon fontSize="small" />
-            </IconButton>
-          </span>
+          <IconButton
+            aria-label={removeLabel}
+            size="small"
+            onClick={(event) => {
+              event.stopPropagation();
+              onRemove(child.id);
+            }}
+            sx={{ ml: 0.5 }}
+          >
+            <DetachIcon fontSize="small" />
+          </IconButton>
         </Tooltip>
       )}
 

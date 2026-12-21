@@ -74,8 +74,7 @@ export const GroupOfStopPlacesList: React.FC<GroupOfStopPlacesListProps> = ({
           <StopPlaceListItem
             key={`stop-place-${stopPlace.id}`}
             stopPlace={stopPlace}
-            onRemove={onRemoveMember}
-            disabled={!canEdit}
+            onRemove={canEdit ? onRemoveMember : undefined}
           />
         ))}
         {removedMembers.map((stopPlace) => (

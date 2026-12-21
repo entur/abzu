@@ -132,7 +132,6 @@ export interface GroupOfStopPlacesActionsProps {
 export interface StopPlaceListItemProps {
   stopPlace: StopPlace;
   onRemove?: (stopPlaceId: string) => void;
-  disabled?: boolean;
 }
 
 // Dialog Props interfaces

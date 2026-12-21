@@ -69,9 +69,6 @@ export const ParentStopPlaceDetails: React.FC<ParentStopPlaceDetailsProps> = ({
 
   return (
     <Box sx={{ p: 2, display: "flex", flexDirection: "column", gap: 1.5 }}>
-      {/* Tags display */}
-      {tags && tags.length > 0 && <TagTray tags={tags.map((t) => t.name)} />}
-
       {/* Imported ID */}
       {importedId && (
         <ImportedId
@@ -158,7 +155,10 @@ export const ParentStopPlaceDetails: React.FC<ParentStopPlaceDetailsProps> = ({
       {/* Postal address, behind its feature flag (legacy parity) */}
       <StopPostalAddressFields canEdit={canEdit} />
 
-      {/* Button row: Alt Names + Tags + Version */}
+      {/* The tag tray sits just above the buttons, as in the stop editor */}
+      {tags && tags.length > 0 && <TagTray tags={tags.map((t) => t.name)} />}
+
+      {/* One order in every editor: Alt names, Tags, Version (C5) */}
       <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
         <Button
           size="small"
