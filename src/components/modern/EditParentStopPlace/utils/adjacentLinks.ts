@@ -30,7 +30,9 @@ const labelFor = (id: string, name: string | undefined): string => {
 };
 
 const linkPairKey = (firstId: string, secondId: string): string =>
-  [firstId, secondId].sort().join(LINK_SEPARATOR);
+  [firstId, secondId]
+    .sort((first, second) => first.localeCompare(second))
+    .join(LINK_SEPARATOR);
 
 /**
  * The adjacent-site links between a multimodal stop's children, one row per
