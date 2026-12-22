@@ -139,6 +139,8 @@ export interface ParentStopPlaceDetailsProps {
 export interface ParentStopPlaceChildrenProps {
   children: ChildStopPlace[];
   canEdit: boolean;
+  /** False until the multimodal stop is saved: creating it stores no links. */
+  canLinkChildren: boolean;
   isLoading?: boolean;
   onAddChildren: () => void;
   onRemoveChild: (stopPlaceId: string) => void;

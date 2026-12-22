@@ -14,6 +14,7 @@ limitations under the Licence. */
 
 import { replaceTo } from "../../../../../actions/NavigationActions.modern";
 import { useCallback } from "react";
+import { getAttachedChildLinkUpdates } from "../../../../../actions/AttachedChildLinks.modern";
 import {
   addToMultiModalStopPlace,
   createParentStopPlace,
@@ -53,7 +54,8 @@ interface ParentStopVariables {
 /**
  * The attach mutation has already added newly attached children. Sending
  * them again in the parent save sent their quays with `geometry: null`,
- * which only worked because Tiamat ignores the nulls (F-36).
+ * which only worked because Tiamat ignores the nulls (F-36). Their adjacent
+ * links are the exception: see getAttachedChildLinkUpdates.
  */
 const withoutAttachedChildren = <Variables extends ParentStopVariables>(
   variables: Variables,
@@ -147,7 +149,19 @@ export const useParentStopPlaceSave = (
           .catch(failWith(MutationErrorCodes.ERROR_STOP_PLACE))
           .then(requireSaved);
       }
-      await dispatch(saveParentStopPlace(variables))
+      const attachedChildLinks = await dispatch(
+        getAttachedChildLinkUpdates(
+          parentId,
+          stopPlace.children,
+          childrenToAdd,
+        ),
+      ).catch(failWith(MutationErrorCodes.ERROR_STOP_PLACE));
+      await dispatch(
+        saveParentStopPlace({
+          ...variables,
+          children: [...(variables.children ?? []), ...attachedChildLinks],
+        }),
+      )
         .catch(failWith(MutationErrorCodes.ERROR_STOP_PLACE))
         .then(requireSaved);
       await savePathLinkIfNeeded();

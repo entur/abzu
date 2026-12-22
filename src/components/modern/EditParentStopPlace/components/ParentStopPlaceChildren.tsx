@@ -33,6 +33,7 @@ export const ParentStopPlaceChildren: React.FC<
 > = ({
   children,
   canEdit,
+  canLinkChildren,
   isLoading,
   onAddChildren,
   onRemoveChild,
@@ -45,9 +46,10 @@ export const ParentStopPlaceChildren: React.FC<
   const { removedLinks, restoreLink } = useRemovedAdjacentLinks(children);
   /* Two children are enough to link, so Attach is there before any link. */
   const showAdjacentSites =
-    children.length >= MIN_CHILDREN_TO_LINK ||
-    adjacentLinks.length > 0 ||
-    removedLinks.length > 0;
+    canLinkChildren &&
+    (children.length >= MIN_CHILDREN_TO_LINK ||
+      adjacentLinks.length > 0 ||
+      removedLinks.length > 0);
 
   return (
     <Box>
