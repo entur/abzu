@@ -16,6 +16,7 @@ import { describe, expect, test } from "vitest";
 import {
   insertInOriginalOrder,
   isStillModified,
+  type RemovedElementRef,
   restoreGroupMember,
   restoreRemovedElement,
 } from "../reducers/restoreRemovedElement";
@@ -104,12 +105,114 @@ describe("restoreRemovedElement", () => {
     expect(restored.children).toEqual(original.children);
   });
 
+  test("puts a child back at its original place", () => {
+    const current = { ...original, children: [original.children[1]] };
+    const restored = restoreRemovedElement(current, original, {
+      kind: "child",
+      id: "C1",
+    });
+    expect(restored.children).toEqual(original.children);
+  });
+
+  test("works on a draft that has lost the whole list", () => {
+    const quay = restoreRemovedElement({}, original, {
+      kind: "quay",
+      id: "Q1",
+    });
+    const key = restoreRemovedElement({}, original, {
+      kind: "keyValue",
+      key: "note",
+    });
+    const name = restoreRemovedElement({}, original, {
+      kind: "alternativeName",
+      originalIndex: 1,
+    });
+    expect(quay.quays).toEqual([{ id: "Q1" }]);
+    expect(key.keyValues).toEqual([{ key: "note", values: ["a"] }]);
+    expect(key).not.toHaveProperty("importedId");
+    expect(name.alternativeNames).toEqual([{ name: { value: "B" } }]);
+  });
+
+  test.each<RemovedElementRef>([
+    { kind: "child", id: "NEW" },
+    { kind: "parking", id: "NEW" },
+    { kind: "keyValue", key: "unknown" },
+    { kind: "keyValue", key: "note", quayId: "NEW" },
+    { kind: "boardingPosition", quayId: "NEW", id: "B1" },
+    { kind: "alternativeName", originalIndex: 9 },
+    { kind: "adjacentSite", childId: "NEW", ref: "OTHER" },
+  ])("ignores $kind that was never saved: %o", (ref) => {
+    expect(restoreRemovedElement(original, original, ref)).toEqual(original);
+    expect(restoreRemovedElement({ name: "New" }, {}, ref).name).toBe("New");
+  });
+
+  test("does not touch the draft it was given", () => {
+    const current = { ...original, quays: [{ id: "Q1" }] };
+    const before = structuredClone(current);
+    restoreRemovedElement(current, original, { kind: "quay", id: "Q2" });
+    expect(current).toEqual(before);
+  });
+
   test("leaves the stop unchanged for an element the original doesn't have", () => {
     const restored = restoreRemovedElement(original, original, {
       kind: "quay",
       id: "NEW",
     });
     expect(restored).toEqual(original);
+  });
+});
+
+/* What a quay holds goes back on that quay only. */
+describe("restoreRemovedElement inside a quay", () => {
+  const savedQuay = {
+    id: "Q1",
+    boardingPositions: [{ id: "B1" }, { id: "B2" }],
+    keyValues: [{ key: "imported-id", values: ["X:9"] }],
+    importedId: ["X:9"],
+  };
+  const saved = { quays: [savedQuay, { id: "Q2" }] };
+
+  test("puts a boarding position back at its original place", () => {
+    const current = {
+      quays: [
+        {
+          ...savedQuay,
+          publicCode: "edited",
+          boardingPositions: [{ id: "B2" }],
+        },
+        { id: "Q2" },
+      ],
+    };
+    const restored = restoreRemovedElement(current, saved, {
+      kind: "boardingPosition",
+      quayId: "Q1",
+      id: "B1",
+    });
+    expect(restored.quays).toEqual([
+      { ...savedQuay, publicCode: "edited" },
+      { id: "Q2" },
+    ]);
+  });
+
+  test("puts the quay's imported ids back with their key", () => {
+    const current = {
+      quays: [{ ...savedQuay, keyValues: [], importedId: [] }, { id: "Q2" }],
+    };
+    const restored = restoreRemovedElement(current, saved, {
+      kind: "keyValue",
+      key: "imported-id",
+      quayId: "Q1",
+    });
+    expect(restored).toEqual(saved);
+  });
+
+  test("does not bring back a quay that is itself removed", () => {
+    const restored = restoreRemovedElement({}, saved, {
+      kind: "boardingPosition",
+      quayId: "Q1",
+      id: "B1",
+    });
+    expect(restored.quays).toEqual([]);
   });
 });
 
@@ -122,6 +225,10 @@ describe("restoreGroupMember", () => {
       "S1",
     );
     expect(restored.members).toEqual(saved.members);
+  });
+
+  test("a group without members stays empty", () => {
+    expect(restoreGroupMember({}, {}, "S1").members).toEqual([]);
   });
 });
 
