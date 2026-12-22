@@ -1,6 +1,6 @@
 # Modern UI: coherent UX and UI
 
-**Status:** decisions made 2026-12-17 and the scope narrowed (see "Scope"). Phases 0a, 1, 2 and 3 are done on this branch (2026-12-21), each change browser-tested on dev with every write blocked or faked; no PR yet. Phase 0b (Reports bugs) is not started.
+**Status:** decisions made 2026-12-17 and the scope narrowed (see "Scope"). Phases 0a, 1, 2 and 3 are done on this branch (2026-12-21), each change browser-tested on dev with every write blocked or faked. The whole branch was reviewed on 2026-12-22: the save, group and multimodal paths were then also run with real saves on new test objects, and four bugs the review found were fixed. Phase 0b (Reports bugs) is not started.
 
 Found while doing phase 3, not fixed (outside its scope):
 
