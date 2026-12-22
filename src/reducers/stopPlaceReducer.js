@@ -23,6 +23,7 @@ import localServicesHelpers from "../modelUtils/localServicesHelpers";
 import formatHelpers from "../modelUtils/mapToClient";
 import SettingsManager from "../singletons/SettingsManager";
 import { setDecimalPrecision } from "../utils/";
+import { keepUnsavedParking } from "./keepUnsavedParking";
 import {
   isStillModified,
   restoreRemovedElement,
@@ -91,6 +92,11 @@ const stopPlaceReducer = (state = initialState, action) => {
         stopHasBeenModified: isStillModified(restored, state.originalCurrent),
       });
     }
+
+    /* The modern save stored the stop, but a later step failed: the server's
+       copy is in place, and the parking is still to be saved. */
+    case types.KEPT_UNSAVED_PARKING:
+      return keepUnsavedParking(state, action.payload);
 
     case types.CLEAR_SEARCH_RESULTS:
       return Object.assign({}, state, {

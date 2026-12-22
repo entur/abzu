@@ -13,12 +13,14 @@ See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
 import { useCallback, useRef } from "react";
+import { useParams } from "react-router-dom";
 import { replace } from "redux-first-history";
 import {
   DeferredMutation,
   DeferredStopSave,
   deleteStagedParking,
   deleteStagedQuay,
+  keepUnsavedParking,
   saveParkingDeferred,
   savePathLinkDeferred,
   saveStopPlaceDeferred,
@@ -36,7 +38,9 @@ import {
   shouldMutatePathLinks,
 } from "../../../../modelUtils/shouldMutate";
 import AppRoutes from "../../../../routes";
+import { differsOnlyInParking } from "../../../../reducers/keepUnsavedParking";
 import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
+import { NEW_STOP_ROUTE_ID } from "../../Shared/newStopRoute";
 import { useNotice } from "../../Shared/Notice";
 import { isNameMissing } from "../../Shared/StopNameAndType";
 import { findStagedDeletions } from "../utils/stagedDeletions";
@@ -51,23 +55,20 @@ export type StopPlaceSaveHandler = (userInput: {
   comment: string;
 }) => Promise<void>;
 
-interface StopSaveAttempt {
-  /** The draft that was saved; Redux gives every edit a new object. */
-  draft: unknown;
-  save: DeferredStopSave;
-}
-
 /**
  * Saves the whole stop place structure as one unit: staged quay/parking
  * deletions, the stop itself, then path links and parking. The save dialog
  * stays open until every step has succeeded; a failing step rejects with its
  * error code so the dialog can show it and let the user retry (F-19).
  *
- * The draft is kept until the last step has succeeded (WB1): each step's
- * result reaches the reducers only then. A retry skips the deletes that
- * already went through, and the stop itself when the draft is unchanged.
- * Known limit: after a delete went through, Discard still shows the deleted
- * quay or parking until the stop is reloaded.
+ * Until the stop is saved, the draft is kept as it is (WB1), and a retry
+ * skips the deletes that already went through. Known limit: after a delete
+ * went through, Discard still shows the deleted quay or parking until the
+ * stop is reloaded.
+ *
+ * If a step after the stop fails, the editor takes over the saved stop and
+ * keeps only the parking as unsaved. The saved stop has the ids of its new
+ * quays; a retry with the old draft would create those quays once more.
  */
 export const useStopPlaceSave = (
   stopPlace: any,
@@ -88,10 +89,12 @@ export const useStopPlaceSave = (
   );
   const showNotice = useNotice();
   const completedDeletionsRef = useRef(new Set<string>());
-  const lastStopSaveRef = useRef<StopSaveAttempt | null>(null);
+  const savedStopRef = useRef<DeferredStopSave | null>(null);
+  const { stopId } = useParams<{ stopId: string }>();
+  const isOnNewStopRoute = stopId === NEW_STOP_ROUTE_ID;
 
   const reloadAfterSave = useCallback(
-    (id: string, wasNewStop: boolean) => {
+    (id: string) => {
       /* The save has succeeded; a failed reload keeps the data already shown
          and each thunk resets its own loading flag. */
       dispatch(getStopPlaceVersions(id)).catch(() => undefined);
@@ -100,7 +103,7 @@ export const useStopPlaceSave = (
           getNeighbourStops(id, activeMap.getBounds(), showExpiredStops),
         ).catch(() => undefined);
       }
-      if (wasNewStop) {
+      if (isOnNewStopRoute) {
         /* Move off /stop_place/new so reload and shared links work (F-22);
            the route loader then fetches the saved stop. */
         dispatch(
@@ -110,7 +113,7 @@ export const useStopPlaceSave = (
       }
       dispatch(getStopPlaceWithAll(id)).catch(() => undefined);
     },
-    [dispatch, activeMap, showExpiredStops],
+    [dispatch, activeMap, showExpiredStops, isOnNewStopRoute],
   );
 
   return useCallback(
@@ -160,17 +163,18 @@ export const useStopPlaceSave = (
         }),
       ).catch(failWith(MutationErrorCodes.ERROR_STOP_PLACE));
 
-      const lastStopSave = lastStopSaveRef.current;
+      const savedStop = savedStopRef.current;
       const stopSave =
-        lastStopSave && lastStopSave.draft === stopPlace
-          ? lastStopSave.save
+        savedStop &&
+        savedStop.id === stopPlace.id &&
+        differsOnlyInParking(stopPlace, originalStopPlace)
+          ? savedStop
           : await dispatch(
               saveStopPlaceDeferred(
                 withNumericMachineCounts(stopPlace),
                 userInput,
               ),
             ).catch(failWith(MutationErrorCodes.ERROR_STOP_PLACE));
-      lastStopSaveRef.current = { draft: stopPlace, save: stopSave };
 
       const laterSaves: DeferredMutation[] = [];
       try {
@@ -193,12 +197,14 @@ export const useStopPlaceSave = (
           );
         }
       } catch (errorCode) {
-        /* A new stop now exists on the server. Hand it over at once, so a
-           retry saves that stop instead of creating a second one. */
-        if (!stopPlace.id) {
-          stopSave.commit();
-          lastStopSaveRef.current = null;
-        }
+        stopSave.commit();
+        laterSaves.forEach((laterSave) => laterSave.commit());
+        dispatch(
+          keepUnsavedParking(stopPlace.parking, originalStopPlace?.parking),
+        );
+        completedDeletions.clear();
+        savedStopRef.current = stopSave;
+        dispatch(getStopPlaceVersions(stopSave.id)).catch(() => undefined);
         throw errorCode;
       }
 
@@ -206,11 +212,11 @@ export const useStopPlaceSave = (
       stopSave.commit();
       laterSaves.forEach((laterSave) => laterSave.commit());
       completedDeletions.clear();
-      lastStopSaveRef.current = null;
+      savedStopRef.current = null;
       const { id } = stopSave;
       onCloseSaveDialog();
       showNotice({ messageId: "notice_saved", severity: "success" });
-      reloadAfterSave(id, !stopPlace.id);
+      reloadAfterSave(id);
     },
     [
       stopPlace,

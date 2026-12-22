@@ -22,7 +22,7 @@ limitations under the Licence. */
  * hands it to the reducers later, once every step has succeeded.
  */
 
-import { createApolloThunk } from ".";
+import { createApolloThunk, createThunk } from ".";
 import { getTiamatClient } from "../graphql/clients";
 import {
   deleteParkingMutation,
@@ -35,6 +35,7 @@ import {
 import mapToMutationVariables from "../modelUtils/mapToQueryVariables";
 import type { AppDispatch, RootState } from "../store/store";
 import { getContext } from "./TiamatActions";
+import type { ParkingRef } from "../reducers/keepUnsavedParking";
 import * as types from "./Types";
 
 export interface DeferredMutation {
@@ -125,3 +126,12 @@ export const savePathLinkDeferred = (pathLink: unknown) =>
 
 export const saveParkingDeferred = (parking: unknown) =>
   runDeferredMutation(mutateParking, { Parking: parking }, "mutateParking");
+
+/**
+ * After the stop was saved but a later step failed: puts the unsaved parking
+ * back on top of the saved stop.
+ */
+export const keepUnsavedParking = (
+  parking: ParkingRef[] | undefined,
+  savedParking: ParkingRef[] | undefined,
+) => createThunk(types.KEPT_UNSAVED_PARKING, { parking, savedParking });

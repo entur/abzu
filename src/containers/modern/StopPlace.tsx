@@ -23,11 +23,10 @@ import { EditParentStopPlace } from "../../components/modern/EditParentStopPlace
 import { EditStopPage } from "../../components/modern/EditStopPage";
 import { LoadingDialog } from "../../components/modern/Shared";
 import { LoadErrorDialog } from "../../components/modern/Shared/LoadErrorDialog";
+import { NEW_STOP_ROUTE_ID } from "../../components/modern/Shared/newStopRoute";
 import { LoadTimerBadge } from "../../components/modern/Shared/LoadTimerBadge";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { RootState } from "../../store/store";
-
-const NEW_STOP_ROUTE_ID = "new";
 
 const selectStopPlaceProps = createSelector(
   (state: RootState) => state,
