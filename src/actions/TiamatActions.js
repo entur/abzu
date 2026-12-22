@@ -102,26 +102,15 @@ const handleMutation = (client, payload) => async (dispatch) => {
   dispatch({ type: "GLOBAL_LOADING_START" });
   try {
     const result = await client.mutate(payload);
-    if (result?.errors?.length > 0) {
-      dispatch(
-        createApolloErrorThunk(
-          types.APOLLO_MUTATION_ERROR,
-          result.errors,
-          payload.mutation,
-          payload.variables,
-        ),
-      );
-    } else {
-      dispatch(
-        createApolloThunk(
-          types.APOLLO_MUTATION_RESULT,
-          result,
-          payload.mutation,
-          payload.variables,
-        ),
-      );
-      return result;
-    }
+    dispatch(
+      createApolloThunk(
+        types.APOLLO_MUTATION_RESULT,
+        result,
+        payload.mutation,
+        payload.variables,
+      ),
+    );
+    return result;
   } catch (e) {
     dispatch(
       createApolloErrorThunk(

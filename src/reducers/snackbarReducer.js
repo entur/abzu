@@ -18,6 +18,7 @@ import {
   ERROR,
   OPENED_SNACKBAR,
 } from "../actions/Types";
+import { getMutationErrorDetail } from "../utils/mutationErrorDetail";
 
 export const initialState = {
   snackbarOptions: {
@@ -55,11 +56,6 @@ const snackbarReducer = (state = initialState, action) => {
   }
 };
 
-const getErrorMsg = (error) => {
-  if (error && error.length) {
-    return error[0].message;
-  }
-  return null;
-};
+const getErrorMsg = (error) => getMutationErrorDetail(error);
 
 export default snackbarReducer;

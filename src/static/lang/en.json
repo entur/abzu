@@ -760,6 +760,7 @@
   "sign_out": "Sign out",
   "snackbar_message_failed": "Saving failed!",
   "snackbar_message_saved": "Saved",
+  "snackbar_show_error_details": "Show error details",
   "something_went_wrong": "Something went wrong!",
   "source": "Source",
   "stepFree": "Step free access",

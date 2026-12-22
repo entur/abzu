@@ -56,7 +56,7 @@ class SnackbarWrapper extends Component {
     } = this.props;
     const { isOpen, status, errorMsg } = snackbarOptions;
     const { expanded } = this.state;
-    const autoHideDuration = status === types.SUCCESS ? 3000 : 0;
+    const autoHideDuration = status === types.SUCCESS ? 3000 : null;
     const isError = status === types.ERROR;
     const message = formatMessage({
       id: isError ? "snackbar_message_failed" : "snackbar_message_saved",
@@ -98,15 +98,15 @@ class SnackbarWrapper extends Component {
               {isError && (
                 <Button
                   variant="text"
-                  icon={
-                    <MdInfo
-                      style={{ fill: "#fff" }}
-                      onClick={() => {
-                        this.setState({ expanded: !expanded });
-                      }}
-                    />
-                  }
-                />
+                  aria-label={formatMessage({
+                    id: "snackbar_show_error_details",
+                  })}
+                  onClick={() => {
+                    this.setState({ expanded: !expanded });
+                  }}
+                >
+                  <MdInfo style={{ fill: "#fff" }} />
+                </Button>
               )}
             </div>
           </div>
