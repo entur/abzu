@@ -495,6 +495,10 @@ const stopPlaceReducer = (state = initialState, action) => {
       const { newStopPlace, fromMain } = action.payload;
       let newState = Object.assign({}, state, {
         current: newStopPlace,
+        /* As for any new stop: without it, the editor compared the new stop
+           with the one opened before it and showed that stop's names as
+           removed. */
+        originalCurrent: JSON.parse(JSON.stringify(newStopPlace)),
         isCreatingPolylines: false,
         stopHasBeenModified: true,
         versions: [],
