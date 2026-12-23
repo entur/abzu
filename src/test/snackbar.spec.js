@@ -12,6 +12,7 @@
  See the Licence for the specific language governing permissions and
  limitations under the Licence. */
 
+import { CombinedGraphQLErrors, ServerError } from "@apollo/client";
 import {
   APOLLO_MUTATION_ERROR,
   ERROR,
@@ -42,6 +43,43 @@ describe("snackbar", () => {
       ...initialState,
       snackbarOptions: snackbarOptions,
     });
+  });
+
+  test("Should show the message of CombinedGraphQLErrors", () => {
+    const error = new CombinedGraphQLErrors({
+      errors: [{ message: "Quay is already deleted" }],
+      data: null,
+    });
+    const state = snackbarReducer(undefined, {
+      type: APOLLO_MUTATION_ERROR,
+      error,
+    });
+    expect(state.snackbarOptions.errorMsg).toBe("Quay is already deleted");
+  });
+
+  test("Should show the message in the body of a 403 ServerError", () => {
+    const bodyText = JSON.stringify({
+      errors: [{ message: "Insufficient privileges for operation" }],
+    });
+    const error = new ServerError("Response not successful", {
+      response: new Response(bodyText, { status: 403 }),
+      bodyText,
+    });
+    const state = snackbarReducer(undefined, {
+      type: APOLLO_MUTATION_ERROR,
+      error,
+    });
+    expect(state.snackbarOptions.errorMsg).toBe(
+      "Insufficient privileges for operation",
+    );
+  });
+
+  test("Should store null when the error has no message", () => {
+    const state = snackbarReducer(undefined, {
+      type: APOLLO_MUTATION_ERROR,
+      error: undefined,
+    });
+    expect(state.snackbarOptions.errorMsg).toBeNull();
   });
 
   test("Should open snackbar upon success", () => {

@@ -787,6 +787,7 @@
   "sign_out": "Kirjaudu ulos",
   "snackbar_message_failed": "Tallennus epäonnistui!",
   "snackbar_message_saved": "Tallennettu",
+  "snackbar_show_error_details": "Näytä virheen tiedot",
   "something_went_wrong": "Jotain meni pieleen!",
   "source": "Lähde",
   "stepFree": "Portaaton pääsy",
