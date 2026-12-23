@@ -23,6 +23,7 @@ import {
   savePathLink,
 } from "../../../../../actions/TiamatActions.modern";
 import { MutationErrorCodes } from "../../../../../models/ErrorCodes";
+import { failWith } from "../../../../../models/SaveFailure";
 import mapToMutationVariables from "../../../../../modelUtils/mapToQueryVariables";
 import { shouldMutatePathLinks } from "../../../../../modelUtils/shouldMutate";
 import { useAppDispatch, useAppSelector } from "../../../../../store/hooks";
@@ -33,11 +34,6 @@ import {
   requireMutationResult,
 } from "../../../Shared/requireMutationResult";
 import { findStagedChildChanges } from "../../utils/stagedChildChanges";
-
-/** Rejects with a MutationErrorCodes value so SaveDialog can show it. */
-const failWith = (errorCode: string) => () => {
-  throw errorCode;
-};
 
 /* A refusal from Tiamat resolves empty; without this the save carried on
    and closed as if it had worked. */

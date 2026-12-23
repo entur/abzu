@@ -16,6 +16,7 @@ import { TextField } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { useIntl } from "react-intl";
 import { MutationErrorCodes } from "../../../models/ErrorCodes";
+import { isSaveFailure } from "../../../models/SaveFailure";
 import { TEXT_FIELD_MAX_LENGTH } from "../Shared/fieldLimits";
 import { ActionDialog } from "./ActionDialog";
 
@@ -25,15 +26,18 @@ const isKnownErrorCode = (error: unknown): error is string =>
   typeof error === "string" &&
   Object.values(MutationErrorCodes).includes(error);
 
-/** A save step rejects with a MutationErrorCodes value; show its text. */
-const describeSaveError = (error: unknown): string | null =>
-  isKnownErrorCode(error) ? `humanReadableErrorCodes.${error}` : null;
+/** A save step rejects with a SaveFailure or a MutationErrorCodes value;
+    show the text of its code. */
+const describeSaveError = (error: unknown): string | null => {
+  const code = isSaveFailure(error) ? error.code : error;
+  return isKnownErrorCode(code) ? `humanReadableErrorCodes.${code}` : null;
+};
 
 export interface SaveDialogProps {
   open: boolean;
   handleClose: () => void;
-  /** May reject, with a MutationErrorCodes value or anything else; the
-      dialog then stays open, shows why and lets the user retry. */
+  /** May reject, with a SaveFailure, a MutationErrorCodes value or anything
+      else; the dialog then stays open, shows why and lets the user retry. */
   handleConfirm: (userInput: { comment: string }) => void | Promise<void>;
   /** Defaults to the stop place wording. */
   titleId?: string;
