@@ -760,6 +760,7 @@
   "sign_out": "Se déconnecter",
   "snackbar_message_failed": "L'enregistrement a échoué !",
   "snackbar_message_saved": "Enregistré !",
+  "snackbar_show_error_details": "Afficher les détails de l'erreur",
   "something_went_wrong": "Un problème est survenu !",
   "source": "Source",
   "stepFree": "Accessible de plain pied",
