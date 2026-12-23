@@ -154,12 +154,31 @@ describe("the steps of a stop save (WB1)", () => {
     expect(lost.error).toEqual(new Error("Id not returned"));
   });
 
+  const childStop = () =>
+    stop({ isChildOfParent: true, parentStop: { id: "PARENT" } });
+
   test("a child stop keeps its own id", async () => {
     server.answer = { data: { mutateParentStopPlace: [{ id: "PARENT" }] } };
-    const child = stop({ isChildOfParent: true, parentStop: { id: "PARENT" } });
-    const { value } = await run(saveStopPlaceDeferred(child, { comment: "" }));
+    const { value } = await run(
+      saveStopPlaceDeferred(childStop(), { comment: "" }),
+    );
     expect(value.id).toBe("S1");
   });
+
+  test.each([
+    { answer: "nothing", mutateParentStopPlace: null },
+    { answer: "an empty list", mutateParentStopPlace: [] },
+  ])(
+    "a child stop's save fails when Tiamat answers with $answer",
+    async ({ mutateParentStopPlace }) => {
+      server.answer = { data: { mutateParentStopPlace } };
+      const { error, sent } = await run(
+        saveStopPlaceDeferred(childStop(), { comment: "" }),
+      );
+      expect(error).toEqual(new Error("Parent not returned"));
+      expect(sent).toEqual(LOADING);
+    },
+  );
 });
 
 describe("replacing the history entry (W5)", () => {

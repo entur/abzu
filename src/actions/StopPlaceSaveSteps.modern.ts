@@ -110,6 +110,10 @@ export const saveStopPlaceDeferred =
         updateChildOfParentStop,
         mapToMutationVariables.mapChildStopToVariables(stopPlace, userInput),
       )(dispatch, getState);
+      // An empty list counts as an answer, so look for the parent itself.
+      if (!saved.data?.mutateParentStopPlace?.[0]?.id) {
+        throw new Error("Parent not returned");
+      }
       return { ...saved, id: stopPlace.id };
     }
     const saved = await runDeferredMutation(
