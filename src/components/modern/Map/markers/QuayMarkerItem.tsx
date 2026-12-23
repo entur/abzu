@@ -14,17 +14,13 @@ limitations under the Licence. */
 
 import NavigationIcon from "@mui/icons-material/Navigation";
 import { Box, Tooltip } from "@mui/material";
-import { alpha } from "@mui/material/styles";
 import { useEffect, useRef, useState } from "react";
 import type { MarkerDragEvent } from "react-map-gl/maplibre";
 import { Marker } from "react-map-gl/maplibre";
 import { StopPlaceActions } from "../../../../actions";
 import { moveElementIfAllowed } from "../../../../actions/StopPlaceActions.modern";
 import { useAppDispatch } from "../../../../store/hooks";
-import {
-  ElementStatusMapBadge,
-  useElementStatusEnabled,
-} from "../../Shared/ElementStatus";
+import { useElementStatusEnabled } from "../../Shared/ElementStatus";
 import { getQuayMarkerLabel } from "../../Shared/quayLabels";
 import type { CrosshairSetting } from "../crosshair";
 import { DragCrosshair, getCrosshairPreference } from "../crosshair";
@@ -32,14 +28,17 @@ import { useCheckedMove } from "../hooks/useCheckedMove";
 import { useMarkerScale } from "../hooks/useMarkerScale";
 import { MarkerCoordinatesDialog } from "./MarkerCoordinatesDialog";
 import { QuayBearingIndicator } from "./QuayBearingIndicator";
-import { QuayMarkerLabel } from "./QuayMarkerLabel";
+import { QuayPin } from "./QuayPin";
 import { QuayPopup } from "./QuayPopup";
 import type { LatLng, MapQuay } from "./types";
 import { fitQuayLabel } from "./utils/quayLabelFit";
 
+/** Width of the pin head, in unscaled px. */
 const QUAY_SIZE = 32;
 const LABEL_FONT_REM = 0.75;
-/** Distance from quay dot edge to the center of the orbiting icon, in unscaled px. */
+const FOCUS_SCALE = 1.2;
+const HOVER_SCALE = 1.25;
+/** Distance from the pin head's edge to the center of the orbiting bearing arrow, in unscaled px. */
 const QUAY_ORBIT_OFFSET = 4;
 /** Shared with QuayItem's row transition and MarkerPopup's popup timeout, so focus-change feels like one motion. */
 const FOCUS_TRANSITION_MS = 200;
@@ -93,6 +92,8 @@ export const QuayMarkerItem = ({
 
   const [lat, lng] = pendingPosition ?? quay.location;
   const hasBearing = quay.compassBearing != null;
+  /* The bearing arrow orbits the pin head, the part that carries the code. */
+  const headCenterY = Math.round(QUAY_SIZE * scale) / 2;
   const label = getQuayMarkerLabel(
     quay,
     showPublicCode ? quay.publicCode : quay.privateCode,
@@ -134,14 +135,20 @@ export const QuayMarkerItem = ({
         draggable={!disabled}
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
-        anchor="center"
+        anchor="bottom"
       >
         {showCrosshair ? (
-          <DragCrosshair
-            type={crosshairRef.current as Exclude<CrosshairSetting, "none">}
-          />
+          // The marker is anchored at its bottom edge (the pin tip); shifting the
+          // crosshair down by half its height puts its centre on the coordinate.
+          <Box sx={{ transform: "translateY(50%)" }}>
+            <DragCrosshair
+              type={crosshairRef.current as Exclude<CrosshairSetting, "none">}
+            />
+          </Box>
         ) : (
-          <Box sx={{ position: "relative", display: "inline-flex" }}>
+          // Block-level flex: an inline box would sit on a text baseline and leave
+          // a descender gap under the pin, lifting the tip off the coordinate.
+          <Box sx={{ position: "relative", display: "flex" }}>
             {showCompassBearing && hasBearing && !isEditingBearing && (
               <NavigationIcon
                 sx={{
@@ -149,7 +156,7 @@ export const QuayMarkerItem = ({
                   fontSize: `${scale}rem`,
                   color: "warning.main",
                   left: "50%",
-                  top: "50%",
+                  top: headCenterY,
                   pointerEvents: "none",
                   transform: `translate(-50%, -50%) rotate(${quay.compassBearing}deg) translateY(-${Math.round((QUAY_SIZE / 2 + QUAY_ORBIT_OFFSET) * scale)}px)`,
                 }}
@@ -168,38 +175,25 @@ export const QuayMarkerItem = ({
                   dispatch(StopPlaceActions.setElementFocus(index, "quay"));
                   setPopupAnchor(e.currentTarget);
                 }}
-                sx={(theme) => ({
-                  // Containing block for ElementStatusMapBadge. Without it the badge
-                  // would anchor to the outer box while `transform` is "none", and
-                  // to this box once focus/hover applies a transform.
-                  position: "relative",
-                  width: Math.round(QUAY_SIZE * scale),
-                  height: Math.round(QUAY_SIZE * scale),
-                  borderRadius: "50%",
-                  bgcolor: "warning.main",
+                sx={{
                   display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
                   cursor: "pointer",
-                  border: "3px solid",
-                  borderColor: "warning.contrastText",
-                  boxShadow: focused
-                    ? `0 0 0 2px ${alpha(theme.palette.warning.main, 0.5)}, 0 2px 6px rgba(0,0,0,0.4)`
-                    : "0 2px 4px rgba(0,0,0,0.35)",
-                  transform: focused ? "scale(1.2)" : "none",
+                  // Grow from the tip, so focus and hover never move the point
+                  // off the quay's position.
+                  transformOrigin: "50% 100%",
+                  transform: focused ? `scale(${FOCUS_SCALE})` : "none",
                   transition: `all ${FOCUS_TRANSITION_MS}ms`,
-                  "&:hover": { transform: "scale(1.25)" },
-                })}
+                  "&:hover": { transform: `scale(${HOVER_SCALE})` },
+                }}
               >
-                <QuayMarkerLabel
+                <QuayPin
                   label={label}
-                  baseFontRem={LABEL_FONT_REM}
+                  baseWidth={QUAY_SIZE}
+                  labelFontRem={LABEL_FONT_REM}
                   scale={scale}
-                  color="warning.contrastText"
-                />
-                <ElementStatusMapBadge
-                  visible={isStatusEnabled && isPending}
-                  scale={scale}
+                  variant="filled"
+                  focused={focused}
+                  showPendingBadge={isStatusEnabled && isPending}
                 />
               </Box>
             </Tooltip>

@@ -24,13 +24,16 @@ import { useCanEditOnMap } from "../hooks/useCanEditOnMap";
 import { useMapCurrentStop } from "../hooks/useMapCurrentStop";
 import { useMarkerScale } from "../hooks/useMarkerScale";
 import { MarkerPopup } from "./MarkerPopup";
-import { QuayMarkerLabel } from "./QuayMarkerLabel";
+import { QuayPin } from "./QuayPin";
 import type { NeighbourStop } from "./types";
 import { canMoveQuayToCurrent } from "./utils/canMoveQuayToCurrent";
 import { fitQuayLabel } from "./utils/quayLabelFit";
 
+/** Width of the pin head, in unscaled px. */
 const NEIGHBOUR_QUAY_SIZE = 28;
 const LABEL_FONT_REM = 0.7;
+const HOVER_SCALE = 1.2;
+const HOVER_TRANSITION_MS = 200;
 
 interface NeighbourQuay {
   id: string;
@@ -46,8 +49,8 @@ interface NeighbourQuayMarkerProps {
 }
 
 /**
- * A quay of a neighbour stop, shown on request ("Vis quayer"). Outlined in the
- * quay colour, like neighbour stops are outlined in theirs, so it reads as
+ * A quay of a neighbour stop, shown on request ("Vis quayer"): a pin outlined in
+ * the quay colour, like neighbour stops are outlined in theirs, so it reads as
  * "not part of the stop being edited". Its only action moves it to the
  * open stop through the existing move-quay dialog (F-46).
  */
@@ -79,7 +82,7 @@ const NeighbourQuayMarker = ({
 
   return (
     <>
-      <Marker longitude={lng} latitude={lat} anchor="center">
+      <Marker longitude={lng} latitude={lat} anchor="bottom">
         <Tooltip
           title={!popupAnchor && fitQuayLabel(label).isTruncated ? label : ""}
           placement="top"
@@ -89,25 +92,20 @@ const NeighbourQuayMarker = ({
           <Box
             onClick={(event) => setPopupAnchor(event.currentTarget)}
             sx={{
-              width: Math.round(NEIGHBOUR_QUAY_SIZE * scale),
-              height: Math.round(NEIGHBOUR_QUAY_SIZE * scale),
-              borderRadius: "50%",
-              bgcolor: "background.paper",
-              border: "3px solid",
-              borderColor: "warning.main",
               display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
               cursor: "pointer",
-              boxShadow: "0 2px 4px rgba(0,0,0,0.35)",
-              "&:hover": { transform: "scale(1.2)" },
+              // Grow from the tip, so hover never moves the point off the quay.
+              transformOrigin: "50% 100%",
+              transition: `transform ${HOVER_TRANSITION_MS}ms`,
+              "&:hover": { transform: `scale(${HOVER_SCALE})` },
             }}
           >
-            <QuayMarkerLabel
+            <QuayPin
               label={label}
-              baseFontRem={LABEL_FONT_REM}
+              baseWidth={NEIGHBOUR_QUAY_SIZE}
+              labelFontRem={LABEL_FONT_REM}
               scale={scale}
-              color="warning.main"
+              variant="outlined"
             />
           </Box>
         </Tooltip>
