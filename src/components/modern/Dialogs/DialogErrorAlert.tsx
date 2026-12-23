@@ -12,20 +12,34 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import { Alert } from "@mui/material";
+import { Alert, Typography } from "@mui/material";
 import { useIntl } from "react-intl";
 
 interface DialogErrorAlertProps {
   messageId: string | null;
+  /** Tiamat's message, shown as plain text below the headline. */
+  detail?: string | null;
 }
 
 /** Why the dialog's action failed; nothing when it didn't. */
-export const DialogErrorAlert = ({ messageId }: DialogErrorAlertProps) => {
+export const DialogErrorAlert = ({
+  messageId,
+  detail,
+}: DialogErrorAlertProps) => {
   const { formatMessage } = useIntl();
   if (!messageId) return null;
   return (
     <Alert severity="error" sx={{ mt: 1.5 }}>
       {formatMessage({ id: messageId })}
+      {detail && (
+        <Typography
+          variant="body2"
+          component="div"
+          sx={{ whiteSpace: "pre-line" }}
+        >
+          {detail}
+        </Typography>
+      )}
     </Alert>
   );
 };

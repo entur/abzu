@@ -31,6 +31,7 @@ import {
   getStopPlaceWithAll,
 } from "../../../../actions/TiamatActions.modern";
 import { MutationErrorCodes } from "../../../../models/ErrorCodes";
+import { failWith } from "../../../../models/SaveFailure";
 import { toModernParkingVariables } from "../../../../models/modernParkingSave";
 import mapToMutationVariables from "../../../../modelUtils/mapToQueryVariables";
 import {
@@ -45,11 +46,6 @@ import { useNotice } from "../../Shared/Notice";
 import { isNameMissing } from "../../Shared/StopNameAndType";
 import { findStagedDeletions } from "../utils/stagedDeletions";
 import { withNumericMachineCounts } from "../utils/numericMachineCounts";
-
-/** Rejects with a MutationErrorCodes value so SaveDialog can show it. */
-const failWith = (errorCode: string) => () => {
-  throw errorCode;
-};
 
 export type StopPlaceSaveHandler = (userInput: {
   comment: string;

@@ -62,10 +62,8 @@ export const ActionDialog = ({
   describeError,
   maxWidth = "sm",
 }: ActionDialogProps) => {
-  const { isRunning, errorMessageId, run, resetError } = useDialogMutation(
-    failureMessageId,
-    describeError,
-  );
+  const { isRunning, errorMessageId, errorDetail, run, resetError } =
+    useDialogMutation(failureMessageId, describeError);
 
   useEffect(() => {
     if (open) resetError();
@@ -85,7 +83,7 @@ export const ActionDialog = ({
       <DialogHeader title={title} onClose={handleClose} busy={isRunning} />
       <DialogContent>
         {children}
-        <DialogErrorAlert messageId={errorMessageId} />
+        <DialogErrorAlert messageId={errorMessageId} detail={errorDetail} />
         <DialogActionsRow
           onCancel={cancelLabel === null ? undefined : handleClose}
           cancelLabel={cancelLabel ?? undefined}

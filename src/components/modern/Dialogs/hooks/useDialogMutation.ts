@@ -13,12 +13,16 @@ See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
 import { useCallback, useState } from "react";
+import { isSaveFailure } from "../../../../models/SaveFailure";
+import { getMutationErrorDetail } from "../../../../utils/mutationErrorDetail";
 import { getMutationErrorMessageId } from "../utils/mutationErrorMessage";
 
 interface DialogMutation {
   isRunning: boolean;
   /** Set when the last run failed; the dialog shows it and stays open. */
   errorMessageId: string | null;
+  /** Tiamat's message for the last failure, as plain text, or null. */
+  errorDetail: string | null;
   /** Runs the mutation; resolves to true when it succeeded. Never rejects. */
   run: (mutation: () => Promise<unknown>) => Promise<boolean>;
   resetError: () => void;
@@ -37,19 +41,26 @@ export const useDialogMutation = (
 ): DialogMutation => {
   const [isRunning, setIsRunning] = useState(false);
   const [errorMessageId, setErrorMessageId] = useState<string | null>(null);
+  const [errorDetail, setErrorDetail] = useState<string | null>(null);
 
   const run = useCallback(
     async (mutation: () => Promise<unknown>): Promise<boolean> => {
       setIsRunning(true);
       setErrorMessageId(null);
+      setErrorDetail(null);
       try {
         await mutation();
         return true;
       } catch (error) {
+        // A SaveFailure wraps the original error, which holds Tiamat's answer.
+        const cause = isSaveFailure(error) ? error.cause : error;
         setErrorMessageId(
-          describeError?.(error) ??
-            getMutationErrorMessageId(error, fallbackMessageId),
+          getMutationErrorMessageId(
+            cause,
+            describeError?.(error) ?? fallbackMessageId,
+          ),
         );
+        setErrorDetail(getMutationErrorDetail(cause));
         return false;
       } finally {
         setIsRunning(false);
@@ -58,7 +69,10 @@ export const useDialogMutation = (
     [fallbackMessageId, describeError],
   );
 
-  const resetError = useCallback(() => setErrorMessageId(null), []);
+  const resetError = useCallback(() => {
+    setErrorMessageId(null);
+    setErrorDetail(null);
+  }, []);
 
-  return { isRunning, errorMessageId, run, resetError };
+  return { isRunning, errorMessageId, errorDetail, run, resetError };
 };

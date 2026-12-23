@@ -212,7 +212,10 @@ describe("a saved stop whose parking is refused", () => {
   test("takes over the new quay's id and keeps the parking unsaved", async () => {
     const { save, editor, closeDialog } = start();
 
-    expect(await save()).toBe(MutationErrorCodes.ERROR_PARKING);
+    expect(await save()).toEqual({
+      code: MutationErrorCodes.ERROR_PARKING,
+      cause: expect.objectContaining({ message: "refused" }),
+    });
 
     expect(editor().current.quays.map((quay: AnyRecord) => quay.id)).toEqual([
       SAVED_QUAY_ID,
@@ -275,7 +278,10 @@ describe("a new stop whose parking is refused", () => {
     const draft = draftOf({ isNewStop: true, quays: [] });
     const { save, editor, navigations } = setUp("new", draft, draft);
 
-    expect(await save()).toBe(MutationErrorCodes.ERROR_PARKING);
+    expect(await save()).toEqual({
+      code: MutationErrorCodes.ERROR_PARKING,
+      cause: expect.objectContaining({ message: "refused" }),
+    });
     expect(editor().current.id).toBe(STOP_ID);
     expect(editor().current.parking).toEqual([newParking("wrong")]);
     expect(navigations).toEqual([]);
