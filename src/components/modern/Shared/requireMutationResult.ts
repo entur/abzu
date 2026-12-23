@@ -13,9 +13,10 @@ See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
 /**
- * `handleMutation` (TiamatActions.js) resolves with nothing when Tiamat
- * answers with GraphQL errors (HTTP 200); only network errors reject. So an
- * empty result is a refusal too: this turns it into a rejection with
+ * Apollo 4 rejects a mutation that Tiamat answers with GraphQL errors, so
+ * `handleMutation` (TiamatActions.js) rejects too. It resolves with nothing
+ * only when the response holds no result at all. That empty result is a
+ * refusal too: this turns it into a rejection with
  * `failure`, for `.then(requireMutationResult(failure))`.
  */
 export const requireMutationResult =
