@@ -43,6 +43,14 @@ import {
   panelMenuItem,
   panelMenuList,
 } from "../styles";
+import { SettingIndicator } from "../Shared/SettingIndicator";
+
+/* The same on/off mark as the other map menus (C7), on a real checkbox. */
+const settingIndicatorIcons = {
+  icon: <SettingIndicator checked={false} />,
+  checkedIcon: <SettingIndicator checked />,
+  indeterminateIcon: <SettingIndicator checked={false} indeterminate />,
+};
 
 export const FareZonesPanel: React.FC = () => {
   const { formatMessage } = useIntl();
@@ -179,6 +187,7 @@ export const FareZonesPanel: React.FC = () => {
               control={
                 <Checkbox
                   size="small"
+                  {...settingIndicatorIcons}
                   checked={isCodespaceChecked(codespace)}
                   indeterminate={isCodespaceIndeterminate(codespace)}
                   onChange={(e) =>
@@ -196,6 +205,10 @@ export const FareZonesPanel: React.FC = () => {
             />
             <IconButton
               size="small"
+              aria-label={formatMessage({
+                id: expandedCodespace === codespace ? "collapse" : "expand",
+              })}
+              aria-expanded={expandedCodespace === codespace}
               onClick={() => handleToggleExpansion(codespace)}
               sx={{
                 ...fareZoneExpandButton,
@@ -217,6 +230,7 @@ export const FareZonesPanel: React.FC = () => {
                   control={
                     <Checkbox
                       size="small"
+                      {...settingIndicatorIcons}
                       checked={selectedFareZones.includes(zone.id)}
                       onChange={(e) =>
                         handleToggleZone(zone.id, e.target.checked)

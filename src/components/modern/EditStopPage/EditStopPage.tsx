@@ -12,7 +12,7 @@
  * See the Licence for the specific language governing permissions and
  * limitations under the Licence. */
 
-import { Box, Drawer, Slide, useMediaQuery, useTheme } from "@mui/material";
+import { Box, useMediaQuery, useTheme } from "@mui/material";
 import React, {
   useCallback,
   useEffect,
@@ -25,7 +25,6 @@ import { StopPlaceActions } from "../../../actions";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import { MinimizedBar } from "../Shared";
 import { useDrawerOpen } from "../Shared/hooks/useDrawerOpen";
-import { useDrawerWidth } from "../Shared/hooks/useDrawerWidth";
 import {
   NewStopWizard,
   ParkingPanel,
@@ -39,7 +38,7 @@ import {
 import { useEditStopPage } from "./hooks/useEditStopPage";
 import { DEFAULT_STOP_PLACE_TAB } from "./stopPlaceTabs";
 import { EditStopPageProps, OpenLists, ReturnTarget } from "./types";
-import { appChromeTop, belowAppChromeHeight } from "../Header/headerMetrics";
+import { EditorDrawerShell, EditorMinimizedFrame } from "../Shared/EditorShell";
 import { getModalityAllowance } from "../Shared/StopNameAndType";
 import { StopStatusBanner } from "../Shared/StopStatus";
 
@@ -152,7 +151,7 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
   /**
    * The back arrow of a quay or parking panel. It opens the list of the element
    * and, when the lists are on screen, scrolls the element's row into view.
-   * Delete and Discard use handleBackToStopPlace: they remove an element, so an
+   * Remove and Discard use handleBackToStopPlace: they remove an element, so an
    * index taken before the removal could point at a different row.
    */
   const handleBackFromElement = useCallback(
@@ -192,9 +191,6 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
     confirmGoBackOpen,
     confirmUndoOpen,
     terminateStopDialogOpen,
-    deleteQuayDialogOpen,
-    pendingDeleteQuayId,
-    deleteParkingDialogOpen,
     requiredFieldsMissingOpen,
     tagsDialogOpen,
     altNamesDialogOpen,
@@ -211,10 +207,6 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
     handleOpenTerminateDialog,
     handleCloseTerminateDialog,
     handleTerminate,
-    handleCloseDeleteQuayDialog,
-    handleConfirmDeleteQuay,
-    handleCloseDeleteParkingDialog,
-    handleConfirmDeleteParking,
     handleCloseRequiredFieldsMissing,
     handleOpenTagsDialog,
     handleCloseTagsDialog,
@@ -230,11 +222,11 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
     handleGetTags,
     handleRemoveTag,
     handleFindTagByName,
-    handleDeleteQuay,
+    handleRemoveQuay,
     handleQuayPublicCodeChange,
     handleQuayPrivateCodeChange,
     handleQuayDescriptionChange,
-    handleDeleteParking,
+    handleRemoveParking,
     handleParkingNameChange,
     handleParkingCapacityChange,
   } = useEditStopPage();
@@ -260,8 +252,6 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
 
   if (!stopPlace) return null;
 
-  const drawerWidth = useDrawerWidth();
-
   /* The live value comes first: the header, the panel field and the map bubble must
    * never disagree about the name. Falling back to the saved name only covers the
    * transient moment when the field has been cleared but not yet retyped. */
@@ -270,42 +260,66 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
     originalStopPlace?.name ||
     formatMessage({ id: "new_stop_title" });
 
-  const handleConfirmDeleteQuayAndBack = () => {
-    handleConfirmDeleteQuay();
+  /* Remove in a quay or parking panel goes back to the open list, where the
+     removed element waits as a pending row with Restore (W3). */
+  const showListAfterRemove = (lists: Partial<OpenLists>) => {
     handleBackToStopPlace();
+    setActiveTab(LISTS_TAB);
+    handleOpenListsChange(lists);
   };
 
-  const handleConfirmDeleteParkingAndBack = () => {
-    handleConfirmDeleteParking();
-    handleBackToStopPlace();
+  const handleRemoveQuayAndBack = (index: number) => {
+    handleRemoveQuay(index);
+    showListAfterRemove({ quays: true });
   };
+
+  const handleRemoveParkingAndBack = (index: number) => {
+    handleRemoveParking(index);
+    showListAfterRemove({ parking: true });
+  };
+
+  const isStopView = view.type === "stopPlace";
+
+  const renderHeader = (isExpanded: boolean) => (
+    <StopPlaceHeader
+      stopPlace={stopPlace}
+      stopName={stopName}
+      onClose={handleAllowUserToGoBack}
+      onToggle={handleToggle}
+      isExpanded={isExpanded}
+    />
+  );
 
   /* The whole stop is saved as one version, so quay and parking views use the
      stop's own Discard/Save, not a panel button that looked element-scoped
-     (F-24). Deactivating the stop isn't offered next to "Delete quay".
-     The stop's status banner comes along, so a quay of an older version says
-     so too (F-96). */
-  const withStopActions = (panel: React.ReactNode) => (
+     (F-24). Deactivating the stop isn't offered next to "Delete quay"; the
+     minimized bar shows the stop's header, so it offers it. */
+  const renderActionBar = (isInDrawer: boolean) => (
+    <StopPlaceActionBar
+      withDivider={isInDrawer}
+      stopPlace={stopPlace}
+      canEdit={canEdit}
+      canDelete={canDelete}
+      showTerminate={!isInDrawer || isStopView}
+      isModified={isModified}
+      onOpenTerminateDialog={handleOpenTerminateDialog}
+      onOpenUndoDialog={handleOpenUndoDialog}
+      onOpenSaveDialog={handleOpenSaveDialog}
+    />
+  );
+
+  /* The stop's status banner comes along, so a quay of an older version says
+     so too (F-96). The panel scrolls itself, under its own header. */
+  const withStopBanner = (panel: React.ReactNode) => (
     <Box sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
       <StopStatusBanner stopPlace={stopPlace} />
       <Box sx={{ flex: 1, minHeight: 0 }}>{panel}</Box>
-      <StopPlaceActionBar
-        withDivider
-        stopPlace={stopPlace}
-        canEdit={canEdit}
-        canDelete={canDelete}
-        showTerminate={false}
-        isModified={isModified}
-        onOpenTerminateDialog={handleOpenTerminateDialog}
-        onOpenUndoDialog={handleOpenUndoDialog}
-        onOpenSaveDialog={handleOpenSaveDialog}
-      />
     </Box>
   );
 
   const renderDrawerContent = () => {
     if (view.type === "quay") {
-      return withStopActions(
+      return withStopBanner(
         <QuayPanel
           quayIndex={view.index}
           stopPlace={stopPlace}
@@ -313,7 +327,7 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
           onBack={() =>
             handleBackFromElement({ type: "quay", index: view.index })
           }
-          onDelete={handleDeleteQuay}
+          onRemove={handleRemoveQuayAndBack}
           onPublicCodeChange={handleQuayPublicCodeChange}
           onPrivateCodeChange={handleQuayPrivateCodeChange}
           onDescriptionChange={handleQuayDescriptionChange}
@@ -322,7 +336,7 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
     }
 
     if (view.type === "parking") {
-      return withStopActions(
+      return withStopBanner(
         <ParkingPanel
           parkingIndex={view.index}
           stopPlace={stopPlace}
@@ -330,7 +344,7 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
           onBack={() =>
             handleBackFromElement({ type: "parking", index: view.index })
           }
-          onDelete={handleDeleteParking}
+          onRemove={handleRemoveParkingAndBack}
           onNameChange={handleParkingNameChange}
           onCapacityChange={handleParkingCapacityChange}
         />,
@@ -342,25 +356,17 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
         stopPlace={stopPlace}
         stopName={stopName}
         activeTab={activeTab}
-        onTabChange={handleTabChange}
         openLists={openLists}
         onOpenListsChange={handleOpenListsChange}
         returnTarget={returnTarget}
         onReturnTargetScrolled={handleReturnTargetScrolled}
         canEdit={canEdit}
-        canDelete={canDelete}
-        isModified={isModified}
-        onGoBack={handleAllowUserToGoBack}
-        onToggle={handleToggle}
-        onDeleteQuay={handleDeleteQuay}
-        onDeleteParking={handleDeleteParking}
+        onRemoveQuay={handleRemoveQuay}
+        onRemoveParking={handleRemoveParking}
         onNameChange={handleNameChange}
         onDescriptionChange={handleDescriptionChange}
         onSubmodeChange={handleSubmodeChange}
         onWeightingChange={handleWeightingChange}
-        onOpenSaveDialog={handleOpenSaveDialog}
-        onOpenUndoDialog={handleOpenUndoDialog}
-        onOpenTerminateDialog={handleOpenTerminateDialog}
         onOpenTagsDialog={handleOpenTagsDialog}
         onOpenAltNamesDialog={handleOpenAltNamesDialog}
         onOpenVersionsDialog={handleOpenVersionsDialog}
@@ -368,100 +374,37 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
     );
   };
 
-  const minimizedBar = (
-    <MinimizedBar
-      icon={<span />}
-      hasId={!!stopPlace.id}
-      onExpand={handleToggle}
-      onClose={handleAllowUserToGoBack}
-      isMobile={isMobile}
-      customHeader={
-        <StopPlaceHeader
-          stopPlace={stopPlace}
-          stopName={stopName}
-          onClose={handleAllowUserToGoBack}
-          onToggle={handleToggle}
-          isExpanded={false}
-        />
-      }
-      tabStrip={
-        <StopPlaceTabStrip activeTab={activeTab} onTabChange={handleOpenTab} />
-      }
-      actionBar={
-        <StopPlaceActionBar
-          stopPlace={stopPlace}
-          canEdit={canEdit}
-          canDelete={canDelete}
-          isModified={isModified}
-          onOpenTerminateDialog={handleOpenTerminateDialog}
-          onOpenUndoDialog={handleOpenUndoDialog}
-          onOpenSaveDialog={handleOpenSaveDialog}
-        />
-      }
-    />
-  );
-
   return (
     <>
-      {/* MinimizedBar — visible only when drawer is collapsed */}
-      {!isOpen && originalStopPlace && (
-        <>
-          {isMobile ? (
-            <Slide direction="up" in={!isOpen} mountOnEnter unmountOnExit>
-              <Box>{minimizedBar}</Box>
-            </Slide>
-          ) : (
-            <Box
-              sx={{
-                position: "fixed",
-                left: 0,
-                top: appChromeTop,
-                width: drawerWidth,
-                zIndex: theme.zIndex.drawer,
-              }}
-            >
-              {minimizedBar}
-            </Box>
-          )}
-        </>
-      )}
+      <EditorMinimizedFrame isVisible={!isOpen && !!originalStopPlace}>
+        <MinimizedBar
+          isMobile={isMobile}
+          header={renderHeader(false)}
+          tabStrip={
+            <StopPlaceTabStrip
+              activeTab={activeTab}
+              onTabChange={handleOpenTab}
+            />
+          }
+          actionBar={renderActionBar(false)}
+        />
+      </EditorMinimizedFrame>
 
-      {/* Drawer */}
-      <Drawer
-        variant="persistent"
-        anchor="left"
-        open={isOpen}
-        transitionDuration={0}
-        sx={{
-          width: drawerWidth,
-          flexShrink: 0,
-          "& .MuiDrawer-paper": {
-            width: drawerWidth,
-            boxSizing: "border-box",
-            top: appChromeTop,
-            height: belowAppChromeHeight,
-            transform: isMobile
-              ? isOpen
-                ? "translateY(0)"
-                : "translateY(100%)"
-              : isOpen
-                ? "translateY(0)"
-                : "translateY(calc(-100% + 65px))",
-            transition: "transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-          },
-        }}
+      <EditorDrawerShell
+        isOpen={isOpen}
+        header={isStopView ? renderHeader(true) : undefined}
+        tabStrip={
+          isStopView ? (
+            <StopPlaceTabStrip
+              activeTab={activeTab}
+              onTabChange={handleTabChange}
+            />
+          ) : undefined
+        }
+        actionBar={renderActionBar(true)}
       >
-        <Box
-          sx={{
-            display: "flex",
-            flexDirection: "column",
-            height: "100%",
-            bgcolor: "background.paper",
-          }}
-        >
-          {renderDrawerContent()}
-        </Box>
-      </Drawer>
+        {renderDrawerContent()}
+      </EditorDrawerShell>
 
       {/* New stop wizard — shown automatically when a freshly placed stop loads */}
       <NewStopWizard
@@ -486,9 +429,6 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
         confirmGoBackOpen={confirmGoBackOpen}
         confirmUndoOpen={confirmUndoOpen}
         terminateStopDialogOpen={terminateStopDialogOpen}
-        deleteQuayDialogOpen={deleteQuayDialogOpen}
-        pendingDeleteQuayId={pendingDeleteQuayId}
-        deleteParkingDialogOpen={deleteParkingDialogOpen}
         requiredFieldsMissingOpen={requiredFieldsMissingOpen}
         tagsDialogOpen={tagsDialogOpen}
         altNamesDialogOpen={altNamesDialogOpen}
@@ -503,10 +443,6 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
         handleCloseUndoDialog={handleCloseUndoDialog}
         handleTerminate={handleTerminate}
         handleCloseTerminateDialog={handleCloseTerminateDialog}
-        handleConfirmDeleteQuay={handleConfirmDeleteQuayAndBack}
-        handleCloseDeleteQuayDialog={handleCloseDeleteQuayDialog}
-        handleConfirmDeleteParking={handleConfirmDeleteParkingAndBack}
-        handleCloseDeleteParkingDialog={handleCloseDeleteParkingDialog}
         handleCloseRequiredFieldsMissing={handleCloseRequiredFieldsMissing}
         handleCloseTagsDialog={handleCloseTagsDialog}
         handleAddTag={handleAddTag}

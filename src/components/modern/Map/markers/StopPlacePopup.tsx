@@ -12,21 +12,25 @@
  See the Licence for the specific language governing permissions and
  limitations under the Licence. */
 
-import AccountTreeIcon from "@mui/icons-material/AccountTree";
-import AdjustIcon from "@mui/icons-material/Adjust";
-import GroupWorkIcon from "@mui/icons-material/GroupWork";
-import LinkIcon from "@mui/icons-material/Link";
 import OpenInFullIcon from "@mui/icons-material/OpenInFull";
-import LinkOffIcon from "@mui/icons-material/LinkOff";
 import { Box, Button, Divider } from "@mui/material";
 import { useIntl } from "react-intl";
 import { StopPlacesGroupActions, UserActions } from "../../../../actions";
+import { startNewGroupFrom } from "../../../../actions/StopPlacesGroupActions.modern";
 import { useConfig } from "../../../../config/ConfigContext";
 import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
+import { useConfirmLeave } from "../../Shared/UnsavedChangesGuard";
 import { useCanEditOnMap } from "../hooks/useCanEditOnMap";
 import { useIsEditingGroup } from "../hooks/useIsEditingGroup";
 import { MarkerPopup } from "./MarkerPopup";
 import type { MapStopPlace } from "./types";
+import {
+  AttachIcon,
+  DetachIcon,
+  GroupOfStopPlacesIcon,
+  MultimodalStopIcon,
+  SetCentroidIcon,
+} from "../../Shared/entityIcons";
 
 interface StopPlacePopupProps {
   anchorEl: HTMLElement | null;
@@ -58,6 +62,7 @@ export const StopPlacePopup = ({
 }: StopPlacePopupProps) => {
   const { formatMessage } = useIntl();
   const dispatch = useAppDispatch();
+  const confirmLeave = useConfirmLeave();
 
   const { modalityConfig } = useConfig();
   const groupCurrent = useAppSelector(
@@ -111,14 +116,18 @@ export const StopPlacePopup = ({
     showConnectAdjacent ||
     showRemoveFromGroup;
 
+  /* Both replace the open editor, so they ask about unsaved changes before
+     doing anything (WB4). */
   const handleCreateGroup = () => {
     onClose();
-    dispatch(StopPlacesGroupActions.useStopPlaceIdForNewGroup(stopPlace.id));
+    confirmLeave(() => dispatch(startNewGroupFrom(stopPlace.id)));
   };
 
   const handleCreateMultimodal = () => {
     onClose();
-    dispatch(UserActions.createMultimodalWith(stopPlace.id, true));
+    confirmLeave(() =>
+      dispatch(UserActions.createMultimodalWith(stopPlace.id, true)),
+    );
   };
 
   const handleAdjustCentroid = () => {
@@ -170,7 +179,7 @@ export const StopPlacePopup = ({
               <Button
                 size="small"
                 variant="outlined"
-                startIcon={<AdjustIcon />}
+                startIcon={<SetCentroidIcon />}
                 onClick={handleAdjustCentroid}
                 fullWidth
               >
@@ -181,7 +190,7 @@ export const StopPlacePopup = ({
               <Button
                 size="small"
                 variant="outlined"
-                startIcon={<GroupWorkIcon />}
+                startIcon={<GroupOfStopPlacesIcon />}
                 onClick={handleCreateGroup}
                 fullWidth
               >
@@ -192,7 +201,7 @@ export const StopPlacePopup = ({
               <Button
                 size="small"
                 variant="outlined"
-                startIcon={<AccountTreeIcon />}
+                startIcon={<MultimodalStopIcon />}
                 onClick={handleCreateMultimodal}
                 fullWidth
               >
@@ -203,7 +212,7 @@ export const StopPlacePopup = ({
               <Button
                 size="small"
                 variant="outlined"
-                startIcon={<LinkIcon />}
+                startIcon={<AttachIcon />}
                 onClick={handleConnectAdjacent}
                 fullWidth
               >
@@ -214,7 +223,7 @@ export const StopPlacePopup = ({
               <Button
                 size="small"
                 variant="outlined"
-                startIcon={<LinkOffIcon />}
+                startIcon={<DetachIcon />}
                 onClick={handleRemoveFromGroup}
                 fullWidth
               >

@@ -28,11 +28,11 @@ import {
 } from "../../Dialogs";
 import { useAppSelector } from "../../../../store/hooks";
 import { StopPlaceDialogsProps } from "../types";
-import { QuayUsageWarning } from "./QuayUsageWarning";
+import { MissingRequiredFields } from "./MissingRequiredFields";
 
 /**
  * Centralized dialog rendering for the modern EditStopPage
- * Renders all 8 dialogs used by the stop place editor
+ * Renders the dialogs used by the stop place editor
  */
 export const StopPlaceDialogs: React.FC<StopPlaceDialogsProps> = ({
   stopPlace,
@@ -43,9 +43,6 @@ export const StopPlaceDialogs: React.FC<StopPlaceDialogsProps> = ({
   confirmGoBackOpen,
   confirmUndoOpen,
   terminateStopDialogOpen,
-  deleteQuayDialogOpen,
-  pendingDeleteQuayId,
-  deleteParkingDialogOpen,
   requiredFieldsMissingOpen,
   tagsDialogOpen,
   altNamesDialogOpen,
@@ -60,10 +57,6 @@ export const StopPlaceDialogs: React.FC<StopPlaceDialogsProps> = ({
   handleCloseUndoDialog,
   handleTerminate,
   handleCloseTerminateDialog,
-  handleConfirmDeleteQuay,
-  handleCloseDeleteQuayDialog,
-  handleConfirmDeleteParking,
-  handleCloseDeleteParkingDialog,
   handleCloseRequiredFieldsMissing,
   handleCloseTagsDialog,
   handleAddTag,
@@ -93,6 +86,7 @@ export const StopPlaceDialogs: React.FC<StopPlaceDialogsProps> = ({
 
       {/* 2. Go Back Confirmation */}
       <ConfirmDialog
+        destructive
         open={confirmGoBackOpen}
         title={formatMessage({ id: "discard_changes_title" })}
         body={formatMessage({ id: "discard_changes_body" })}
@@ -104,6 +98,7 @@ export const StopPlaceDialogs: React.FC<StopPlaceDialogsProps> = ({
 
       {/* 3. Undo Confirmation */}
       <ConfirmDialog
+        destructive
         open={confirmUndoOpen}
         title={formatMessage({ id: "discard_changes_title" })}
         body={formatMessage({ id: "discard_changes_body" })}
@@ -126,40 +121,13 @@ export const StopPlaceDialogs: React.FC<StopPlaceDialogsProps> = ({
         warningInfo={terminateWarning}
       />
 
-      {/* 5. Delete Quay Confirmation */}
-      <ConfirmDialog
-        open={deleteQuayDialogOpen}
-        title={formatMessage({ id: "delete_quay" })}
-        body={formatMessage({ id: "delete_quay_confirm" })}
-        confirmText={formatMessage({ id: "delete_quay" })}
-        cancelText={formatMessage({ id: "cancel" })}
-        onConfirm={handleConfirmDeleteQuay}
-        onClose={handleCloseDeleteQuayDialog}
-        additionalContent={
-          deleteQuayDialogOpen ? (
-            <QuayUsageWarning quayId={pendingDeleteQuayId} />
-          ) : null
-        }
-      />
-
-      {/* 6. Delete Parking Confirmation */}
-      <ConfirmDialog
-        open={deleteParkingDialogOpen}
-        title={formatMessage({ id: "delete_parking" })}
-        body={formatMessage({ id: "delete_parking_confirm" })}
-        confirmText={formatMessage({ id: "delete_parking" })}
-        cancelText={formatMessage({ id: "cancel" })}
-        onConfirm={handleConfirmDeleteParking}
-        onClose={handleCloseDeleteParkingDialog}
-      />
-
       {/* 7. Required Fields Missing */}
       <ConfirmDialog
         open={requiredFieldsMissingOpen}
         title={formatMessage({ id: "required_fields_missing_title" })}
         body={formatMessage({ id: "required_fields_missing_body" })}
         confirmText={formatMessage({ id: "close" })}
-        cancelText=""
+        additionalContent={<MissingRequiredFields stopPlace={stopPlace} />}
         onConfirm={handleCloseRequiredFieldsMissing}
         onClose={handleCloseRequiredFieldsMissing}
       />

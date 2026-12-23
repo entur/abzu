@@ -1,5 +1,4 @@
 export { AdjacentSitesSection } from "./AdjacentSitesSection";
-export { ChildrenDialog } from "./ChildrenDialog";
 export { ChildrenSection } from "./ChildrenSection";
 export { NewParentStopWizard } from "./NewParentStopWizard";
 export { ParentStopPlaceActions } from "./ParentStopPlaceActions";

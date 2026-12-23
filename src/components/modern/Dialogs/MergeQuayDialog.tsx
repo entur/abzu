@@ -13,35 +13,31 @@
  * limitations under the Licence. */
 
 import CallMergeIcon from "@mui/icons-material/CallMerge";
-import CancelIcon from "@mui/icons-material/Cancel";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import {
   Alert,
   Box,
-  Button,
-  Checkbox,
   CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  FormControlLabel,
   List,
   ListItem,
   ListItemText,
   Typography,
 } from "@mui/material";
-import { useEffect, useState } from "react";
 import { useIntl } from "react-intl";
 import { UserActions } from "../../../actions";
 import {
   getStopPlaceWithAll,
   mergeQuays,
 } from "../../../actions/TiamatActions.modern";
-import * as types from "../../../actions/Types";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
-import { DialogErrorAlert } from "./DialogErrorAlert";
-import { useDialogMutation } from "./hooks/useDialogMutation";
+import { requireMutationData } from "../Shared/requireMutationResult";
+import { ActionDialog } from "./ActionDialog";
+
+const requireMergeResult = requireMutationData(
+  "mergeQuays",
+  new Error("Quays not merged"),
+);
+import { useNotice } from "../Shared/Notice";
 
 /**
  * Dialog for merging two quays within the same stop place.
@@ -51,6 +47,7 @@ import { useDialogMutation } from "./hooks/useDialogMutation";
 export const MergeQuayDialog = () => {
   const { formatMessage } = useIntl();
   const dispatch = useAppDispatch();
+  const showNotice = useNotice();
 
   const open = useAppSelector(
     (state) => !!(state as any).mapUtils?.mergingQuayDialogOpen,
@@ -72,38 +69,19 @@ export const MergeQuayDialog = () => {
   const fetchOTPInfoMergeLoading = useAppSelector(
     (state) => !!(state as any).mapUtils?.fetchOTPInfoMergeLoading,
   );
-  const stopHasBeenModified = useAppSelector(
-    (state) => !!(state as any).stopPlace?.stopHasBeenModified,
-  );
   const currentStopId = useAppSelector(
     (state) => (state as any).stopPlace?.current?.id as string | undefined,
   );
-
-  const [changesUnderstood, setChangesUnderstood] = useState(false);
-  const {
-    isRunning: isLoading,
-    errorMessageId,
-    run,
-    resetError,
-  } = useDialogMutation("merge_quay_failed");
-
-  useEffect(() => {
-    if (open) resetError();
-  }, [open, resetError]);
 
   const fromQuay = mergingQuay?.fromQuay;
   const toQuay = mergingQuay?.toQuay;
   const hasOtpWarning = !!mergeQuayWarning?.warning;
   const authorities = mergeQuayWarning?.authorities ?? [];
 
-  const enableConfirm =
-    !isLoading &&
-    !fetchOTPInfoMergeLoading &&
-    (!stopHasBeenModified || changesUnderstood);
+  const enableConfirm = !fetchOTPInfoMergeLoading;
 
   const handleClose = () => {
     dispatch(UserActions.hideMergeQuaysDialog());
-    setChangesUnderstood(false);
   };
 
   const handleConfirm = async () => {
@@ -111,14 +89,13 @@ export const MergeQuayDialog = () => {
 
     const versionComment = `Flettet quay ${fromQuay.id} til ${toQuay.id}`;
 
-    const isMerged = await run(() =>
-      dispatch(
+    requireMergeResult(
+      await dispatch(
         mergeQuays(currentStopId, fromQuay.id, toQuay.id, versionComment),
       ),
     );
-    if (!isMerged) return;
 
-    dispatch(UserActions.openSnackbar(types.SUCCESS));
+    showNotice({ messageId: "notice_merged", severity: "success" });
     handleClose();
     dispatch(getStopPlaceWithAll(currentStopId));
   };
@@ -127,108 +104,65 @@ export const MergeQuayDialog = () => {
     quay.publicCode ? `${quay.id} (${quay.publicCode})` : quay.id;
 
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
-      <DialogTitle>{formatMessage({ id: "merge_quays_title" })}</DialogTitle>
-      <DialogContent>
-        {fromQuay && toQuay && (
-          <Typography variant="body2" sx={{ mb: 1.5, fontWeight: 600 }}>
-            {quayLabel(fromQuay)} → {quayLabel(toQuay)}
-          </Typography>
-        )}
-
-        {stopHasBeenModified && (
-          <Alert severity="warning" sx={{ mb: 1.5 }}>
-            {formatMessage({ id: "merge_quays_warning" })}
-          </Alert>
-        )}
-
-        {fetchOTPInfoMergeLoading ? (
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1, my: 1.5 }}>
-            <CircularProgress size={16} />
-            <Typography variant="body2" sx={{ color: "text.secondary" }}>
-              {formatMessage({ id: "checking_quay_usage" })}
-            </Typography>
-          </Box>
-        ) : (
-          hasOtpWarning && (
-            <Alert
-              severity="error"
-              icon={<WarningAmberIcon />}
-              sx={{ mb: 1.5 }}
-            >
-              <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>
-                {formatMessage({ id: "quay_usages_found" })}
-              </Typography>
-              {authorities.length > 0 && (
-                <>
-                  <Typography variant="caption">
-                    {formatMessage({ id: "important_quay_usages_found" })}
-                  </Typography>
-                  <List dense disablePadding>
-                    {authorities.map((authority) => (
-                      <ListItem key={authority} disableGutters sx={{ py: 0 }}>
-                        <ListItemText
-                          primary={authority}
-                          slotProps={{
-                            primary: {
-                              variant: "caption",
-                              sx: { fontStyle: "italic" },
-                            },
-                          }}
-                        />
-                      </ListItem>
-                    ))}
-                  </List>
-                </>
-              )}
-            </Alert>
-          )
-        )}
-
-        <Typography variant="body2" sx={{ mt: 1 }}>
-          {formatMessage({ id: "merge_quays_info" })}
+    <ActionDialog
+      open={open}
+      title={formatMessage({ id: "merge_quays_title" })}
+      onClose={handleClose}
+      confirmLabel={formatMessage({ id: "merge_quays_confirm" })}
+      confirmIcon={<CallMergeIcon />}
+      onConfirm={handleConfirm}
+      confirmDisabled={!enableConfirm}
+      failureMessageId="merge_quay_failed"
+      destructive
+    >
+      {fromQuay && toQuay && (
+        <Typography variant="body2" sx={{ mb: 1.5, fontWeight: 600 }}>
+          {quayLabel(fromQuay)} → {quayLabel(toQuay)}
         </Typography>
+      )}
 
-        {stopHasBeenModified && (
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={changesUnderstood}
-                onChange={(_, checked) => setChangesUnderstood(checked)}
-                size="small"
-              />
-            }
-            label={
-              <Typography variant="body2">
-                {formatMessage({ id: "accept_changes" })}
-              </Typography>
-            }
-            sx={{ mt: 1 }}
-          />
-        )}
-        <DialogErrorAlert messageId={errorMessageId} />
-      </DialogContent>
-      <DialogActions>
-        <Button
-          variant="outlined"
-          color="secondary"
-          startIcon={<CancelIcon />}
-          onClick={handleClose}
-        >
-          {formatMessage({ id: "cancel" })}
-        </Button>
-        <Button
-          variant="contained"
-          color="primary"
-          startIcon={
-            isLoading ? <CircularProgress size={16} /> : <CallMergeIcon />
-          }
-          onClick={handleConfirm}
-          disabled={!enableConfirm}
-        >
-          {formatMessage({ id: "confirm" })}
-        </Button>
-      </DialogActions>
-    </Dialog>
+      {fetchOTPInfoMergeLoading ? (
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1, my: 1.5 }}>
+          <CircularProgress size={16} />
+          <Typography variant="body2" sx={{ color: "text.secondary" }}>
+            {formatMessage({ id: "checking_quay_usage" })}
+          </Typography>
+        </Box>
+      ) : (
+        hasOtpWarning && (
+          <Alert severity="error" icon={<WarningAmberIcon />} sx={{ mb: 1.5 }}>
+            <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>
+              {formatMessage({ id: "quay_usages_found" })}
+            </Typography>
+            {authorities.length > 0 && (
+              <>
+                <Typography variant="caption">
+                  {formatMessage({ id: "important_quay_usages_found" })}
+                </Typography>
+                <List dense disablePadding>
+                  {authorities.map((authority) => (
+                    <ListItem key={authority} disableGutters sx={{ py: 0 }}>
+                      <ListItemText
+                        primary={authority}
+                        slotProps={{
+                          primary: {
+                            variant: "caption",
+                            sx: { fontStyle: "italic" },
+                          },
+                        }}
+                      />
+                    </ListItem>
+                  ))}
+                </List>
+              </>
+            )}
+          </Alert>
+        )
+      )}
+
+      <Typography variant="body2" sx={{ mt: 1 }}>
+        {formatMessage({ id: "merge_quays_info" })}
+      </Typography>
+    </ActionDialog>
   );
 };

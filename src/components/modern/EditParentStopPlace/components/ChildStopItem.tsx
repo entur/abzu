@@ -13,25 +13,24 @@ See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
-import LinkOffIcon from "@mui/icons-material/LinkOff";
-import { Box, IconButton, Tooltip, Typography } from "@mui/material";
+import { Box, IconButton, Tooltip } from "@mui/material";
 import { useIntl } from "react-intl";
-import ModalityIconImg from "../../../MainPage/ModalityIconImg";
-import { CopyIdButton } from "../../Shared";
 import { ChildStopPlaceListItemProps } from "../types";
+import { ChildStopLabel } from "./ChildStopLabel";
+import { DetachIcon } from "../../Shared/entityIcons";
 
 /**
  * Child stop place row — matches QuayItem row style. Clicking the row
  * navigates to the child stop place (a different entity), unlike quay/parking
- * rows which focus in place.
+ * rows which focus in place. Detach is staged and needs no confirm (W3).
  */
 export const ChildStopItem: React.FC<ChildStopPlaceListItemProps> = ({
   child,
   onNavigate,
   onRemove,
-  disabled = false,
 }) => {
   const { formatMessage } = useIntl();
+  const removeLabel = formatMessage({ id: "detach_child" });
 
   return (
     <Box
@@ -47,44 +46,22 @@ export const ChildStopItem: React.FC<ChildStopPlaceListItemProps> = ({
         "&:hover": { bgcolor: "action.hover" },
       }}
     >
-      <Box sx={{ flexShrink: 0, mr: 1 }}>
-        <ModalityIconImg
-          type={child.stopPlaceType}
-          submode={child.submode}
-          svgStyle={{ width: 20, height: 20 }}
-        />
-      </Box>
       <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
-          {child.name}
-        </Typography>
-        {child.id && (
-          <Box sx={{ display: "flex", alignItems: "center", gap: 0.25 }}>
-            <Typography
-              variant="caption"
-              sx={{ color: "text.secondary", fontFamily: "monospace" }}
-            >
-              {child.id}
-            </Typography>
-            <CopyIdButton idToCopy={child.id} size="small" />
-          </Box>
-        )}
+        <ChildStopLabel child={child} />
       </Box>
       {onRemove && (
-        <Tooltip title={formatMessage({ id: "remove_stop_from_parent_title" })}>
-          <span onClick={(e) => e.stopPropagation()}>
-            <IconButton
-              aria-label={formatMessage({
-                id: "remove_stop_from_parent_title",
-              })}
-              size="small"
-              disabled={disabled}
-              onClick={() => onRemove(child.id)}
-              sx={{ ml: 0.5 }}
-            >
-              <LinkOffIcon fontSize="small" />
-            </IconButton>
-          </span>
+        <Tooltip title={removeLabel}>
+          <IconButton
+            aria-label={removeLabel}
+            size="small"
+            onClick={(event) => {
+              event.stopPropagation();
+              onRemove(child.id);
+            }}
+            sx={{ ml: 0.5 }}
+          >
+            <DetachIcon fontSize="small" />
+          </IconButton>
         </Tooltip>
       )}
 

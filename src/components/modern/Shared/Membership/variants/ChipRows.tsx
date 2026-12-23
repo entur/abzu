@@ -12,15 +12,12 @@
  See the Licence for the specific language governing permissions and
  limitations under the Licence. */
 
-import {
-  AccountTree as ParentIcon,
-  GroupWork as GroupIcon,
-} from "@mui/icons-material";
 import { Box, Chip, Typography } from "@mui/material";
 import { useIntl } from "react-intl";
 import { MembershipProps, withColon } from "../types";
 import { useMembershipNavigation } from "../useMembershipNavigation";
 import { MembershipLoading } from "./MembershipLoading";
+import { GroupOfStopPlacesIcon, MultimodalStopIcon } from "../../entityIcons";
 
 /**
  * Variant "chips" — the original layout, kept as the baseline to compare
@@ -47,7 +44,7 @@ export const ChipRows: React.FC<MembershipProps> = ({ parentStop, groups }) => {
             {withColon(formatMessage({ id: "parent_stop_place" }))}
           </Typography>
           <Chip
-            icon={<ParentIcon />}
+            icon={<MultimodalStopIcon />}
             label={parentStop.name}
             size="small"
             clickable
@@ -66,7 +63,7 @@ export const ChipRows: React.FC<MembershipProps> = ({ parentStop, groups }) => {
           {groups.map((group) => (
             <Chip
               key={group.id}
-              icon={<GroupIcon />}
+              icon={<GroupOfStopPlacesIcon />}
               label={group.name}
               size="small"
               clickable

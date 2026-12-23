@@ -12,14 +12,14 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import AddCircleIcon from "@mui/icons-material/AddCircle";
-import { Box, Button, Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import React from "react";
 import { useIntl } from "react-intl";
 import { StopPlaceActions } from "../../../../actions";
 import { useAppDispatch } from "../../../../store/hooks";
 import { Parking } from "../types";
 import { CycleStorageRow } from "./CycleStorageRow";
+import { AddEntryButton } from "./parkingRowControls";
 
 interface CycleStorageFieldsProps {
   parking: Parking;
@@ -56,17 +56,13 @@ export const CycleStorageFields: React.FC<CycleStorageFieldsProps> = ({
           />
         ))}
       </Box>
-      <Button
-        startIcon={<AddCircleIcon />}
+      <AddEntryButton
+        label={formatMessage({ id: "parking_cycle_storage_add" })}
         disabled={disabled}
-        onClick={() =>
+        onAdd={() =>
           dispatch(StopPlaceActions.addParkingCycleStorage(parkingIndex))
         }
-        size="small"
-        sx={{ mt: 1 }}
-      >
-        {formatMessage({ id: "parking_cycle_storage_add" })}
-      </Button>
+      />
     </Box>
   );
 };

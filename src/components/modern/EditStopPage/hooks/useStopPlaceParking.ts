@@ -12,54 +12,33 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import { StopPlaceActions } from "../../../../actions";
 import { useAppDispatch } from "../../../../store/hooks";
 
-/**
- * Hook for managing parking expand/collapse, deletion, and field edits
- */
-export const useStopPlaceParking = (
-  stopPlace: any,
-  onOpenDeleteParkingDialog: () => void,
-  onCloseDeleteParkingDialog: () => void,
-) => {
-  const dispatch = useAppDispatch();
-  const [pendingDeleteParkingIndex, setPendingDeleteParkingIndex] = useState<
-    number | null
-  >(null);
+interface UseStopPlaceParkingReturn {
+  handleRemoveParking: (index: number) => void;
+  handleParkingNameChange: (index: number, value: string) => void;
+  handleParkingCapacityChange: (index: number, value: string) => void;
+}
 
-  const handleDeleteParking = useCallback(
-    (index: number) => {
-      setPendingDeleteParkingIndex(index);
-      onOpenDeleteParkingDialog();
-    },
-    [onOpenDeleteParkingDialog],
-  );
+/**
+ * Hook for parking removal and field edits
+ */
+export const useStopPlaceParking = (): UseStopPlaceParkingReturn => {
+  const dispatch = useAppDispatch();
 
   /**
-   * Removes the parking from local state only — saved and unsaved parking behave
-   * identically. Deletions of already-saved parking are derived at save time by
-   * diffing against `originalCurrent` (see `findStagedDeletions`), so the server
-   * is not touched until the user presses Save, and Undo restores it.
+   * Removes the parking from local state only, with no confirm (W-D1): the
+   * list keeps it as a pending row with Restore. Deletions of already-saved
+   * parking are derived at save time (see `findStagedDeletions`).
    */
-  const handleConfirmDeleteParking = useCallback(() => {
-    if (pendingDeleteParkingIndex === null || !stopPlace?.parking) return;
-
-    onCloseDeleteParkingDialog();
-    dispatch(
-      StopPlaceActions.removeElementByType(
-        pendingDeleteParkingIndex,
-        "parking",
-      ),
-    );
-    setPendingDeleteParkingIndex(null);
-  }, [
-    pendingDeleteParkingIndex,
-    stopPlace,
-    dispatch,
-    onCloseDeleteParkingDialog,
-  ]);
+  const handleRemoveParking = useCallback(
+    (index: number) => {
+      dispatch(StopPlaceActions.removeElementByType(index, "parking"));
+    },
+    [dispatch],
+  );
 
   const handleParkingNameChange = useCallback(
     (index: number, value: string) => {
@@ -78,8 +57,7 @@ export const useStopPlaceParking = (
   );
 
   return {
-    handleDeleteParking,
-    handleConfirmDeleteParking,
+    handleRemoveParking,
     handleParkingNameChange,
     handleParkingCapacityChange,
   };

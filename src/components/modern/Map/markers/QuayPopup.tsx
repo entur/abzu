@@ -27,6 +27,8 @@ import {
   Typography,
 } from "@mui/material";
 import { useIntl } from "react-intl";
+import { DisabledReasonTooltip } from "../../Shared/DisabledReasonTooltip";
+import { useSaveOrDiscardFirst } from "../../Shared/UnsavedChangesGuard";
 import { StopPlaceActions, UserActions } from "../../../../actions";
 import { useConfig } from "../../../../config/ConfigContext";
 import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
@@ -81,6 +83,8 @@ export const QuayPopup = ({
   onEditCoordinates,
 }: QuayPopupProps) => {
   const { formatMessage } = useIntl();
+  /* Merging or moving reloads the stop and would drop unsaved edits (W2). */
+  const saveOrDiscardFirst = useSaveOrDiscardFirst();
   const dispatch = useAppDispatch();
   const { featureFlags, disableMoveQuaysToNewStopPlace } = useConfig();
   const showSvvLink = !!featureFlags?.SVVStreetViewLink;
@@ -253,15 +257,18 @@ export const QuayPopup = ({
           <Divider sx={{ my: 0.75 }} />
           <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
             {showMergeStart && (
-              <Button
-                size="small"
-                variant="outlined"
-                startIcon={<MergeTypeIcon />}
-                onClick={handleMergeStart}
-                fullWidth
-              >
-                {formatMessage({ id: "merge_quay_from" })}
-              </Button>
+              <DisabledReasonTooltip reason={saveOrDiscardFirst} fullWidth>
+                <Button
+                  size="small"
+                  variant="outlined"
+                  startIcon={<MergeTypeIcon />}
+                  onClick={handleMergeStart}
+                  disabled={!!saveOrDiscardFirst}
+                  fullWidth
+                >
+                  {formatMessage({ id: "merge_quay_from" })}
+                </Button>
+              </DisabledReasonTooltip>
             )}
             {showMergeCancel && (
               <Button
@@ -276,27 +283,33 @@ export const QuayPopup = ({
               </Button>
             )}
             {showMergeComplete && (
-              <Button
-                size="small"
-                variant="contained"
-                color="primary"
-                startIcon={<CallMergeIcon />}
-                onClick={handleMergeComplete}
-                fullWidth
-              >
-                {formatMessage({ id: "merge_quay_to" })}
-              </Button>
+              <DisabledReasonTooltip reason={saveOrDiscardFirst} fullWidth>
+                <Button
+                  size="small"
+                  variant="contained"
+                  color="primary"
+                  startIcon={<CallMergeIcon />}
+                  onClick={handleMergeComplete}
+                  disabled={!!saveOrDiscardFirst}
+                  fullWidth
+                >
+                  {formatMessage({ id: "merge_quay_to" })}
+                </Button>
+              </DisabledReasonTooltip>
             )}
             {showMoveToNewStop && (
-              <Button
-                size="small"
-                variant="outlined"
-                startIcon={<DriveFileMoveIcon />}
-                onClick={handleMoveToNewStop}
-                fullWidth
-              >
-                {formatMessage({ id: "move_quays_to_new_stop" })}
-              </Button>
+              <DisabledReasonTooltip reason={saveOrDiscardFirst} fullWidth>
+                <Button
+                  size="small"
+                  variant="outlined"
+                  startIcon={<DriveFileMoveIcon />}
+                  onClick={handleMoveToNewStop}
+                  disabled={!!saveOrDiscardFirst}
+                  fullWidth
+                >
+                  {formatMessage({ id: "move_quays_to_new_stop" })}
+                </Button>
+              </DisabledReasonTooltip>
             )}
           </Box>
         </>

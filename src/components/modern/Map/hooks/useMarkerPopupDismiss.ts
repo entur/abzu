@@ -14,8 +14,8 @@ limitations under the Licence. */
 
 import { useCallback, useEffect, useRef } from "react";
 import { useMap } from "react-map-gl/maplibre";
+import { useEscapeKey } from "./useEscapeKey";
 
-const ESCAPE_KEY = "Escape";
 const MAP_CANVAS_SELECTOR = ".maplibregl-canvas";
 const MARKER_SELECTOR = ".maplibregl-marker";
 
@@ -34,14 +34,7 @@ export const useMarkerPopupDismiss = (
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
-  useEffect(() => {
-    if (!open) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === ESCAPE_KEY) onCloseRef.current();
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [open]);
+  useEscapeKey(open, () => onCloseRef.current());
 
   useEffect(() => {
     const map = mapRef?.getMap();

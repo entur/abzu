@@ -12,8 +12,9 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import RemoveCircleIcon from "@mui/icons-material/RemoveCircle";
-import { IconButton, Tooltip } from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
+import RemoveCircleOutlineOutlinedIcon from "@mui/icons-material/RemoveCircleOutlineOutlined";
+import { Button, IconButton, Tooltip } from "@mui/material";
 import React from "react";
 
 /**
@@ -47,22 +48,46 @@ interface RemoveEntryButtonProps {
   onRemove: () => void;
 }
 
-/** The remove button of an entry row, with a tooltip that shows its label. */
+/**
+ * The remove button of an entry row (capacity, cycle storage, opening
+ * hours), with the neutral remove icon. Without edit rights there is
+ * nothing to remove, so the button is left out rather than disabled.
+ */
 export const RemoveEntryButton: React.FC<RemoveEntryButtonProps> = ({
   label,
   disabled,
   onRemove,
-}) => (
-  <Tooltip title={label}>
-    <span>
-      <IconButton
-        aria-label={label}
-        disabled={disabled}
-        onClick={onRemove}
-        size="small"
-      >
-        <RemoveCircleIcon fontSize="small" />
+}) => {
+  if (disabled) return null;
+  return (
+    <Tooltip title={label}>
+      <IconButton aria-label={label} onClick={onRemove} size="small">
+        <RemoveCircleOutlineOutlinedIcon fontSize="small" />
       </IconButton>
-    </span>
-  </Tooltip>
+    </Tooltip>
+  );
+};
+
+interface AddEntryButtonProps {
+  label: string;
+  disabled: boolean;
+  onAdd: () => void;
+}
+
+/** The add button under a list of entry rows: one look for all of them. */
+export const AddEntryButton: React.FC<AddEntryButtonProps> = ({
+  label,
+  disabled,
+  onAdd,
+}) => (
+  <Button
+    size="small"
+    variant="outlined"
+    startIcon={<AddIcon />}
+    disabled={disabled}
+    onClick={onAdd}
+    sx={{ alignSelf: "flex-start", mt: 1 }}
+  >
+    {label}
+  </Button>
 );

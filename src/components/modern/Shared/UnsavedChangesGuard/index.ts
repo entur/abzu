@@ -13,4 +13,5 @@ See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
 export { useConfirmLeave } from "./hooks/useConfirmLeave";
+export { useSaveOrDiscardFirst } from "./hooks/useSaveOrDiscardFirst";
 export { UnsavedChangesGuard } from "./UnsavedChangesGuard";

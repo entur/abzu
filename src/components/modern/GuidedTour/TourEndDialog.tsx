@@ -12,15 +12,10 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Typography,
-} from "@mui/material";
+import { Dialog, DialogContent, Typography } from "@mui/material";
 import { useIntl } from "react-intl";
+import { DialogActionsRow } from "../Dialogs/DialogActionsRow";
+import { DialogHeader } from "../Dialogs/DialogHeader";
 import { tourPopupZIndex } from "./tourLayers";
 
 interface TourEndDialogProps {
@@ -43,20 +38,21 @@ export const TourEndDialog = ({
       maxWidth="xs"
       sx={{ zIndex: tourPopupZIndex }}
     >
-      <DialogTitle>
-        {formatMessage({ id: "guided_tour_end_confirm_title" })}
-      </DialogTitle>
+      <DialogHeader
+        title={formatMessage({ id: "guided_tour_end_confirm_title" })}
+        onClose={onClose}
+      />
       <DialogContent>
         <Typography variant="body2">
           {formatMessage({ id: "guided_tour_end_confirm_body" })}
         </Typography>
+        <DialogActionsRow
+          onCancel={onClose}
+          onConfirm={onConfirm}
+          confirmLabel={formatMessage({ id: "guided_tour_end" })}
+          destructive
+        />
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>{formatMessage({ id: "cancel" })}</Button>
-        <Button variant="contained" color="error" onClick={onConfirm}>
-          {formatMessage({ id: "guided_tour_end" })}
-        </Button>
-      </DialogActions>
     </Dialog>
   );
 };

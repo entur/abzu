@@ -23,6 +23,11 @@ import localServicesHelpers from "../modelUtils/localServicesHelpers";
 import formatHelpers from "../modelUtils/mapToClient";
 import SettingsManager from "../singletons/SettingsManager";
 import { setDecimalPrecision } from "../utils/";
+import { keepUnsavedParking } from "./keepUnsavedParking";
+import {
+  isStillModified,
+  restoreRemovedElement,
+} from "./restoreRemovedElement";
 import { getStateByOperation } from "./stopPlaceReducerUtils";
 
 const Settings = new SettingsManager();
@@ -63,6 +68,35 @@ const stopPlaceReducer = (state = initialState, action) => {
     case types.APOLLO_QUERY_RESULT:
     case types.APOLLO_MUTATION_RESULT:
       return getStateByOperation(state, action);
+
+    /* The modern editor's version list. Unlike the stopPlaceAllVersions
+       query result above, it leaves stopHasBeenModified alone: opening the
+       version history must not make unsaved edits look saved (WB3). */
+    case types.RECEIVED_STOP_PLACE_VERSIONS:
+      return Object.assign({}, state, {
+        versions: formatHelpers.mapVersionToClientVersion(
+          action.payload?.length ? action.payload : null,
+        ),
+      });
+
+    /* Modern Restore on a staged removal (W3): the element comes back from
+       the saved stop; still modified unless everything is back as saved. */
+    case types.RESTORED_REMOVED_ELEMENT: {
+      const restored = restoreRemovedElement(
+        state.current,
+        state.originalCurrent,
+        action.payload,
+      );
+      return Object.assign({}, state, {
+        current: restored,
+        stopHasBeenModified: isStillModified(restored, state.originalCurrent),
+      });
+    }
+
+    /* The modern save stored the stop, but a later step failed: the server's
+       copy is in place, and the parking is still to be saved. */
+    case types.KEPT_UNSAVED_PARKING:
+      return keepUnsavedParking(state, action.payload);
 
     case types.CLEAR_SEARCH_RESULTS:
       return Object.assign({}, state, {
@@ -461,6 +495,10 @@ const stopPlaceReducer = (state = initialState, action) => {
       const { newStopPlace, fromMain } = action.payload;
       let newState = Object.assign({}, state, {
         current: newStopPlace,
+        /* As for any new stop: without it, the editor compared the new stop
+           with the one opened before it and showed that stop's names as
+           removed. */
+        originalCurrent: JSON.parse(JSON.stringify(newStopPlace)),
         isCreatingPolylines: false,
         stopHasBeenModified: true,
         versions: [],

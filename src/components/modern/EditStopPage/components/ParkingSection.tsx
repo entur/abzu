@@ -12,11 +12,11 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import LocalParkingIcon from "@mui/icons-material/LocalParking";
 import { Box, Collapse, Divider } from "@mui/material";
 import React from "react";
 import { useIntl } from "react-intl";
 import { StopPlaceActions } from "../../../../actions";
+import { restoreRemovedElement } from "../../../../actions/RestoreActions.modern";
 import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
 import {
   buildElementListEntries,
@@ -27,6 +27,8 @@ import { useScrollToReturnedRow } from "../hooks/useScrollToReturnedRow";
 import { ParkingSectionProps } from "../types";
 import { ParkingItem } from "./ParkingItem";
 import { CollapsibleSectionHeader } from "../../Shared/CollapsibleSectionHeader";
+import { ParkAndRideIcon } from "../../Shared/entityIcons";
+import { EmptyListMessage } from "../../Shared/EmptyListMessage";
 
 export const ParkingSection: React.FC<ParkingSectionProps> = ({
   parking,
@@ -35,7 +37,7 @@ export const ParkingSection: React.FC<ParkingSectionProps> = ({
   onExpandedChange,
   scrollToIndex,
   onScrolled,
-  onDeleteParking,
+  onRemoveParking,
   onNavigateToParking,
 }) => {
   const { formatMessage } = useIntl();
@@ -49,8 +51,8 @@ export const ParkingSection: React.FC<ParkingSectionProps> = ({
     (state) => (state.stopPlace as any).originalCurrent?.parking,
   );
   const returnedRowRef = useScrollToReturnedRow(scrollToIndex, onScrolled);
-  // Ghost rows for staged deletions come from the original snapshot, so the list
-  // shows what will happen on save rather than silently dropping the row.
+  // Pending rows for staged removals come from the original snapshot, so the
+  // list shows what will happen on save, with Restore, rather than dropping it.
   const entries = buildElementListEntries(parking, originalParking);
   const isStatusEnabled = useElementStatusEnabled();
 
@@ -66,7 +68,7 @@ export const ParkingSection: React.FC<ParkingSectionProps> = ({
       <CollapsibleSectionHeader
         icon={
           <DirtyBadge dirty={isStatusEnabled && hasPendingEntry}>
-            <LocalParkingIcon fontSize="small" color="action" />
+            <ParkAndRideIcon fontSize="small" color="action" />
           </DirtyBadge>
         }
         title={formatMessage({ id: "parking" })}
@@ -81,6 +83,7 @@ export const ParkingSection: React.FC<ParkingSectionProps> = ({
       {/* Collapsible parking list */}
       <Collapse in={expanded}>
         <Divider />
+        {entries.length === 0 && <EmptyListMessage messageId="no_parking" />}
         {entries.map((entry, position) => (
           <ParkingItem
             key={entry.element.id || `parking-${position}`}
@@ -99,8 +102,17 @@ export const ParkingSection: React.FC<ParkingSectionProps> = ({
                 focusedElement?.type === "bikeParking") &&
               focusedElement?.index === entry.index
             }
-            onDelete={() =>
-              entry.index !== null && onDeleteParking(entry.index)
+            onRemove={() =>
+              entry.index !== null && onRemoveParking(entry.index)
+            }
+            onRestore={() =>
+              entry.element.id &&
+              dispatch(
+                restoreRemovedElement({
+                  kind: "parking",
+                  id: entry.element.id,
+                }),
+              )
             }
             onNavigate={() =>
               entry.index !== null && onNavigateToParking(entry.index)

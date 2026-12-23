@@ -12,7 +12,6 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import { GroupWork as GroupIcon } from "@mui/icons-material";
 import { Box, Chip, Typography } from "@mui/material";
 import React, { useCallback, useState } from "react";
 import { flushSync } from "react-dom";
@@ -23,6 +22,7 @@ import { getGroupOfStopPlacesById } from "../../../actions/TiamatActions.modern"
 import Routes from "../../../routes/";
 import { LoadingDialog } from "./LoadingDialog";
 import { useConfirmLeave } from "./UnsavedChangesGuard";
+import { GroupOfStopPlacesIcon } from "./entityIcons";
 
 interface Group {
   id: string;
@@ -93,7 +93,7 @@ export const GroupMembership: React.FC<GroupMembershipProps> = ({ groups }) => {
       {groups.map((group) => (
         <Chip
           key={group.id}
-          icon={<GroupIcon />}
+          icon={<GroupOfStopPlacesIcon />}
           label={group.name}
           size="small"
           clickable

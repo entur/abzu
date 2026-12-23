@@ -12,13 +12,14 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import MdGroup from "@mui/icons-material/GroupWork";
 import { hasExpired, isFuture } from "../../../../modelUtils/validBetween";
 import { Entities } from "../../../../models/Entities";
 import ModalityIconImg from "../../../MainPage/ModalityIconImg";
 import ModalityIconTray from "../../../ReportPage/ModalityIconTray";
 import { MenuItem, SearchResult } from "../types";
 import { SearchResultRow } from "./SearchResultRow";
+import { GroupOfStopPlacesIcon } from "../../Shared/entityIcons";
+import { modalityIconStyle } from "../../Shared/modalityIconSizes";
 
 interface TopographicPlace {
   topographicPlace: string;
@@ -63,8 +64,7 @@ const getFutureOrExpiredLabel = (stopPlace: SearchResult): string | null => {
   return null;
 };
 
-const ICON_SIZE = 20;
-const iconSvgStyle = { width: ICON_SIZE, height: ICON_SIZE };
+const iconSvgStyle = modalityIconStyle("medium");
 
 const locationOf = (element: SearchResult): string =>
   `${element.topographicPlace}, ${element.parentTopographicPlace}`;
@@ -85,7 +85,7 @@ const createGroupOfStopPlacesMenuItem = (element: SearchResult): MenuItem => {
           (place) =>
             `${place.topographicPlace}, ${place.parentTopographicPlace}`,
         )}
-        icons={<MdGroup fontSize="small" color="action" />}
+        icons={<GroupOfStopPlacesIcon fontSize="small" color="action" />}
       />
     ),
   };

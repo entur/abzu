@@ -12,15 +12,13 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import { Close as CloseIcon } from "@mui/icons-material";
-import { Box, IconButton, Paper, useTheme } from "@mui/material";
+import { Box, Paper, useTheme } from "@mui/material";
 import React from "react";
 import { useIntl } from "react-intl";
 import {
   mapControlPanelContainer,
   mapControlPanelContent,
   mapControlPanelHeader,
-  mapControlPanelHeaderTitle,
 } from "../../styles";
 import { FareZonesPanel } from "../FareZonesPanel";
 import type { MapPanel } from "./hooks/useMapControlPanels";
@@ -28,6 +26,7 @@ import { MapLayersPanel } from "./MapLayersPanel";
 import { MapSettingsPanel } from "./MapSettingsPanel";
 import { FAB_SIZE, FAB_TOP } from "./utils/addElementFabSx";
 import { FAB_GAP } from "./utils/fabPosition";
+import { PanelHeader } from "../../Shared/PanelHeader";
 
 /**
  * On a phone the panel opens left of the control column and below the
@@ -82,18 +81,11 @@ export const MapControlPanel = ({
       sx={{ ...mapControlPanelContainer(theme), ...narrowSx }}
       {...gestureGuards}
     >
-      <Box sx={mapControlPanelHeader(theme)}>
-        <Box sx={mapControlPanelHeaderTitle}>
-          {formatMessage({ id: TITLE_ID_BY_PANEL[panel] })}
-        </Box>
-        <IconButton
-          size="small"
-          onClick={onClose}
-          aria-label={formatMessage({ id: "close" })}
-        >
-          <CloseIcon fontSize="small" />
-        </IconButton>
-      </Box>
+      <PanelHeader
+        title={formatMessage({ id: TITLE_ID_BY_PANEL[panel] })}
+        onClose={onClose}
+        sx={mapControlPanelHeader(theme)}
+      />
       <Box sx={mapControlPanelContent} {...gestureGuards}>
         {panel === "layers" && <MapLayersPanel />}
         {panel === "settings" && <MapSettingsPanel />}

@@ -13,7 +13,6 @@ See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
-import CloseIcon from "@mui/icons-material/Close";
 import DirectionsBusIcon from "@mui/icons-material/DirectionsBus";
 import {
   Box,
@@ -21,15 +20,13 @@ import {
   CircularProgress,
   Dialog,
   DialogContent,
-  DialogTitle,
   Divider,
-  IconButton,
-  Tooltip,
   Typography,
 } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { useIntl } from "react-intl";
 import { checkStopPlaceUsage } from "../../../../graphql/OTP/actions";
+import { DialogHeader } from "../../Dialogs/DialogHeader";
 
 interface Line {
   id: string;
@@ -113,36 +110,12 @@ export const TimetableDialog: React.FC<TimetableDialogProps> = ({
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle
-        sx={{ display: "flex", alignItems: "center", gap: 1, pr: 6 }}
-      >
-        <DirectionsBusIcon fontSize="small" color="primary" />
-        <Typography
-          variant="subtitle1"
-          component="span"
-          sx={{ fontWeight: 600 }}
-        >
-          {formatMessage({ id: "timetable" })}
-        </Typography>
-        <Typography
-          variant="body2"
-
-          noWrap
-          component="span"
-          sx={{ color: "text.secondary" }}
-        >
-          — {stopPlaceName}
-        </Typography>
-        <Tooltip title={formatMessage({ id: "close" })}>
-          <IconButton
-            size="small"
-            onClick={onClose}
-            sx={{ position: "absolute", right: 8, top: 8 }}
-          >
-            <CloseIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
-      </DialogTitle>
+      <DialogHeader
+        icon={<DirectionsBusIcon fontSize="small" color="primary" />}
+        title={formatMessage({ id: "timetable" })}
+        subtitle={stopPlaceName}
+        onClose={onClose}
+      />
 
       <DialogContent dividers sx={{ minHeight: 120 }}>
         {loading && (

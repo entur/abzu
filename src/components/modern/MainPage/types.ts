@@ -91,13 +91,6 @@ export interface TopographicalDataSource {
   type: string;
 }
 
-export interface FavoriteFilter {
-  searchText: string;
-  stopType: string[];
-  topoiChips: TopoChip[];
-  showFutureAndExpired: boolean;
-}
-
 export interface UseSearchBoxProps {
   dataSource: SearchResult[];
   stopTypeFilter: string[];
@@ -124,8 +117,6 @@ export interface UseSearchBoxReturn {
   handleToggleFilter: (value: boolean) => void;
   handleAddChip: (event: any, value: TopographicalDataSource | null) => void;
   handleDeleteChip: (chipValue: string) => void;
-  handleSaveAsFavorite: () => void;
-  handleRetrieveFilter: (filter: FavoriteFilter) => void;
   handleTopographicalPlaceInput: (
     event: any,
     searchText: string,
@@ -163,7 +154,6 @@ export interface RootState {
       text: string;
       showFutureAndExpired: boolean;
     };
-    favorited: boolean;
     missingCoordsMap: Record<string, [number, number]>;
     lookupCoordinatesOpen: boolean;
     newStopIsMultiModal: boolean;
@@ -172,13 +162,6 @@ export interface RootState {
 }
 
 // Component Props Types
-export interface FavoriteSectionProps {
-  favorited: boolean;
-  stopTypeFilter: string[];
-  onRetrieveFilter: (filter: FavoriteFilter) => void;
-  onSaveAsFavorite: () => void;
-}
-
 export interface FilterSectionProps {
   showMoreFilterOptions: boolean;
   stopTypeFilter: string[];

@@ -12,21 +12,13 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import CloseIcon from "@mui/icons-material/Close";
-import {
-  Box,
-  ClickAwayListener,
-  Grow,
-  IconButton,
-  Paper,
-  Popper,
-  Typography,
-} from "@mui/material";
+import { Box, ClickAwayListener, Grow, Paper, Popper } from "@mui/material";
 import { useId } from "react";
 import { useIntl } from "react-intl";
 import { useMarkerPopupDismiss } from "../hooks/useMarkerPopupDismiss";
 import { usePopupFollowsMap } from "../hooks/usePopupFollowsMap";
 import { MarkerPopupDetails } from "./MarkerPopupDetails";
+import { PanelHeader } from "../../Shared/PanelHeader";
 
 /** Matches QuayMarkers' marker-scale transition and QuayItem's row transition, so focus-change feels like one motion. */
 const FOCUS_TRANSITION_MS = 200;
@@ -90,28 +82,12 @@ export const MarkerPopup = ({
           >
             <ClickAwayListener onClickAway={handleClickAway}>
               <Box sx={{ p: 1.5 }}>
-                <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1 }}>
-                  <Typography
-                    id={titleId}
-                    variant="subtitle2"
-                    sx={{
-                      fontWeight: 700,
-                      mb: 0.5,
-                      color: "primary.main",
-                      flex: 1,
-                    }}
-                  >
-                    {title}
-                  </Typography>
-                  <IconButton
-                    size="small"
-                    onClick={onClose}
-                    aria-label={formatMessage({ id: "close" })}
-                    sx={{ p: 0.25, mt: -0.25, mr: -0.5 }}
-                  >
-                    <CloseIcon sx={{ fontSize: "1rem" }} />
-                  </IconButton>
-                </Box>
+                <PanelHeader
+                  title={title}
+                  titleId={titleId}
+                  onClose={onClose}
+                  sx={{ mb: 0.5 }}
+                />
 
                 <MarkerPopupDetails
                   id={id}

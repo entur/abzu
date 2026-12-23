@@ -12,53 +12,36 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import { StopPlaceActions } from "../../../../actions";
 import { useAppDispatch } from "../../../../store/hooks";
 
+interface UseStopPlaceQuaysReturn {
+  handleRemoveQuay: (index: number) => void;
+  handleQuayPublicCodeChange: (index: number, value: string) => void;
+  handleQuayPrivateCodeChange: (index: number, value: string) => void;
+  handleQuayDescriptionChange: (index: number, value: string) => void;
+}
+
 /**
- * Hook for managing quay expand/collapse, deletion, and field edits
+ * Hook for quay removal and field edits
  * Index-based approach matches the Redux state shape for quays
  */
-export const useStopPlaceQuays = (
-  stopPlace: any,
-  onOpenDeleteQuayDialog: () => void,
-  onCloseDeleteQuayDialog: () => void,
-) => {
+export const useStopPlaceQuays = (): UseStopPlaceQuaysReturn => {
   const dispatch = useAppDispatch();
-  const [pendingDeleteQuayIndex, setPendingDeleteQuayIndex] = useState<
-    number | null
-  >(null);
-
-  const handleDeleteQuay = useCallback(
-    (index: number) => {
-      setPendingDeleteQuayIndex(index);
-      onOpenDeleteQuayDialog();
-    },
-    [onOpenDeleteQuayDialog],
-  );
-
-  /** Drives the OTP usage lookup shown in the delete confirmation */
-  const pendingDeleteQuayId: string | null =
-    pendingDeleteQuayIndex === null
-      ? null
-      : (stopPlace?.quays?.[pendingDeleteQuayIndex]?.id ?? null);
 
   /**
-   * Removes the quay from local state only — saved and unsaved quays behave
-   * identically. Deletions of already-saved quays are derived at save time by
-   * diffing against `originalCurrent` (see `findStagedDeletions`), so the
-   * server is not touched until the user presses Save, and Undo restores it.
+   * Removes the quay from local state only, with no confirm (W-D1): the
+   * list keeps it as a pending row with Restore, and warns there when
+   * journeys still use it. Deletions of already-saved quays are derived at
+   * save time by diffing against `originalCurrent` (see `findStagedDeletions`).
    */
-  const handleConfirmDeleteQuay = useCallback(() => {
-    if (pendingDeleteQuayIndex === null || !stopPlace?.quays) return;
-
-    onCloseDeleteQuayDialog();
-    dispatch(
-      StopPlaceActions.removeElementByType(pendingDeleteQuayIndex, "quay"),
-    );
-    setPendingDeleteQuayIndex(null);
-  }, [pendingDeleteQuayIndex, stopPlace, dispatch, onCloseDeleteQuayDialog]);
+  const handleRemoveQuay = useCallback(
+    (index: number) => {
+      dispatch(StopPlaceActions.removeElementByType(index, "quay"));
+    },
+    [dispatch],
+  );
 
   const handleQuayPublicCodeChange = useCallback(
     (index: number, value: string) => {
@@ -82,9 +65,7 @@ export const useStopPlaceQuays = (
   );
 
   return {
-    handleDeleteQuay,
-    handleConfirmDeleteQuay,
-    pendingDeleteQuayId,
+    handleRemoveQuay,
     handleQuayPublicCodeChange,
     handleQuayPrivateCodeChange,
     handleQuayDescriptionChange,

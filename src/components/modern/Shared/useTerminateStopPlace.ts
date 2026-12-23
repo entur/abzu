@@ -12,6 +12,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
+import { replaceToMainAfterDelete } from "../../../actions/NavigationActions.modern";
 import { useCallback } from "react";
 import { UserActions } from "../../../actions";
 import {
@@ -21,6 +22,7 @@ import {
 } from "../../../actions/TiamatActions.modern";
 import { useAppDispatch } from "../../../store/hooks";
 import { useReloadStopPlace } from "./hooks/useReloadStopPlace";
+import { useNotice } from "./Notice";
 import { requireMutationResult } from "./requireMutationResult";
 
 export type TerminateStopPlace = (
@@ -56,6 +58,7 @@ export const useTerminateStopPlace = (
 ): TerminateStopPlace => {
   const dispatch = useAppDispatch();
   const reloadStopPlace = useReloadStopPlace();
+  const showNotice = useNotice();
 
   return useCallback(
     async (shouldHardDelete, shouldTerminatePermanently, comment, dateTime) => {
@@ -69,7 +72,8 @@ export const useTerminateStopPlace = (
           throw new Error("Stop place not deleted");
         }
         dispatch(UserActions.hideDeleteStopDialog());
-        dispatch(UserActions.navigateToMainAfterDelete());
+        dispatch(replaceToMainAfterDelete());
+        showNotice({ messageId: "notice_deleted", severity: "success" });
         return;
       }
 
@@ -93,7 +97,8 @@ export const useTerminateStopPlace = (
       );
       dispatch(UserActions.hideDeleteStopDialog());
       reloadStopPlace(stopPlaceId);
+      showNotice({ messageId: "notice_deactivated", severity: "success" });
     },
-    [stopPlaceId, childIdsToDetach, dispatch, reloadStopPlace],
+    [stopPlaceId, childIdsToDetach, dispatch, reloadStopPlace, showNotice],
   );
 };

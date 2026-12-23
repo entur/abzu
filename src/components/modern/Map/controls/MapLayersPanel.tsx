@@ -18,7 +18,7 @@ import { useIntl } from "react-intl";
 import { UserActions } from "../../../../actions";
 import { useAppDispatch } from "../../../../store/hooks";
 import { useTileLayers } from "../hooks/useTileLayers";
-import { TileLayerMenuItem } from "./TileLayerMenuItem";
+import { SettingMenuItem } from "../../Shared/SettingMenuItem";
 
 const SUBHEADER_FONT_SIZE = "0.75rem";
 const SUBHEADER_LINE_HEIGHT = "32px";
@@ -69,9 +69,9 @@ export const MapLayersPanel: React.FC = () => {
       )}
       {/* Only one base map can be active: radio rows, not checkboxes (F-27). */}
       {baseLayers.map((layer) => (
-        <TileLayerMenuItem
+        <SettingMenuItem
           key={layer.name}
-          name={layer.name}
+          label={layer.name}
           variant="radio"
           checked={layer.name === activeBaseLayer.name}
           onClick={() => handleBaseLayerChange(layer.name)}
@@ -81,9 +81,9 @@ export const MapLayersPanel: React.FC = () => {
         <SectionHeader label={formatMessage({ id: "map_overlays" })} />
       )}
       {overlays.map((overlay) => (
-        <TileLayerMenuItem
+        <SettingMenuItem
           key={overlay.name}
-          name={overlay.name}
+          label={overlay.name}
           checked={activeOverlayNames.includes(overlay.name)}
           onClick={() => handleOverlayToggle(overlay.name)}
         />

@@ -13,11 +13,11 @@ See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
-import LinkOffIcon from "@mui/icons-material/LinkOff";
 import { Box, IconButton, Tooltip, Typography } from "@mui/material";
 import { useIntl } from "react-intl";
-import { CopyIdButton } from "../../Shared";
 import { AdjacentSiteListItemProps } from "../types";
+import { DetachIcon } from "../../Shared/entityIcons";
+import { EntityIdText } from "../../Shared/EntityIdText";
 
 /**
  * Adjacent site row — matches QuayItem row style. Clicking the row navigates
@@ -28,9 +28,9 @@ export const AdjacentSiteItem: React.FC<AdjacentSiteListItemProps> = ({
   site,
   onNavigate,
   onRemove,
-  disabled = false,
 }) => {
   const { formatMessage } = useIntl();
+  const disconnectLabel = formatMessage({ id: "disconnect_adjacent" });
 
   return (
     <Box
@@ -50,32 +50,21 @@ export const AdjacentSiteItem: React.FC<AdjacentSiteListItemProps> = ({
         <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
           {site.name}
         </Typography>
-        {site.id && (
-          <Box sx={{ display: "flex", alignItems: "center", gap: 0.25 }}>
-            <Typography
-              variant="caption"
-
-              noWrap
-              sx={{ color: "text.secondary", fontFamily: "monospace" }}
-            >
-              {site.id}
-            </Typography>
-            <CopyIdButton idToCopy={site.id} size="small" />
-          </Box>
-        )}
+        {site.id && <EntityIdText id={site.id} />}
       </Box>
       {onRemove && (
-        <Tooltip title={formatMessage({ id: "remove" })}>
-          <span onClick={(e) => e.stopPropagation()}>
-            <IconButton
-              size="small"
-              disabled={disabled}
-              onClick={() => onRemove(site.id, site.ref)}
-              sx={{ ml: 0.5 }}
-            >
-              <LinkOffIcon fontSize="small" />
-            </IconButton>
-          </span>
+        <Tooltip title={disconnectLabel}>
+          <IconButton
+            size="small"
+            aria-label={disconnectLabel}
+            onClick={(event) => {
+              event.stopPropagation();
+              onRemove(site.id, site.ref);
+            }}
+            sx={{ ml: 0.5 }}
+          >
+            <DetachIcon fontSize="small" />
+          </IconButton>
         </Tooltip>
       )}
 

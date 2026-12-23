@@ -36,17 +36,17 @@ const renderRow = (disabled: boolean, onRemove = vi.fn()) =>
     </IntlProvider>,
   );
 
-describe("KeyValueRow (F-72, F-73)", () => {
-  test("shows the key, its values and a red delete-for-good button", () => {
+describe("KeyValueRow (F-72, W3)", () => {
+  test("shows the key, its values and a neutral remove button (W3)", () => {
     const onRemove = vi.fn();
     renderRow(false, onRemove);
     expect(screen.getByText("imported-id")).toBeInTheDocument();
     expect(screen.getByText("RUT:StopPlace:2")).toBeInTheDocument();
     const remove = screen.getByRole("button", { name: enMessages.remove });
     expect(
-      remove.querySelector("[data-testid=DeleteForeverIcon]"),
+      remove.querySelector("[data-testid=RemoveCircleOutlineOutlinedIcon]"),
     ).toBeInTheDocument();
-    expect(remove.className).toContain("colorError");
+    expect(remove.className).not.toContain("colorError");
     fireEvent.click(remove);
     expect(onRemove).toHaveBeenCalledTimes(1);
   });

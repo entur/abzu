@@ -12,8 +12,6 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import DirectionsBikeIcon from "@mui/icons-material/DirectionsBike";
-import LocalParkingIcon from "@mui/icons-material/LocalParking";
 import { Box, Chip, Typography } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import { useRef, useState } from "react";
@@ -38,6 +36,7 @@ import { useMarkerScale } from "../hooks/useMarkerScale";
 import { MarkerPopup } from "./MarkerPopup";
 import type { FocusedElement, LatLng, MapParking } from "./types";
 import { MarkerCoordinatesDialog } from "./MarkerCoordinatesDialog";
+import { BikeParkingIcon, ParkAndRideIcon } from "../../Shared/entityIcons";
 
 const PARKING_SIZE = 30;
 /* Parking is the one map element drawn as a square. Stop places, quays,
@@ -152,14 +151,14 @@ const ParkingMarkerItem = ({
             })}
           >
             {isBike ? (
-              <DirectionsBikeIcon
+              <BikeParkingIcon
                 sx={{
                   fontSize: `${1.1 * scale}rem`,
                   color: "info.contrastText",
                 }}
               />
             ) : (
-              <LocalParkingIcon
+              <ParkAndRideIcon
                 sx={{
                   fontSize: `${1.1 * scale}rem`,
                   color: "info.contrastText",

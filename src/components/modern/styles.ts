@@ -12,7 +12,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import { SxProps, Theme } from "@mui/material";
+import { alpha, SxProps, Theme } from "@mui/material";
 import {
   appChromeTop,
   belowAppChromePanelMaxHeight,
@@ -62,11 +62,6 @@ export const mapControlPanelHeader = (theme: Theme): SxProps<Theme> => ({
   p: 2,
   borderBottom: `1px solid ${theme.palette.divider}`,
 });
-
-export const mapControlPanelHeaderTitle: SxProps<Theme> = {
-  fontWeight: 600,
-  fontSize: "1rem",
-};
 
 export const mapControlPanelContent: SxProps<Theme> = {
   flex: 1,
@@ -123,24 +118,6 @@ export const fareZoneLoadingContainer: SxProps<Theme> = {
   alignItems: "center",
   p: 3,
 };
-
-// ============================================================================
-// Dialog Styles
-// ============================================================================
-
-export const dialogTitleContainer: SxProps<Theme> = {
-  display: "flex",
-  alignItems: "center",
-  pr: 1,
-};
-
-export const dialogTitleText: SxProps<Theme> = {
-  flex: 1,
-};
-
-export const dialogCloseButton = (theme: Theme): SxProps<Theme> => ({
-  color: theme.palette.text.secondary,
-});
 
 // ============================================================================
 // Header Styles
@@ -247,10 +224,15 @@ export const headerSearchIconButton = (
   color: hasActiveFilters ? theme.palette.primary.light : "inherit",
 });
 
+/* The app bar is primary-coloured, so tints of its text colour. */
+const APP_BAR_HOVER_ALPHA = 0.08;
+const APP_BAR_BADGE_BORDER_ALPHA = 0.2;
+
 export const appLogoButton: SxProps<Theme> = {
   p: { xs: 1, sm: 1.5 },
   "&:hover": {
-    backgroundColor: "rgba(255, 255, 255, 0.08)",
+    backgroundColor: (theme: Theme) =>
+      alpha(theme.palette.primary.contrastText, APP_BAR_HOVER_ALPHA),
   },
 };
 
@@ -290,7 +272,7 @@ export const environmentBadgeChip = (
     py: 0,
   },
   boxShadow: theme.shadows[1],
-  border: `1px solid rgba(255, 255, 255, 0.2)`,
+  border: `1px solid ${alpha(theme.palette.primary.contrastText, APP_BAR_BADGE_BORDER_ALPHA)}`,
 });
 
 // ============================================================================
@@ -310,11 +292,6 @@ export const menuItemPrimary = (theme: Theme): SxProps<Theme> => ({
 
 export const menuItemIconSecondary: SxProps<Theme> = {
   minWidth: 32,
-};
-
-export const emptyCheckbox: SxProps<Theme> = {
-  width: 20,
-  height: 20,
 };
 
 // ============================================================================
@@ -347,24 +324,3 @@ export const formButtonContainer: SxProps<Theme> = {
   gap: 1,
   flexDirection: "column",
 };
-
-// ============================================================================
-// Modern Card Styles (Cohesive Design System)
-// ============================================================================
-
-/**
- * Modern card container with subtle border and hover effect
- * Use this for consistent card styling across the application
- */
-export const modernCard = (theme: Theme): SxProps<Theme> => ({
-  p: 2,
-  border: `1px solid ${theme.palette.divider}`,
-  borderRadius: 2,
-  backgroundColor: theme.palette.background.paper,
-  position: "relative",
-  transition: "all 0.2s ease-in-out",
-  "&:hover": {
-    boxShadow: theme.shadows[2],
-    borderColor: theme.palette.primary.main,
-  },
-});

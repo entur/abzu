@@ -14,6 +14,9 @@
 
 import { Box, TextField } from "@mui/material";
 import { useIntl } from "react-intl";
+import { DirtyLabel } from "../../Shared/ElementStatus";
+import { isNameMissing } from "../../Shared/StopNameAndType";
+import { useGroupFieldDirty } from "../hooks/useGroupFieldDirty";
 import { GroupOfStopPlacesDetailsProps } from "../types";
 import { PurposeOfGroupingField } from "./PurposeOfGroupingField";
 
@@ -25,23 +28,35 @@ export const GroupOfStopPlacesDetails: React.FC<
   GroupOfStopPlacesDetailsProps
 > = ({ name, description, canEdit, onNameChange, onDescriptionChange }) => {
   const { formatMessage } = useIntl();
+  const isDirty = useGroupFieldDirty();
+  const isGroupNameMissing = isNameMissing(name);
 
   return (
     <Box sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2 }}>
       <TextField
-        label={formatMessage({ id: "name" })}
+        label={
+          <DirtyLabel dirty={isDirty.name}>
+            {formatMessage({ id: "name" })}
+          </DirtyLabel>
+        }
         value={name}
         onChange={(e) => onNameChange(e.target.value)}
         disabled={!canEdit}
         fullWidth
         required
-        error={!name}
-        helperText={!name ? formatMessage({ id: "name_is_required" }) : ""}
+        error={isGroupNameMissing}
+        helperText={
+          isGroupNameMissing ? formatMessage({ id: "name_is_required" }) : ""
+        }
         variant="outlined"
         size="small"
       />
       <TextField
-        label={formatMessage({ id: "description" })}
+        label={
+          <DirtyLabel dirty={isDirty.description}>
+            {formatMessage({ id: "description" })}
+          </DirtyLabel>
+        }
         value={description || ""}
         onChange={(e) => onDescriptionChange(e.target.value)}
         disabled={!canEdit}
@@ -51,7 +66,10 @@ export const GroupOfStopPlacesDetails: React.FC<
         variant="outlined"
         size="small"
       />
-      <PurposeOfGroupingField canEdit={canEdit} />
+      <PurposeOfGroupingField
+        canEdit={canEdit}
+        isDirty={isDirty.purposeOfGrouping}
+      />
     </Box>
   );
 };

@@ -78,6 +78,8 @@ export interface CycleStorageEntry {
 export interface Parking {
   id?: string;
   name?: string;
+  /** [lat, lng]; a parking without one is drawn at the stop. */
+  location?: [number, number];
   parkingType?: string;
   hasFullFieldSet?: boolean;
   isForPedalCycle?: boolean;
@@ -196,7 +198,7 @@ export interface QuaysSectionProps {
   /** Index of the quay row to scroll into view once, or null. */
   scrollToIndex?: number | null;
   onScrolled?: () => void;
-  onDeleteQuay: (index: number) => void;
+  onRemoveQuay: (index: number) => void;
   onNavigateToQuay: (index: number) => void;
 }
 
@@ -205,11 +207,13 @@ export interface QuayItemProps {
   index: number;
   canEdit: boolean;
   focused: boolean;
-  onDelete: () => void;
+  onRemove: () => void;
+  /** Brings a staged removal back; used by the pending row. */
+  onRestore: () => void;
   onNavigate: () => void;
   /** Receives the row element, so the section can scroll it into view. */
   rowRef?: Ref<HTMLDivElement>;
-  /** Pending-change state; `deleted` renders a non-interactive ghost row */
+  /** Pending-change state; `deleted` renders a pending removal row */
   status?: ElementChangeStatus;
 }
 
@@ -222,7 +226,7 @@ export interface ParkingSectionProps {
   /** Index of the parking row to scroll into view once, or null. */
   scrollToIndex?: number | null;
   onScrolled?: () => void;
-  onDeleteParking: (index: number) => void;
+  onRemoveParking: (index: number) => void;
   onNavigateToParking: (index: number) => void;
 }
 
@@ -231,11 +235,13 @@ export interface ParkingItemProps {
   index: number;
   canEdit: boolean;
   focused: boolean;
-  onDelete: () => void;
+  onRemove: () => void;
+  /** Brings a staged removal back; used by the pending row. */
+  onRestore: () => void;
   onNavigate: () => void;
   /** Receives the row element, so the section can scroll it into view. */
   rowRef?: Ref<HTMLDivElement>;
-  /** Pending-change state; `deleted` renders a non-interactive ghost row */
+  /** Pending-change state; `deleted` renders a pending removal row */
   status?: ElementChangeStatus;
 }
 
@@ -244,7 +250,7 @@ export interface QuayPanelProps {
   stopPlace: StopPlace;
   canEdit: boolean;
   onBack: () => void;
-  onDelete: (index: number) => void;
+  onRemove: (index: number) => void;
   onPublicCodeChange: (index: number, value: string) => void;
   onPrivateCodeChange: (index: number, value: string) => void;
   onDescriptionChange: (index: number, value: string) => void;
@@ -255,7 +261,7 @@ export interface ParkingPanelProps {
   stopPlace: StopPlace;
   canEdit: boolean;
   onBack: () => void;
-  onDelete: (index: number) => void;
+  onRemove: (index: number) => void;
   onNameChange: (index: number, value: string) => void;
   onCapacityChange: (index: number, value: string) => void;
 }
@@ -265,7 +271,6 @@ export interface StopPlaceViewProps {
   stopName: string;
   /** Index of the selected editor tab; owned by EditStopPage. */
   activeTab: number;
-  onTabChange: (tabIndex: number) => void;
   /** Open state of the quay and parking lists; owned by EditStopPage. */
   openLists: OpenLists;
   onOpenListsChange: (lists: Partial<OpenLists>) => void;
@@ -273,19 +278,12 @@ export interface StopPlaceViewProps {
   returnTarget: ReturnTarget | null;
   onReturnTargetScrolled: () => void;
   canEdit: boolean;
-  canDelete: boolean;
-  isModified: boolean;
-  onGoBack: () => void;
-  onToggle: () => void;
-  onDeleteQuay: (index: number) => void;
-  onDeleteParking: (index: number) => void;
+  onRemoveQuay: (index: number) => void;
+  onRemoveParking: (index: number) => void;
   onNameChange: (value: string) => void;
   onDescriptionChange: (value: string) => void;
   onSubmodeChange: (stopPlaceType: string, submode: string | null) => void;
   onWeightingChange: (value: string) => void;
-  onOpenSaveDialog: () => void;
-  onOpenUndoDialog: () => void;
-  onOpenTerminateDialog: () => void;
   onOpenTagsDialog: () => void;
   onOpenAltNamesDialog: () => void;
   onOpenVersionsDialog: () => void;
@@ -300,8 +298,6 @@ export interface StopPlaceDialogsProps {
   confirmGoBackOpen: boolean;
   confirmUndoOpen: boolean;
   terminateStopDialogOpen: boolean;
-  deleteQuayDialogOpen: boolean;
-  deleteParkingDialogOpen: boolean;
   requiredFieldsMissingOpen: boolean;
   tagsDialogOpen: boolean;
   altNamesDialogOpen: boolean;
@@ -321,12 +317,6 @@ export interface StopPlaceDialogsProps {
     dateTime: string,
   ) => void;
   handleCloseTerminateDialog: () => void;
-  handleConfirmDeleteQuay: () => void;
-  handleCloseDeleteQuayDialog: () => void;
-  /** Quay queued for deletion, used to look up its timetable usage */
-  pendingDeleteQuayId: string | null;
-  handleConfirmDeleteParking: () => void;
-  handleCloseDeleteParkingDialog: () => void;
   handleCloseRequiredFieldsMissing: () => void;
   handleCloseTagsDialog: () => void;
   handleAddTag: (idReference: string, name: string, comment: string) => any;
@@ -356,8 +346,6 @@ export interface UseEditStopPageReturn {
   confirmGoBackOpen: boolean;
   confirmUndoOpen: boolean;
   terminateStopDialogOpen: boolean;
-  deleteQuayDialogOpen: boolean;
-  deleteParkingDialogOpen: boolean;
   requiredFieldsMissingOpen: boolean;
   tagsDialogOpen: boolean;
   altNamesDialogOpen: boolean;
@@ -381,12 +369,6 @@ export interface UseEditStopPageReturn {
     comment: string,
     dateTime: string,
   ) => void;
-  handleCloseDeleteQuayDialog: () => void;
-  handleConfirmDeleteQuay: () => void;
-  /** Quay queued for deletion, used to look up its timetable usage */
-  pendingDeleteQuayId: string | null;
-  handleCloseDeleteParkingDialog: () => void;
-  handleConfirmDeleteParking: () => void;
   handleOpenRequiredFieldsMissing: () => void;
   handleCloseRequiredFieldsMissing: () => void;
   handleOpenTagsDialog: () => void;
@@ -408,13 +390,13 @@ export interface UseEditStopPageReturn {
   handleFindTagByName: (name: string) => any;
 
   // Quay handlers
-  handleDeleteQuay: (index: number) => void;
+  handleRemoveQuay: (index: number) => void;
   handleQuayPublicCodeChange: (index: number, value: string) => void;
   handleQuayPrivateCodeChange: (index: number, value: string) => void;
   handleQuayDescriptionChange: (index: number, value: string) => void;
 
   // Parking handlers
-  handleDeleteParking: (index: number) => void;
+  handleRemoveParking: (index: number) => void;
   handleParkingNameChange: (index: number, value: string) => void;
   handleParkingCapacityChange: (index: number, value: string) => void;
 }

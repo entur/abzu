@@ -29,7 +29,6 @@ import { HeaderSlotProvider } from "../../components/modern/Header/HeaderSlotCon
 import { useIsReportsRoute } from "../../components/modern/Header/hooks/useIsReportsRoute";
 import { ModernHeader } from "../../components/modern/Header/ModernHeader";
 import { ModernEditStopMap } from "../../components/modern/Map/ModernEditStopMap";
-import SnackbarWrapper from "../../components/SnackbarWrapper";
 import { GuidedTourRoot } from "../../components/modern/GuidedTour";
 import { ConfigContext } from "../../config/ConfigContext";
 import { OPEN_STREET_MAP } from "../../config/mapDefaults";
@@ -39,7 +38,7 @@ import SettingsManager from "../../singletons/SettingsManager";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { history } from "../../store/store";
 import { AbzuThemeProvider } from "../../theme/ThemeProvider";
-import { MapNoticeProvider } from "../../components/modern/Map/notices/MapNoticeContext";
+import { NoticeProvider } from "../../components/modern/Shared/Notice";
 import { UnsavedChangesGuard } from "../../components/modern/Shared/UnsavedChangesGuard";
 import GroupOfStopPlaces from "./GroupOfStopPlaces";
 import ReportPage from "./ReportPage";
@@ -162,8 +161,8 @@ const App: React.FC<ModernAppProps> = () => {
           <ModernHeader config={config} />
           <GlobalLoadingIndicator />
           <LocalLoadingIndicator />
-          {/* Around the map and the editors: both can refuse a position. */}
-          <MapNoticeProvider>
+          {/* The one notice channel (C2), around the map and the editors. */}
+          <NoticeProvider>
             {/* Persistent map: mounted once, never torn down on route changes */}
             <PersistentMap />
             <Routes>
@@ -178,8 +177,7 @@ const App: React.FC<ModernAppProps> = () => {
               />
               <Route path={path + AppRoutes.REPORTS} element={<ReportPage />} />
             </Routes>
-          </MapNoticeProvider>
-          <SnackbarWrapper />
+          </NoticeProvider>
           <GuidedTourRoot />
         </Router>
       </div>

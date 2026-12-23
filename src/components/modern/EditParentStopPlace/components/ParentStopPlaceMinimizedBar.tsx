@@ -12,15 +12,11 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import { Box, Slide, useTheme } from "@mui/material";
-import { useMemo } from "react";
-import { EntityTabStrip, INFO_ONLY_TABS, INFO_TAB_INDEX } from "../../Shared";
-import { ParentStopPlaceActions } from "./ParentStopPlaceActions";
-import { IntlShape } from "react-intl";
 import { MinimizedBar } from "../../Shared";
+import { EditorMinimizedFrame } from "../../Shared/EditorShell";
+import { isNameMissing } from "../../Shared/StopNameAndType";
+import { ParentStopPlaceActions } from "./ParentStopPlaceActions";
 import { ParentStopPlaceHeader } from "./ParentStopPlaceHeader";
-import { appChromeTop } from "../../Header/headerMetrics";
-import { useElementStatusEnabled } from "../../Shared/ElementStatus";
 
 interface ParentStopPlaceMinimizedBarProps {
   stopPlace: any;
@@ -31,8 +27,6 @@ interface ParentStopPlaceMinimizedBarProps {
   canEdit: boolean;
   canDelete: boolean;
   isMobile: boolean;
-  drawerWidth: string | number;
-  formatMessage: IntlShape["formatMessage"];
   onExpand: () => void;
   onClose: () => void;
   onOpenTerminate: () => void;
@@ -41,8 +35,9 @@ interface ParentStopPlaceMinimizedBarProps {
 }
 
 /**
- * Minimized bar for parent stop place editor
- * Handles configuration and rendering of minimized bar actions
+ * The multimodal stop place's collapsed bar: the same header and action bar
+ * as the expanded panel, so save, undo and terminate stay reachable. The
+ * header's expand button reopens the panel.
  */
 export const ParentStopPlaceMinimizedBar: React.FC<
   ParentStopPlaceMinimizedBarProps
@@ -55,115 +50,38 @@ export const ParentStopPlaceMinimizedBar: React.FC<
   canEdit,
   canDelete,
   isMobile,
-  drawerWidth,
   onExpand,
   onClose,
   onOpenTerminate,
   onOpenUndo,
   onOpenSave,
-}) => {
-  const theme = useTheme();
-
-  // Define minimized bar actions
-
-  /* One information tab, mirroring the regular stop place's strip. The dot marks
-     unsaved changes, so collapsing never hides them. */
-  const isStatusEnabled = useElementStatusEnabled();
-  const tabs = useMemo(
-    () =>
-      INFO_ONLY_TABS.map((tab) => ({
-        ...tab,
-        // Only with "Mark unsaved elements" on, as in the stop editor (F-38).
-        dirty: isStatusEnabled && isModified,
-      })),
-    [isStatusEnabled, isModified],
-  );
-
-  // Hooks above: this early return must not change the hook count.
-  if (isOpen || !originalStopPlace) return null;
-
-  /* The same action bar the expanded panel renders, so save, undo and terminate
-     stay reachable while collapsed. */
-  const actionBar = (
-    <ParentStopPlaceActions
-      hasId={!!stopPlace?.id}
-      isModified={isModified}
-      canEdit={canEdit}
-      canDelete={canDelete}
-      hasName={!!stopPlace?.name}
-      hasExpired={!!stopPlace?.hasExpired}
-      hasChildren={(stopPlace?.children?.length ?? 0) > 0}
-      onTerminate={onOpenTerminate}
-      onUndo={onOpenUndo}
-      onSave={onOpenSave}
+}) => (
+  <EditorMinimizedFrame isVisible={!isOpen && !!originalStopPlace}>
+    <MinimizedBar
+      actionBar={
+        <ParentStopPlaceActions
+          hasId={!!stopPlace?.id}
+          isModified={isModified}
+          canEdit={canEdit}
+          canDelete={canDelete}
+          hasName={!isNameMissing(stopPlace?.name)}
+          hasExpired={!!stopPlace?.hasExpired}
+          hasChildren={(stopPlace?.children?.length ?? 0) > 0}
+          onTerminate={onOpenTerminate}
+          onUndo={onOpenUndo}
+          onSave={onOpenSave}
+        />
+      }
+      isMobile={isMobile}
+      header={
+        <ParentStopPlaceHeader
+          stopPlace={stopPlace}
+          originalStopPlace={originalStopPlace}
+          onGoBack={onClose}
+          onToggle={onExpand}
+          isExpanded={false}
+        />
+      }
     />
-  );
-
-  const customHeader = (
-    <ParentStopPlaceHeader
-      stopPlace={stopPlace}
-      originalStopPlace={originalStopPlace}
-      onGoBack={onClose}
-      onToggle={onExpand}
-      isExpanded={false}
-    />
-  );
-
-  return (
-    <>
-      {isMobile ? (
-        <Slide direction="up" in={!isOpen} mountOnEnter unmountOnExit>
-          <Box>
-            <MinimizedBar
-              icon={<span />}
-              hasId={!!stopPlace?.id}
-              tabStrip={
-                <EntityTabStrip
-                  tabs={tabs}
-                  activeTab={INFO_TAB_INDEX}
-                  showLabels
-                  onTabChange={onExpand}
-                />
-              }
-              actionBar={actionBar}
-              onExpand={onExpand}
-              onClose={onClose}
-              centerLocation={centerLocation}
-              isMobile={true}
-              customHeader={customHeader}
-            />
-          </Box>
-        </Slide>
-      ) : (
-        <Box
-          sx={{
-            position: "fixed",
-            left: 0,
-            top: appChromeTop,
-            width: drawerWidth,
-            zIndex: theme.zIndex.drawer,
-          }}
-        >
-          <MinimizedBar
-            icon={<span />}
-            hasId={!!stopPlace?.id}
-            tabStrip={
-              <EntityTabStrip
-                tabs={tabs}
-                activeTab={INFO_TAB_INDEX}
-                showLabels
-                onTabChange={onExpand}
-              />
-            }
-            actionBar={actionBar}
-            onExpand={onExpand}
-            onClose={onClose}
-            centerLocation={centerLocation}
-            isMobile={false}
-            customHeader={customHeader}
-          />
-        </Box>
-      )}
-    </>
-  );
-};
+  </EditorMinimizedFrame>
+);

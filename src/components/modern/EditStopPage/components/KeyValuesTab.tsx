@@ -13,24 +13,16 @@
  * limitations under the Licence. */
 
 import AddIcon from "@mui/icons-material/Add";
-import {
-  Box,
-  Button,
-  Divider,
-  List,
-  ListItem,
-  Stack,
-  TextField,
-  Typography,
-} from "@mui/material";
+import { Box, Button, Stack, TextField } from "@mui/material";
 import React from "react";
-import { KeyValueRow } from "./KeyValueRow";
+import { KeyValueList } from "./KeyValueList";
 import { useIntl } from "react-intl";
 import {
   KeyValue,
   KeyValuesOrigin,
   useKeyValueForm,
 } from "../hooks/useKeyValueForm";
+import { useRemovedKeyValues } from "../hooks/useRemovedKeyValues";
 
 export type { KeyValuesOrigin } from "../hooks/useKeyValueForm";
 
@@ -43,7 +35,8 @@ interface KeyValuesTabProps {
 
 /**
  * Inline tab for managing key-value metadata pairs on a stop place or quay.
- * Validation and Redux dispatch live in useKeyValueForm.
+ * Validation and Redux dispatch live in useKeyValueForm; a removed key stays
+ * listed with Restore until Save (W3).
  */
 export const KeyValuesTab: React.FC<KeyValuesTabProps> = ({
   keyValues,
@@ -52,6 +45,10 @@ export const KeyValuesTab: React.FC<KeyValuesTabProps> = ({
 }) => {
   const { formatMessage } = useIntl();
   const form = useKeyValueForm(keyValues, origin);
+  const { removedKeyValues, restoreKeyValue } = useRemovedKeyValues(
+    keyValues,
+    origin,
+  );
   const {
     mode,
     formKey,
@@ -75,29 +72,14 @@ export const KeyValuesTab: React.FC<KeyValuesTabProps> = ({
     <Box sx={{ px: 2, py: 1.5 }}>
       {mode === "list" && (
         <>
-          {keyValues.length === 0 ? (
-            <Typography variant="body2" sx={{ color: "text.secondary", py: 1 }}>
-              {formatMessage({ id: "key_values_no" })}
-            </Typography>
-          ) : (
-            <List dense disablePadding>
-              {keyValues.map((kv, index) => (
-                <React.Fragment key={`${kv.key}-${index}`}>
-                  <ListItem disableGutters>
-                    <Box sx={{ width: "100%" }}>
-                      <KeyValueRow
-                        keyValue={kv}
-                        disabled={!!disabled}
-                        onEdit={() => form.startEdit(kv)}
-                        onRemove={() => form.remove(kv.key)}
-                      />
-                    </Box>
-                  </ListItem>
-                  <Divider component="li" />
-                </React.Fragment>
-              ))}
-            </List>
-          )}
+          <KeyValueList
+            keyValues={keyValues}
+            removedKeyValues={removedKeyValues}
+            disabled={!!disabled}
+            onEdit={form.startEdit}
+            onRemove={form.remove}
+            onRestore={restoreKeyValue}
+          />
           {!disabled && (
             <Button
               startIcon={<AddIcon />}

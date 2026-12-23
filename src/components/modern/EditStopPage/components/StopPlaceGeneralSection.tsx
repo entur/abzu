@@ -14,8 +14,6 @@ limitations under the Licence. */
 
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import HistoryIcon from "@mui/icons-material/History";
-import LabelIcon from "@mui/icons-material/Label";
-import ShortTextIcon from "@mui/icons-material/ShortText";
 import {
   Box,
   Button,
@@ -31,8 +29,10 @@ import { useIntl } from "react-intl";
 import weightTypes from "../../../../models/weightTypes";
 import ModalityIconImg from "../../../MainPage/ModalityIconImg";
 import { StopPlaceMembership, TagTray } from "../../Shared";
+import { DisabledReasonTooltip } from "../../Shared/DisabledReasonTooltip";
 import { CreateMultimodalButton } from "./CreateMultimodalButton";
 import {
+  isNameMissing,
   getModalityAllowance,
   isStopPlaceTypeValid,
   StopTypePresetSelect,
@@ -49,10 +49,14 @@ import { StopPostalAddressFields } from "../../Shared/StopDetails/StopPostalAddr
 import { StopUrlField } from "../../Shared/StopDetails/StopUrlField";
 import { StopPlaceCodesFields } from "./StopPlaceCodesFields";
 import { generalSectionStyles as sx } from "./StopPlaceGeneralSection.styles";
+import { AlternativeNamesIcon, TagsIcon } from "../../Shared/entityIcons";
+import { modalityIconStyle } from "../../Shared/modalityIconSizes";
 
 /**
  * General info section: name, description, stop type, submode, tags, actions
  */
+const UNSAVED_ID_PREFIX = "new_";
+
 export const StopPlaceGeneralSection: React.FC<
   StopPlaceGeneralSectionProps
 > = ({
@@ -74,7 +78,9 @@ export const StopPlaceGeneralSection: React.FC<
   const isDirty = (...keys: string[]) =>
     isStatusEnabled && keys.some((key) => dirtyKeys.has(key));
   /* Required-but-empty blocks saving, so it reads as an error rather than a hint. */
-  const isNameMissing = !stopPlace.name?.trim();
+  const isStopNameMissing = isNameMissing(stopPlace.name);
+  const isSavedStop =
+    !!stopPlace.id && !stopPlace.id.startsWith(UNSAVED_ID_PREFIX);
   const hiddenStopTypes = useHiddenStopTypes();
   /* "other" and hidden types count as missing too: they can't be saved (F-15). */
   const isStopPlaceTypeMissing = !isStopPlaceTypeValid(
@@ -109,9 +115,9 @@ export const StopPlaceGeneralSection: React.FC<
           disabled={!canEdit}
           // MUI adds the asterisk and tells screen readers (F-08, F-119).
           required
-          error={isNameMissing}
+          error={isStopNameMissing}
           helperText={
-            isNameMissing
+            isStopNameMissing
               ? formatMessage({ id: "name_is_required" })
               : undefined
           }
@@ -174,7 +180,7 @@ export const StopPlaceGeneralSection: React.FC<
           <ModalityIconImg
             type={stopPlace.stopPlaceType || "other"}
             submode={stopPlace.submode}
-            svgStyle={{ width: 28, height: 28 }}
+            svgStyle={modalityIconStyle("medium")}
           />
         </Box>
         <StopTypePresetSelect
@@ -262,26 +268,13 @@ export const StopPlaceGeneralSection: React.FC<
         </Box>
       )}
 
-      {/* Tags + Alt Names + Key Values + Versions — all in one row */}
+      {/* One order in every editor: Alt names, Tags, Version, Timetable (C5) */}
       <Box sx={{ display: "flex", gap: 1, mb: 1, flexWrap: "wrap" }}>
-        {canEdit && (
-          <Button
-            size="small"
-            /* No dirty dot: tags are a separate Tiamat entity attached by
-               idReference and mutated immediately, so they are never part of the
-               stop place's unsaved state. See stopPlaceFieldStatus.ts. */
-            startIcon={<LabelIcon fontSize="small" />}
-            onClick={onOpenTags}
-            variant="outlined"
-          >
-            {formatMessage({ id: "tags" })}
-          </Button>
-        )}
         <Button
           size="small"
           startIcon={
             <DirtyBadge dirty={isDirty("alternativeNames")}>
-              <ShortTextIcon fontSize="small" />
+              <AlternativeNamesIcon fontSize="small" />
             </DirtyBadge>
           }
           onClick={onOpenAltNames}
@@ -289,6 +282,30 @@ export const StopPlaceGeneralSection: React.FC<
         >
           {formatMessage({ id: "alternative_names" })}
         </Button>
+        {canEdit && (
+          /* Tags attach to a saved stop by its id, so a new stop has nothing
+             to attach them to yet (WB8). */
+          <DisabledReasonTooltip
+            reason={
+              isSavedStop
+                ? null
+                : formatMessage({ id: "tags_need_saved_stop_place" })
+            }
+          >
+            <Button
+              size="small"
+              /* No dirty dot: tags are a separate Tiamat entity attached by
+                 idReference and mutated immediately, so they are never part of
+                 the stop place's unsaved state. See stopPlaceFieldStatus.ts. */
+              startIcon={<TagsIcon fontSize="small" />}
+              onClick={onOpenTags}
+              disabled={!isSavedStop}
+              variant="outlined"
+            >
+              {formatMessage({ id: "tags" })}
+            </Button>
+          </DisabledReasonTooltip>
+        )}
         {version !== undefined &&
           version !== null &&
           !stopPlace.isChildOfParent && (

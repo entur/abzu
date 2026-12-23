@@ -12,38 +12,30 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import AccessibleIcon from "@mui/icons-material/Accessible";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import DeleteIcon from "@mui/icons-material/DeleteForever";
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import LocationOnIcon from "@mui/icons-material/LocationOn";
-import NearMeIcon from "@mui/icons-material/NearMe";
-import VpnKeyIcon from "@mui/icons-material/VpnKey";
-import {
-  Box,
-  Button,
-  Divider,
-  IconButton,
-  Tab,
-  Tabs,
-  TextField,
-  Tooltip,
-  Typography,
-} from "@mui/material";
+import RemoveCircleOutlineOutlinedIcon from "@mui/icons-material/RemoveCircleOutlineOutlined";
+import { Box, Button, Divider, TextField, Typography } from "@mui/material";
 import React, { useEffect, useLayoutEffect, useState } from "react";
 import { useIntl } from "react-intl";
-import BusShelter from "../../../../static/icons/facilities/BusShelter";
 import { StopPlaceActions } from "../../../../actions";
 import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
 import AccessibilityQuayTab from "../../../EditStopPage/AccessibilityAssessment/AccessibilityQuayTab";
 import { ModernFacilitiesTab } from "../facilities/ModernFacilitiesTab";
-import { CenterMapButton, CopyIdButton, ImportedId } from "../../Shared";
+import { CenterMapButton, EntityTabStrip, ImportedId } from "../../Shared";
+import { useQuayTabDirty } from "../hooks/useQuayTabDirty";
+import {
+  QUAY_BOARDING_POSITIONS_TAB,
+  QUAY_GENERAL_TAB,
+  QUAY_TABS,
+} from "../quayTabs";
 import { QuayPanelProps } from "../types";
 import { BoardingPositionsTab } from "./BoardingPositionsTab";
 import { KeyValuesTab } from "./KeyValuesTab";
 import { StopPlaceBreadcrumb } from "./StopPlaceBreadcrumb";
 import { TEXT_FIELD_MAX_LENGTH } from "../../Shared/fieldLimits";
 import { getQuayTitle } from "../../Shared/quayLabels";
+import { QuayIcon } from "../../Shared/entityIcons";
+import { EntityIdText } from "../../Shared/EntityIdText";
+import { PanelHeader } from "../../Shared/PanelHeader";
 
 /**
  * Full quay editor panel.
@@ -58,17 +50,20 @@ export const QuayPanel: React.FC<QuayPanelProps> = ({
   stopPlace,
   canEdit,
   onBack,
-  onDelete,
+  onRemove,
   onPublicCodeChange,
   onPrivateCodeChange,
   onDescriptionChange,
 }) => {
-  const BOARDING_POSITIONS_TAB = 3;
-
   const { formatMessage } = useIntl();
   const dispatch = useAppDispatch();
 
-  const [activeTab, setActiveTab] = useState(0);
+  const [activeTab, setActiveTab] = useState(QUAY_GENERAL_TAB);
+  const isTabDirty = useQuayTabDirty(quayIndex);
+  const tabs = QUAY_TABS.map((tab) => ({
+    ...tab,
+    dirty: isTabDirty(tab.dirtyKeys),
+  }));
 
   const focusedBoardingPosition = useAppSelector(
     (state) =>
@@ -79,7 +74,7 @@ export const QuayPanel: React.FC<QuayPanelProps> = ({
   // Reset to the General tab whenever the panel switches to a different quay,
   // so a tab left open on the previous quay doesn't carry over.
   useLayoutEffect(() => {
-    setActiveTab(0);
+    setActiveTab(QUAY_GENERAL_TAB);
   }, [quayIndex]);
 
   /* Keep map focus on the quay this panel is showing. `addElementToStop` reads
@@ -101,7 +96,7 @@ export const QuayPanel: React.FC<QuayPanelProps> = ({
       focusedBoardingPosition.quayIndex === quayIndex &&
       focusedBoardingPosition.index >= 0
     ) {
-      setActiveTab(BOARDING_POSITIONS_TAB);
+      setActiveTab(QUAY_BOARDING_POSITIONS_TAB);
     }
   }, [focusedBoardingPosition, quayIndex]);
 
@@ -122,94 +117,32 @@ export const QuayPanel: React.FC<QuayPanelProps> = ({
       <Divider />
 
       {/* ── Quay header ── */}
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          px: 1,
-          py: 0.5,
-          minHeight: 48,
-          gap: 0.5,
-          flexShrink: 0,
-        }}
-      >
-        <Tooltip title={formatMessage({ id: "back" })}>
-          <IconButton size="small" onClick={onBack}>
-            <ArrowBackIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
-        <LocationOnIcon sx={{ fontSize: "1.3rem", flexShrink: 0 }} />
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography variant="subtitle1" sx={{ fontWeight: 600 }} noWrap>
-            {displayCode}
-          </Typography>
-          {quay.id && (
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                gap: 0.25,
-                mt: -0.25,
-              }}
-            >
-              <Typography
-                variant="caption"
-                noWrap
-                sx={{ color: "text.secondary" }}
-              >
-                {quay.id}
-              </Typography>
-              <CopyIdButton idToCopy={quay.id} size="small" />
-            </Box>
-          )}
-        </Box>
-        <CenterMapButton
-          location={
-            quay.location
-              ? ([quay.location[0], quay.location[1]] as [number, number])
-              : stopPlace.location
-          }
-        />
-      </Box>
+      <PanelHeader
+        onBack={onBack}
+        icon={<QuayIcon sx={{ fontSize: "1.3rem", flexShrink: 0 }} />}
+        title={displayCode}
+        caption={quay.id && <EntityIdText id={quay.id} sx={{ mt: -0.25 }} />}
+        actions={
+          <CenterMapButton
+            location={
+              quay.location
+                ? ([quay.location[0], quay.location[1]] as [number, number])
+                : stopPlace.location
+            }
+          />
+        }
+        sx={{ px: 1, py: 0.5, minHeight: 48, gap: 0.5, flexShrink: 0 }}
+      />
 
       <Divider />
 
       {/* ── Tabs ── */}
       <Box sx={{ flexShrink: 0, bgcolor: "background.default" }}>
-        <Tabs
-          value={activeTab}
-          onChange={(_, v) => setActiveTab(v)}
-          variant="fullWidth"
-          sx={{ minHeight: 40, "& .MuiTab-root": { minHeight: 40, py: 0 } }}
-        >
-          <Tooltip title={formatMessage({ id: "general" })} placement="bottom">
-            <Tab icon={<InfoOutlinedIcon fontSize="small" />} value={0} />
-          </Tooltip>
-          <Tooltip
-            title={formatMessage({ id: "accessibility" })}
-            placement="bottom"
-          >
-            <Tab icon={<AccessibleIcon fontSize="small" />} value={1} />
-          </Tooltip>
-          <Tooltip
-            title={formatMessage({ id: "facilities" })}
-            placement="bottom"
-          >
-            <Tab icon={<BusShelter sx={{ fontSize: "1.25rem" }} />} value={2} />
-          </Tooltip>
-          <Tooltip
-            title={formatMessage({ id: "boarding_positions_tab_label" })}
-            placement="bottom"
-          >
-            <Tab icon={<NearMeIcon fontSize="small" />} value={3} />
-          </Tooltip>
-          <Tooltip
-            title={formatMessage({ id: "key_values_hint" })}
-            placement="bottom"
-          >
-            <Tab icon={<VpnKeyIcon fontSize="small" />} value={4} />
-          </Tooltip>
-        </Tabs>
+        <EntityTabStrip
+          tabs={tabs}
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+        />
       </Box>
 
       <Divider />
@@ -336,12 +269,11 @@ export const QuayPanel: React.FC<QuayPanelProps> = ({
           >
             <Button
               variant="outlined"
-              color="error"
               size="small"
-              startIcon={<DeleteIcon />}
-              onClick={() => onDelete(quayIndex)}
+              startIcon={<RemoveCircleOutlineOutlinedIcon />}
+              onClick={() => onRemove(quayIndex)}
             >
-              {formatMessage({ id: "delete_quay" })}
+              {formatMessage({ id: "remove_quay" })}
             </Button>
           </Box>
         </>

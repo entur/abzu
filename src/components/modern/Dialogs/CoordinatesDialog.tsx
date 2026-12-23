@@ -12,15 +12,11 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import { Close as CloseIcon } from "@mui/icons-material";
 import {
   Box,
-  Button,
   Dialog,
   DialogContent,
-  DialogTitle,
   Divider,
-  IconButton,
   TextField,
   Typography,
   useTheme,
@@ -29,14 +25,13 @@ import React from "react";
 import { useIntl } from "react-intl";
 import "../modern.css";
 import {
-  dialogCloseButton,
-  dialogTitleContainer,
-  dialogTitleText,
   formFieldContainer,
   formFieldDivider,
   formFieldLabel,
 } from "../styles";
 import { CoordinatesFarWarning } from "./CoordinatesFarWarning";
+import { DialogActionsRow } from "./DialogActionsRow";
+import { DialogHeader } from "./DialogHeader";
 import {
   CoordinatesReference,
   useCoordinatesForm,
@@ -80,19 +75,10 @@ export const CoordinatesDialog: React.FC<CoordinatesDialogProps> = ({
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle sx={dialogTitleContainer}>
-        <Box component="span" sx={dialogTitleText}>
-          {formatMessage({ id: titleId || "change_coordinates" })}
-        </Box>
-        <IconButton
-          aria-label={formatMessage({ id: "close" })}
-          onClick={onClose}
-          size="small"
-          sx={dialogCloseButton(theme)}
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
+      <DialogHeader
+        title={formatMessage({ id: titleId || "change_coordinates" })}
+        onClose={onClose}
+      />
       <DialogContent>
         <Box sx={formFieldContainer}>
           <Divider sx={formFieldDivider} />
@@ -125,17 +111,13 @@ export const CoordinatesDialog: React.FC<CoordinatesDialogProps> = ({
               onUseSwapped={applySwapped}
             />
           )}
-
-          <Button
-            variant="contained"
-            onClick={confirm}
-            disabled={!text}
-            fullWidth
-            sx={{ mt: 1.5 }}
-          >
-            {formatMessage({ id: confirmLabelId })}
-          </Button>
         </Box>
+        <DialogActionsRow
+          onCancel={onClose}
+          onConfirm={confirm}
+          confirmLabel={formatMessage({ id: confirmLabelId })}
+          confirmDisabled={!text}
+        />
       </DialogContent>
     </Dialog>
   );

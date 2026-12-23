@@ -12,26 +12,14 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import DeleteIcon from "@mui/icons-material/DeleteForever";
-import DirectionsBikeIcon from "@mui/icons-material/DirectionsBike";
-import LocalParkingIcon from "@mui/icons-material/LocalParking";
-import {
-  Box,
-  Button,
-  Chip,
-  Divider,
-  IconButton,
-  TextField,
-  Tooltip,
-  Typography,
-} from "@mui/material";
+import RemoveCircleOutlineOutlinedIcon from "@mui/icons-material/RemoveCircleOutlineOutlined";
+import { Box, Button, Divider, TextField, Typography } from "@mui/material";
 import React from "react";
 import { useIntl } from "react-intl";
 import { capacityEntriesTotal } from "../../../../models/parkingCapacity";
 import { parkingTitleMessageId } from "../../../../models/parkingType";
 import { parkingVehicleTypeLabel } from "../../../../models/parkingVehicleType";
-import { CenterMapButton, CopyIdButton } from "../../Shared";
+import { CenterMapButton } from "../../Shared";
 import { ParkingPanelProps } from "../types";
 import { CycleStorageFields } from "./CycleStorageFields";
 import { ParkAndRideFields } from "./ParkAndRideFields";
@@ -39,6 +27,10 @@ import { ParkingCoveredField } from "./ParkingCoveredField";
 import { ParkingOrganisationRefField } from "./ParkingOrganisationRefField";
 import { OpeningHoursFields } from "./OpeningHoursFields";
 import { StopPlaceBreadcrumb } from "./StopPlaceBreadcrumb";
+import { BikeParkingIcon, ParkAndRideIcon } from "../../Shared/entityIcons";
+import { ExpiredChip } from "../../Shared/ExpiredChip";
+import { EntityIdText } from "../../Shared/EntityIdText";
+import { PanelHeader } from "../../Shared/PanelHeader";
 
 /**
  * Full parking editor panel.
@@ -58,7 +50,7 @@ export const ParkingPanel: React.FC<ParkingPanelProps> = ({
   stopPlace,
   canEdit,
   onBack,
-  onDelete,
+  onRemove,
   onNameChange,
   onCapacityChange,
 }) => {
@@ -92,59 +84,35 @@ export const ParkingPanel: React.FC<ParkingPanelProps> = ({
       <Divider />
 
       {/* ── Parking header ── */}
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          px: 1,
-          py: 0.5,
-          minHeight: 48,
-          gap: 0.5,
-        }}
-      >
-        <Tooltip title={formatMessage({ id: "back" })}>
-          <IconButton size="small" onClick={onBack}>
-            <ArrowBackIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
-        {isForPedalCycle ? (
-          <DirectionsBikeIcon sx={{ fontSize: "1.3rem", flexShrink: 0 }} />
-        ) : (
-          <LocalParkingIcon sx={{ fontSize: "1.3rem", flexShrink: 0 }} />
-        )}
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography variant="subtitle1" sx={{ fontWeight: 600 }} noWrap>
-            {displayName}
-          </Typography>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-            <Typography variant="caption" sx={{ color: "text.secondary" }}>
-              {formatMessage({
-                id: parkingTitleMessageId(parking.parkingType),
-              })}
-            </Typography>
-            {isExpired && (
-              <Chip
-                label={formatMessage({ id: "parking_expired" })}
-                size="small"
-                color="warning"
-              />
-            )}
-          </Box>
-        </Box>
-        {parking.id && (
-          <Box sx={{ display: "flex", alignItems: "center", gap: 0.25 }}>
-            <Typography
-              variant="caption"
-              noWrap
-              sx={{ color: "text.secondary" }}
-            >
-              {parking.id}
-            </Typography>
-            <CopyIdButton idToCopy={parking.id} size="small" />
-          </Box>
-        )}
-        <CenterMapButton location={stopPlace.location} />
-      </Box>
+      <PanelHeader
+        onBack={onBack}
+        icon={
+          isForPedalCycle ? (
+            <BikeParkingIcon sx={{ fontSize: "1.3rem", flexShrink: 0 }} />
+          ) : (
+            <ParkAndRideIcon sx={{ fontSize: "1.3rem", flexShrink: 0 }} />
+          )
+        }
+        title={displayName}
+        caption={
+          <>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+              <Typography variant="caption" sx={{ color: "text.secondary" }}>
+                {formatMessage({
+                  id: parkingTitleMessageId(parking.parkingType),
+                })}
+              </Typography>
+              {isExpired && <ExpiredChip />}
+            </Box>
+            {parking.id && <EntityIdText id={parking.id} sx={{ mt: -0.25 }} />}
+          </>
+        }
+        actions={
+          /* A parking has its own marker; one without a location is drawn at the stop. */
+          <CenterMapButton location={parking.location ?? stopPlace.location} />
+        }
+        sx={{ px: 1, py: 0.5, minHeight: 48, gap: 0.5 }}
+      />
 
       <Divider />
 
@@ -208,7 +176,7 @@ export const ParkingPanel: React.FC<ParkingPanelProps> = ({
         ) : (
           /* ── bikeParking: capacity only ── */
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <DirectionsBikeIcon fontSize="small" color="action" />
+            <BikeParkingIcon fontSize="small" color="action" />
             <TextField
               label={formatMessage({ id: "totalCapacity" })}
               value={
@@ -256,12 +224,11 @@ export const ParkingPanel: React.FC<ParkingPanelProps> = ({
           >
             <Button
               variant="outlined"
-              color="error"
               size="small"
-              startIcon={<DeleteIcon />}
-              onClick={() => onDelete(parkingIndex)}
+              startIcon={<RemoveCircleOutlineOutlinedIcon />}
+              onClick={() => onRemove(parkingIndex)}
             >
-              {formatMessage({ id: "delete_parking" })}
+              {formatMessage({ id: "remove_parking" })}
             </Button>
           </Box>
         </>

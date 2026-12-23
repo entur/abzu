@@ -15,7 +15,12 @@
 import { Box, Typography } from "@mui/material";
 import React from "react";
 import { useIntl } from "react-intl";
+import {
+  PendingRemovalRow,
+  type RemovedElement,
+} from "../../../Shared/ElementStatus";
 import { AlternativeName } from "../types";
+import { AltNameLabel } from "./AltNameLabel";
 import { AltNameListItem } from "./AltNameListItem";
 
 export interface AltNamesListProps {
@@ -23,16 +28,21 @@ export interface AltNamesListProps {
   disabled?: boolean;
   onEdit: (index: number) => void;
   onRemove: (index: number) => void;
+  /** Saved names removed in the draft, listed as pending rows (W3). */
+  removedAltNames: RemovedElement<AlternativeName>[];
+  onRestore: (originalIndex: number) => void;
 }
 
 /**
- * List of all alternative names
+ * List of all alternative names, then the staged removals with Restore
  */
 export const AltNamesList: React.FC<AltNamesListProps> = ({
   altNames,
   disabled,
   onEdit,
   onRemove,
+  removedAltNames,
+  onRestore,
 }) => {
   const { formatMessage } = useIntl();
 
@@ -48,7 +58,18 @@ export const AltNamesList: React.FC<AltNamesListProps> = ({
           onRemove={onRemove}
         />
       ))}
-      {altNames.length === 0 && (
+      {removedAltNames.map(({ element, originalIndex }) => (
+        <PendingRemovalRow
+          key={`removed-altName-${originalIndex}`}
+          sx={{ px: 0 }}
+          onRestore={disabled ? undefined : () => onRestore(originalIndex)}
+        >
+          <Box sx={{ display: "flex", alignItems: "center" }}>
+            <AltNameLabel altName={element} />
+          </Box>
+        </PendingRemovalRow>
+      ))}
+      {altNames.length === 0 && removedAltNames.length === 0 && (
         <Typography
           variant="body2"
           sx={{ textAlign: "center", py: 2, color: "text.secondary" }}

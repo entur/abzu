@@ -63,7 +63,7 @@ const renderPanel = (tiamatParking: object, canEdit = true) => {
           }}
           canEdit={canEdit}
           onBack={vi.fn()}
-          onDelete={vi.fn()}
+          onRemove={vi.fn()}
           onNameChange={vi.fn()}
           onCapacityChange={vi.fn()}
         />
@@ -197,11 +197,12 @@ describe("CycleStorageFields - the modern cycle storage editor", () => {
 
     expect(rows()).toHaveLength(1);
     expect(within(rows()[0]).getByLabelText("Spaces")).toBeDisabled();
+    // No remove button without edit rights (C5).
     expect(
-      within(rows()[0]).getByRole("button", {
+      within(rows()[0]).queryByRole("button", {
         name: enMessages["parking_cycle_storage_remove"],
       }),
-    ).toBeDisabled();
+    ).toBeNull();
     expect(
       screen.getByRole("button", {
         name: enMessages["parking_cycle_storage_add"],

@@ -12,17 +12,12 @@
  See the Licence for the specific language governing permissions and
  limitations under the Licence. */
 
-import CloseIcon from "@mui/icons-material/Close";
 import {
   Box,
-  Button,
   Dialog,
   DialogContent,
-  DialogTitle,
   FormControlLabel,
-  IconButton,
   Switch,
-  Typography,
 } from "@mui/material";
 import { useState } from "react";
 import { useIntl } from "react-intl";
@@ -30,6 +25,8 @@ import { useSelector } from "react-redux";
 import { getGroupMemberSuggestions } from "../../../modelUtils/leafletUtils";
 import AddStopPlaceSuggestionList from "../../Dialogs/AddStopPlaceSuggestionList";
 import { AddMemberToGroupProps, RootState } from "../GroupOfStopPlaces";
+import { DialogActionsRow } from "./DialogActionsRow";
+import { DialogHeader } from "./DialogHeader";
 
 /**
  * Modern dialog for adding stop places to a group
@@ -89,25 +86,10 @@ export const AddMemberToGroup: React.FC<AddMemberToGroupProps> = ({
 
   return (
     <Dialog open={open} onClose={handleClose} maxWidth="lg" fullWidth>
-      <DialogTitle
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          pr: 1,
-        }}
-      >
-        <Typography variant="h6" component="span" sx={{ flex: 1 }}>
-          {formatMessage({ id: "add_stop_place" })}
-        </Typography>
-        <IconButton
-          aria-label={formatMessage({ id: "close" })}
-          onClick={handleClose}
-          size="small"
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
+      <DialogHeader
+        title={formatMessage({ id: "add_stop_place" })}
+        onClose={handleClose}
+      />
       <DialogContent>
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           <FormControlLabel
@@ -134,26 +116,13 @@ export const AddMemberToGroup: React.FC<AddMemberToGroupProps> = ({
               onItemCheck={handleItemCheck}
             />
           </Box>
-          <Box
-            sx={{
-              display: "flex",
-              gap: 1,
-              justifyContent: "flex-end",
-              pt: 1,
-            }}
-          >
-            <Button variant="outlined" onClick={handleClose} color="secondary">
-              {formatMessage({ id: "change_coordinates_cancel" })}
-            </Button>
-            <Button
-              variant="contained"
-              disabled={!canSave}
-              onClick={handleConfirm}
-            >
-              {formatMessage({ id: "add" })}
-            </Button>
-          </Box>
         </Box>
+        <DialogActionsRow
+          onCancel={handleClose}
+          onConfirm={handleConfirm}
+          confirmLabel={formatMessage({ id: "add" })}
+          confirmDisabled={!canSave}
+        />
       </DialogContent>
     </Dialog>
   );

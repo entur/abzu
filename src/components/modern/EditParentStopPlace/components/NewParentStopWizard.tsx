@@ -12,16 +12,11 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  TextField,
-} from "@mui/material";
+import { Dialog, DialogContent, TextField } from "@mui/material";
 import { useState } from "react";
 import { useIntl } from "react-intl";
+import { DialogActionsRow } from "../../Dialogs/DialogActionsRow";
+import { DialogHeader } from "../../Dialogs/DialogHeader";
 
 interface Props {
   open: boolean;
@@ -55,9 +50,10 @@ export const NewParentStopWizard = ({ open, onConfirm, onCancel }: Props) => {
         if (reason === "escapeKeyDown") handleCancel();
       }}
     >
-      <DialogTitle>
-        {formatMessage({ id: "new_stop_wizard_multimodal_title" })}
-      </DialogTitle>
+      <DialogHeader
+        title={formatMessage({ id: "new_stop_wizard_multimodal_title" })}
+        onClose={handleCancel}
+      />
       <DialogContent sx={{ pt: "16px !important" }}>
         <TextField
           label={formatMessage({ id: "new_stop_wizard_name_label" })}
@@ -68,19 +64,13 @@ export const NewParentStopWizard = ({ open, onConfirm, onCancel }: Props) => {
           size="small"
           required
         />
+        <DialogActionsRow
+          onCancel={handleCancel}
+          onConfirm={handleConfirm}
+          confirmLabel={formatMessage({ id: "new_stop_wizard_confirm" })}
+          confirmDisabled={!canConfirm}
+        />
       </DialogContent>
-      <DialogActions>
-        <Button onClick={handleCancel} color="inherit">
-          {formatMessage({ id: "cancel" })}
-        </Button>
-        <Button
-          onClick={handleConfirm}
-          variant="contained"
-          disabled={!canConfirm}
-        >
-          {formatMessage({ id: "new_stop_wizard_confirm" })}
-        </Button>
-      </DialogActions>
     </Dialog>
   );
 };

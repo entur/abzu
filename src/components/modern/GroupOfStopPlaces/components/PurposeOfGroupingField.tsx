@@ -17,12 +17,15 @@ import { useIntl } from "react-intl";
 import { StopPlacesGroupActions } from "../../../../actions";
 import type { PurposeOfGroupingOption } from "../../../../actions/TiamatActions.modern";
 import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
+import { DirtyLabel } from "../../Shared/ElementStatus";
 import { usePurposeOfGroupingOptions } from "../hooks/usePurposeOfGroupingOptions";
 
 const TYPE_LABEL_PREFIX = "purpose_of_grouping_type_";
 
 interface PurposeOfGroupingFieldProps {
   canEdit: boolean;
+  /** Differs from the saved group; already gated by the setting. */
+  isDirty: boolean;
 }
 
 /**
@@ -32,6 +35,7 @@ interface PurposeOfGroupingFieldProps {
  */
 export const PurposeOfGroupingField = ({
   canEdit,
+  isDirty,
 }: PurposeOfGroupingFieldProps) => {
   const { formatMessage, messages } = useIntl();
   const dispatch = useAppDispatch();
@@ -64,7 +68,11 @@ export const PurposeOfGroupingField = ({
   return (
     <TextField
       select
-      label={formatMessage({ id: "purpose_of_grouping" })}
+      label={
+        <DirtyLabel dirty={isDirty}>
+          {formatMessage({ id: "purpose_of_grouping" })}
+        </DirtyLabel>
+      }
       value={selectedId}
       onChange={(event) => handleChange(event.target.value)}
       disabled={!canEdit}

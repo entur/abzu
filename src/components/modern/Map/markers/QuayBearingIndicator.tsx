@@ -21,6 +21,7 @@ import { StopPlaceActions } from "../../../../actions";
 import { useAppDispatch } from "../../../../store/hooks";
 import { useMarkerScale } from "../hooks/useMarkerScale";
 import type { MapQuay } from "./types";
+import { useIntl } from "react-intl";
 
 const LINE_LENGTH_PX = 100;
 const LINE_WIDTH_PX = 2;
@@ -49,6 +50,7 @@ export const QuayBearingIndicator = ({
   isEditing,
   onEndEditing,
 }: QuayBearingIndicatorProps): React.JSX.Element | null => {
+  const { formatMessage } = useIntl();
   const dispatch = useAppDispatch();
   const scale = useMarkerScale();
   const isTouchDevice = useMediaQuery("(pointer: coarse)");
@@ -123,8 +125,16 @@ export const QuayBearingIndicator = ({
       >
         {/* Done button — fixed below quay center, does not rotate */}
         <Box
+          role="button"
+          tabIndex={0}
+          aria-label={formatMessage({ id: "map_mode_finish" })}
           onClick={(e) => {
             e.stopPropagation();
+            onEndEditing();
+          }}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            e.preventDefault();
             onEndEditing();
           }}
           sx={(t) => ({

@@ -12,13 +12,13 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import {
-  DirectionsBike as BikeParkingIcon,
-  Navigation as BoardingPositionIcon,
-  LocalParking as ParkAndRideIcon,
-  LocationOn as QuayIcon,
-} from "@mui/icons-material";
 import type { ElementType } from "../hooks/usePlacement";
+import {
+  BikeParkingIcon,
+  BoardingPositionIcon,
+  ParkAndRideIcon,
+  QuayIcon,
+} from "../../../Shared/entityIcons";
 
 export interface StopElementAction {
   icon: React.ReactNode;

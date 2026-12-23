@@ -13,7 +13,4 @@
  limitations under the Licence. */
 
 export { MinimizedBar } from "./MinimizedBar";
-export { MinimizedBarActions } from "./MinimizedBarActions";
-export { MinimizedBarHeader } from "./MinimizedBarHeader";
-export { MinimizedBarMenu } from "./MinimizedBarMenu";
 export * from "./types";

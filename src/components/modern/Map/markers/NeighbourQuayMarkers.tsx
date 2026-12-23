@@ -16,6 +16,8 @@ import DriveFileMoveIcon from "@mui/icons-material/DriveFileMove";
 import { Box, Button, Tooltip } from "@mui/material";
 import { useState } from "react";
 import { useIntl } from "react-intl";
+import { DisabledReasonTooltip } from "../../Shared/DisabledReasonTooltip";
+import { useSaveOrDiscardFirst } from "../../Shared/UnsavedChangesGuard";
 import { Marker } from "react-map-gl/maplibre";
 import { UserActions } from "../../../../actions";
 import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
@@ -57,6 +59,8 @@ const NeighbourQuayMarker = ({
   canMoveToCurrent,
 }: NeighbourQuayMarkerProps) => {
   const { formatMessage } = useIntl();
+  /* Merging or moving reloads the stop and would drop unsaved edits (W2). */
+  const saveOrDiscardFirst = useSaveOrDiscardFirst();
   const dispatch = useAppDispatch();
   const scale = useMarkerScale();
   const [popupAnchor, setPopupAnchor] = useState<HTMLElement | null>(null);
@@ -122,16 +126,19 @@ const NeighbourQuayMarker = ({
         minWidth={200}
       >
         {canMoveToCurrent && (
-          <Button
-            size="small"
-            variant="outlined"
-            startIcon={<DriveFileMoveIcon />}
-            onClick={handleMoveToCurrent}
-            fullWidth
-            sx={{ mt: 1 }}
-          >
-            {formatMessage({ id: "move_quay_to_current" })}
-          </Button>
+          <DisabledReasonTooltip reason={saveOrDiscardFirst} fullWidth>
+            <Button
+              size="small"
+              variant="outlined"
+              startIcon={<DriveFileMoveIcon />}
+              onClick={handleMoveToCurrent}
+              disabled={!!saveOrDiscardFirst}
+              fullWidth
+              sx={{ mt: 1 }}
+            >
+              {formatMessage({ id: "move_quay_to_current" })}
+            </Button>
+          </DisabledReasonTooltip>
         )}
       </MarkerPopup>
     </>

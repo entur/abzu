@@ -45,6 +45,8 @@ import { ParkingMarkers } from "./markers/ParkingMarkers";
 import { QuayMarkers } from "./markers/QuayMarkers";
 import { StopPlaceMarker } from "./markers/StopPlaceMarker";
 import { MapTileLayers } from "./tile-sources/MapTileLayers";
+import { MapModeHintHost } from "./controls/MapModeHintHost";
+import { MergingQuayHint } from "./controls/MergingQuayHint";
 
 const NEIGHBOUR_STOPS_MIN_ZOOM = 13;
 const STOP_PLACE_FLY_TO_ZOOM = 17;
@@ -206,35 +208,38 @@ export const ModernEditStopMap = () => {
         zIndex: 0,
       }}
     >
-      <Map
-        ref={mapRef}
-        mapLib={maplibreLib}
-        initialViewState={initialViewState}
-        style={{ width: "100%", height: "100%" }}
-        mapStyle={baseMapStyle}
-        onLoad={handleMapLoad}
-        onMoveEnd={handleMoveEnd}
-        maxZoom={activeBaseLayer.maxZoom ?? DEFAULT_MAX_ZOOM}
-        pitchWithRotate={false}
-        dragRotate={false}
-      >
-        <MapTileLayers />
-        <MapControls />
-        <AddElementFab />
-        <FareZonesLayer />
-        <TariffZonesLayer />
-        <StopGroupLayer />
-        <MultimodalEdgesLayer />
-        <GroupEdgesLayer />
-        <PathLinkLayer />
-        <NeighbourMarkers />
-        <NeighbourQuayMarkers />
-        <StopPlaceMarker />
-        <QuayMarkers />
-        <ParkingMarkers />
-        <BoardingPositionMarkers />
-        <CoordinatePinMarker />
-      </Map>
+      <MapModeHintHost>
+        <Map
+          ref={mapRef}
+          mapLib={maplibreLib}
+          initialViewState={initialViewState}
+          style={{ width: "100%", height: "100%" }}
+          mapStyle={baseMapStyle}
+          onLoad={handleMapLoad}
+          onMoveEnd={handleMoveEnd}
+          maxZoom={activeBaseLayer.maxZoom ?? DEFAULT_MAX_ZOOM}
+          pitchWithRotate={false}
+          dragRotate={false}
+        >
+          <MapTileLayers />
+          <MapControls />
+          <AddElementFab />
+          <FareZonesLayer />
+          <TariffZonesLayer />
+          <StopGroupLayer />
+          <MultimodalEdgesLayer />
+          <GroupEdgesLayer />
+          <PathLinkLayer />
+          <NeighbourMarkers />
+          <NeighbourQuayMarkers />
+          <StopPlaceMarker />
+          <QuayMarkers />
+          <ParkingMarkers />
+          <BoardingPositionMarkers />
+          <CoordinatePinMarker />
+          <MergingQuayHint />
+        </Map>
+      </MapModeHintHost>
     </Box>
   );
 };

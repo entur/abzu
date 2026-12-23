@@ -33,59 +33,22 @@ interface EntityTabStripProps {
   tabs: readonly EntityTabDefinition[];
   activeTab: number;
   onTabChange: (tabIndex: number) => void;
-  /**
-   * Show each tab's label beside its icon.
-   *
-   * The stop place's five tabs are icon-only because five labels will not fit.
-   * A strip with one or two tabs has the room, and without a label a lone
-   * full-width tab reads as a stray underline rather than a tab. The label also
-   * makes the tooltip redundant, so it is suppressed.
-   */
-  showLabels?: boolean;
 }
 
 /**
- * The tab strip used by every editor — stop place, parent stop place and group.
+ * The icon tab strip of the editors with more than one tab — the stop place
+ * and the quay panel. Each icon carries the dirty dot of its tab.
  *
  * Rendered in both the expanded panel and the collapsed bar so the two are the
- * same layout, and shared across the three editors so they read as one product
- * rather than three panels that happen to sit in the same place.
- *
- * A single-tab strip is a legitimate use: it gives the parent and group editors
- * the same chrome as a stop place even though they have one tab's worth of
- * content.
+ * same layout. An editor with one tab's worth of content (multimodal stop
+ * place, group) shows no strip: a lone tab offers no choice.
  */
 export const EntityTabStrip = ({
   tabs,
   activeTab,
   onTabChange,
-  showLabels = false,
 }: EntityTabStripProps) => {
   const { formatMessage } = useIntl();
-
-  const renderTab = (tab: EntityTabDefinition) => {
-    const label = formatMessage({ id: tab.labelId });
-
-    return (
-      <Tab
-        key={tab.id}
-        icon={
-          <DirtyBadge dirty={Boolean(tab.dirty)}>{tab.renderIcon()}</DirtyBadge>
-        }
-        iconPosition={showLabels ? "start" : undefined}
-        label={showLabels ? label : undefined}
-        value={tab.index}
-        /* Tabs' onChange fires only when the value changes, so clicking the
-           already-selected tab would do nothing — including when the panel is
-           collapsed and that click is meant to reopen it. */
-        onClick={() => {
-          if (tab.index === activeTab) {
-            onTabChange(tab.index);
-          }
-        }}
-      />
-    );
-  };
 
   return (
     <Tabs
@@ -97,19 +60,30 @@ export const EntityTabStrip = ({
         "& .MuiTab-root": { minHeight: TAB_MIN_HEIGHT, py: 0 },
       }}
     >
-      {tabs.map((tab) =>
-        showLabels ? (
-          renderTab(tab)
-        ) : (
-          <Tooltip
-            key={tab.id}
-            title={formatMessage({ id: tab.labelId })}
-            placement="bottom"
-          >
-            {renderTab(tab)}
-          </Tooltip>
-        ),
-      )}
+      {tabs.map((tab) => (
+        <Tooltip
+          key={tab.id}
+          title={formatMessage({ id: tab.labelId })}
+          placement="bottom"
+        >
+          <Tab
+            icon={
+              <DirtyBadge dirty={Boolean(tab.dirty)}>
+                {tab.renderIcon()}
+              </DirtyBadge>
+            }
+            value={tab.index}
+            /* Tabs' onChange fires only when the value changes, so clicking
+               the already-selected tab would do nothing — including when the
+               panel is collapsed and that click is meant to reopen it. */
+            onClick={() => {
+              if (tab.index === activeTab) {
+                onTabChange(tab.index);
+              }
+            }}
+          />
+        </Tooltip>
+      ))}
     </Tabs>
   );
 };

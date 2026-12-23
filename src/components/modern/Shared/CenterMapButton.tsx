@@ -12,11 +12,11 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import MyLocationIcon from "@mui/icons-material/MyLocation";
 import { IconButton, Tooltip } from "@mui/material";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { useIntl } from "react-intl";
 import { useAppSelector } from "../../../store/hooks";
+import { CenterMapIcon } from "./entityIcons";
 
 const FLY_TO_ZOOM = 17;
 const FLY_TO_DURATION = 800;
@@ -63,7 +63,7 @@ export const CenterMapButton = ({
         aria-label={label}
         sx={{ color: "text.primary" }}
       >
-        <MyLocationIcon fontSize="small" />
+        <CenterMapIcon fontSize="small" />
       </IconButton>
     </Tooltip>
   );

@@ -12,8 +12,9 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
+import { replaceTo } from "../../../../../actions/NavigationActions.modern";
 import { useCallback } from "react";
-import { UserActions } from "../../../../../actions";
+import { getAttachedChildLinkUpdates } from "../../../../../actions/AttachedChildLinks.modern";
 import {
   addToMultiModalStopPlace,
   createParentStopPlace,
@@ -26,7 +27,11 @@ import mapToMutationVariables from "../../../../../modelUtils/mapToQueryVariable
 import { shouldMutatePathLinks } from "../../../../../modelUtils/shouldMutate";
 import { useAppDispatch, useAppSelector } from "../../../../../store/hooks";
 import { useReloadStopPlace } from "../../../Shared/hooks/useReloadStopPlace";
-import { requireMutationResult } from "../../../Shared/requireMutationResult";
+import { useNotice } from "../../../Shared/Notice";
+import {
+  requireMutationData,
+  requireMutationResult,
+} from "../../../Shared/requireMutationResult";
 import { findStagedChildChanges } from "../../utils/stagedChildChanges";
 
 /** Rejects with a MutationErrorCodes value so SaveDialog can show it. */
@@ -37,6 +42,10 @@ const failWith = (errorCode: string) => () => {
 /* A refusal from Tiamat resolves empty; without this the save carried on
    and closed as if it had worked. */
 const requireSaved = requireMutationResult(MutationErrorCodes.ERROR_STOP_PLACE);
+const requirePathLinks = requireMutationData(
+  "mutatePathlink",
+  MutationErrorCodes.ERROR_PATH_LINKS,
+);
 
 interface ParentStopVariables {
   children?: { id?: string }[];
@@ -45,7 +54,8 @@ interface ParentStopVariables {
 /**
  * The attach mutation has already added newly attached children. Sending
  * them again in the parent save sent their quays with `geometry: null`,
- * which only worked because Tiamat ignores the nulls (F-36).
+ * which only worked because Tiamat ignores the nulls (F-36). Their adjacent
+ * links are the exception: see getAttachedChildLinkUpdates.
  */
 const withoutAttachedChildren = <Variables extends ParentStopVariables>(
   variables: Variables,
@@ -73,6 +83,7 @@ export const useParentStopPlaceSave = (
   onCloseSaveDialog: () => void,
 ): ParentStopPlaceSaveHandler => {
   const dispatch = useAppDispatch();
+  const showNotice = useNotice();
   const pathLink = useAppSelector((state) => (state.stopPlace as any).pathLink);
   const originalPathLink = useAppSelector(
     (state) => (state.stopPlace as any).originalPathLink,
@@ -88,9 +99,9 @@ export const useParentStopPlaceSave = (
     if (!shouldMutatePathLinks(pathLinkVariables, pathLink, originalPathLink)) {
       return;
     }
-    await dispatch(savePathLink(pathLinkVariables)).catch(
-      failWith(MutationErrorCodes.ERROR_PATH_LINKS),
-    );
+    await dispatch(savePathLink(pathLinkVariables))
+      .catch(failWith(MutationErrorCodes.ERROR_PATH_LINKS))
+      .then(requirePathLinks);
   }, [dispatch, pathLink, originalPathLink]);
 
   const reloadAfterSave = useReloadStopPlace();
@@ -107,9 +118,11 @@ export const useParentStopPlaceSave = (
       const id = response?.data?.createMultiModalStopPlace?.id;
       if (!id) throw MutationErrorCodes.ERROR_STOP_PLACE;
       onCloseSaveDialog();
-      dispatch(UserActions.navigateTo(`/stop_place/`, id));
+      showNotice({ messageId: "notice_saved", severity: "success" });
+      // Replace /stop_place/new, so Back doesn't reopen an empty draft (W5).
+      dispatch(replaceTo(`/stop_place/`, id));
     },
-    [stopPlace, dispatch, onCloseSaveDialog],
+    [stopPlace, dispatch, onCloseSaveDialog, showNotice],
   );
 
   const updateParent = useCallback(
@@ -136,12 +149,25 @@ export const useParentStopPlaceSave = (
           .catch(failWith(MutationErrorCodes.ERROR_STOP_PLACE))
           .then(requireSaved);
       }
-      await dispatch(saveParentStopPlace(variables))
+      const attachedChildLinks = await dispatch(
+        getAttachedChildLinkUpdates(
+          parentId,
+          stopPlace.children,
+          childrenToAdd,
+        ),
+      ).catch(failWith(MutationErrorCodes.ERROR_STOP_PLACE));
+      await dispatch(
+        saveParentStopPlace({
+          ...variables,
+          children: [...(variables.children ?? []), ...attachedChildLinks],
+        }),
+      )
         .catch(failWith(MutationErrorCodes.ERROR_STOP_PLACE))
         .then(requireSaved);
       await savePathLinkIfNeeded();
 
       onCloseSaveDialog();
+      showNotice({ messageId: "notice_saved", severity: "success" });
       reloadAfterSave(parentId);
     },
     [
@@ -151,6 +177,7 @@ export const useParentStopPlaceSave = (
       onCloseSaveDialog,
       savePathLinkIfNeeded,
       reloadAfterSave,
+      showNotice,
     ],
   );
 

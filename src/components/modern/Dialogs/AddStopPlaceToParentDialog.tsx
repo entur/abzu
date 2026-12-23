@@ -12,16 +12,12 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import CloseIcon from "@mui/icons-material/Close";
 import {
   Box,
-  Button,
   Checkbox,
   Dialog,
   DialogContent,
-  DialogTitle,
   FormControlLabel,
-  IconButton,
   Typography,
 } from "@mui/material";
 import React, { useState } from "react";
@@ -29,6 +25,11 @@ import { useIntl } from "react-intl";
 import { useSelector } from "react-redux";
 import { getChildStopPlaceSuggestions } from "../../../modelUtils/leafletUtils";
 import ModalityIconImg from "../../MainPage/ModalityIconImg";
+import { DialogActionsRow } from "./DialogActionsRow";
+import { DialogErrorAlert } from "./DialogErrorAlert";
+import { DialogHeader } from "./DialogHeader";
+import { useDialogMutation } from "./hooks/useDialogMutation";
+import { modalityIconStyle } from "../Shared/modalityIconSizes";
 
 interface StopPlaceSuggestion {
   id: string;
@@ -52,14 +53,20 @@ interface RootState {
 export interface AddStopPlaceToParentDialogProps {
   open: boolean;
   handleClose: () => void;
-  handleConfirm: (stopPlaceIds: string[]) => void;
+  /** A returned promise that rejects keeps the dialog open with an error. */
+  handleConfirm: (stopPlaceIds: string[]) => void | Promise<unknown>;
 }
+
+const ADD_CHILDREN_FAILED_MESSAGE_ID = "add_children_failed";
 
 export const AddStopPlaceToParentDialog: React.FC<
   AddStopPlaceToParentDialogProps
 > = ({ open, handleClose, handleConfirm }) => {
   const { formatMessage } = useIntl();
   const [checkedItems, setCheckedItems] = useState<string[]>([]);
+  const { isRunning, errorMessageId, run } = useDialogMutation(
+    ADD_CHILDREN_FAILED_MESSAGE_ID,
+  );
 
   const stopPlaceChildren =
     useSelector((state: RootState) => state.stopPlace.current?.children) ?? [];
@@ -78,13 +85,16 @@ export const AddStopPlaceToParentDialog: React.FC<
   };
 
   const handleCloseDialog = () => {
+    if (isRunning) return;
     setCheckedItems([]);
     handleClose();
   };
 
-  const handleConfirmDialog = () => {
-    handleConfirm(checkedItems);
-    setCheckedItems([]);
+  /* The lookup can fail; the choice is then kept and the reason shown, so
+     Add can be pressed again (WB10). */
+  const handleConfirmDialog = async () => {
+    const added = await run(async () => handleConfirm(checkedItems));
+    if (added) setCheckedItems([]);
   };
 
   // Expired stops can't become children, so they aren't suggested at all.
@@ -101,18 +111,11 @@ export const AddStopPlaceToParentDialog: React.FC<
 
   return (
     <Dialog open={open} onClose={handleCloseDialog} maxWidth="md" fullWidth>
-      <DialogTitle sx={{ display: "flex", alignItems: "center", pr: 1 }}>
-        <Typography variant="h6" component="span" sx={{ flex: 1 }}>
-          {formatMessage({ id: "add_stop_place" })}
-        </Typography>
-        <IconButton
-          aria-label={formatMessage({ id: "close" })}
-          onClick={handleCloseDialog}
-          size="small"
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
+      <DialogHeader
+        title={formatMessage({ id: "attach_stop_place" })}
+        onClose={handleCloseDialog}
+        busy={isRunning}
+      />
       <DialogContent>
         <Box sx={{ pt: 1 }}>
           <Box sx={{ mb: 2, maxHeight: 400, overflowY: "auto" }}>
@@ -143,6 +146,7 @@ export const AddStopPlaceToParentDialog: React.FC<
                             <ModalityIconImg
                               type={suggestion.stopPlaceType}
                               submode={suggestion.submode}
+                              svgStyle={modalityIconStyle("medium")}
                             />
                           </Box>
                         )}
@@ -178,18 +182,14 @@ export const AddStopPlaceToParentDialog: React.FC<
             )}
           </Box>
 
-          <Box sx={{ display: "flex", gap: 1, justifyContent: "flex-end" }}>
-            <Button variant="outlined" onClick={handleCloseDialog}>
-              {formatMessage({ id: "change_coordinates_cancel" })}
-            </Button>
-            <Button
-              variant="contained"
-              onClick={handleConfirmDialog}
-              disabled={!canSave}
-            >
-              {formatMessage({ id: "add" })}
-            </Button>
-          </Box>
+          <DialogErrorAlert messageId={errorMessageId} />
+          <DialogActionsRow
+            onCancel={handleCloseDialog}
+            onConfirm={handleConfirmDialog}
+            confirmLabel={formatMessage({ id: "attach" })}
+            confirmDisabled={!canSave}
+            busy={isRunning}
+          />
         </Box>
       </DialogContent>
     </Dialog>

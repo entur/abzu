@@ -12,17 +12,23 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
+import { useParams } from "react-router-dom";
 import { replace } from "redux-first-history";
 import {
-  deleteParking,
-  deleteQuay,
+  DeferredMutation,
+  DeferredStopSave,
+  deleteStagedParking,
+  deleteStagedQuay,
+  keepUnsavedParking,
+  saveParkingDeferred,
+  savePathLinkDeferred,
+  saveStopPlaceDeferred,
+} from "../../../../actions/StopPlaceSaveSteps.modern";
+import {
   getNeighbourStops,
   getStopPlaceVersions,
   getStopPlaceWithAll,
-  saveParking,
-  savePathLink,
-  saveStopPlaceBasedOnType,
 } from "../../../../actions/TiamatActions.modern";
 import { MutationErrorCodes } from "../../../../models/ErrorCodes";
 import { toModernParkingVariables } from "../../../../models/modernParkingSave";
@@ -32,7 +38,11 @@ import {
   shouldMutatePathLinks,
 } from "../../../../modelUtils/shouldMutate";
 import AppRoutes from "../../../../routes";
+import { differsOnlyInParking } from "../../../../reducers/keepUnsavedParking";
 import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
+import { NEW_STOP_ROUTE_ID } from "../../Shared/newStopRoute";
+import { useNotice } from "../../Shared/Notice";
+import { isNameMissing } from "../../Shared/StopNameAndType";
 import { findStagedDeletions } from "../utils/stagedDeletions";
 import { withNumericMachineCounts } from "../utils/numericMachineCounts";
 
@@ -50,6 +60,15 @@ export type StopPlaceSaveHandler = (userInput: {
  * deletions, the stop itself, then path links and parking. The save dialog
  * stays open until every step has succeeded; a failing step rejects with its
  * error code so the dialog can show it and let the user retry (F-19).
+ *
+ * Until the stop is saved, the draft is kept as it is (WB1), and a retry
+ * skips the deletes that already went through. Known limit: after a delete
+ * went through, Discard still shows the deleted quay or parking until the
+ * stop is reloaded.
+ *
+ * If a step after the stop fails, the editor takes over the saved stop and
+ * keeps only the parking as unsaved. The saved stop has the ids of its new
+ * quays; a retry with the old draft would create those quays once more.
  */
 export const useStopPlaceSave = (
   stopPlace: any,
@@ -68,9 +87,14 @@ export const useStopPlaceSave = (
   const showExpiredStops = useAppSelector(
     (state) => (state.stopPlace as any).showExpiredStops as boolean,
   );
+  const showNotice = useNotice();
+  const completedDeletionsRef = useRef(new Set<string>());
+  const savedStopRef = useRef<DeferredStopSave | null>(null);
+  const { stopId } = useParams<{ stopId: string }>();
+  const isOnNewStopRoute = stopId === NEW_STOP_ROUTE_ID;
 
   const reloadAfterSave = useCallback(
-    (id: string, wasNewStop: boolean) => {
+    (id: string) => {
       /* The save has succeeded; a failed reload keeps the data already shown
          and each thunk resets its own loading flag. */
       dispatch(getStopPlaceVersions(id)).catch(() => undefined);
@@ -79,7 +103,7 @@ export const useStopPlaceSave = (
           getNeighbourStops(id, activeMap.getBounds(), showExpiredStops),
         ).catch(() => undefined);
       }
-      if (wasNewStop) {
+      if (isOnNewStopRoute) {
         /* Move off /stop_place/new so reload and shared links work (F-22);
            the route loader then fetches the saved stop. */
         dispatch(
@@ -89,14 +113,14 @@ export const useStopPlaceSave = (
       }
       dispatch(getStopPlaceWithAll(id)).catch(() => undefined);
     },
-    [dispatch, activeMap, showExpiredStops],
+    [dispatch, activeMap, showExpiredStops, isOnNewStopRoute],
   );
 
   return useCallback(
     async (userInput) => {
       if (!stopPlace) return;
 
-      if (!stopPlace.name?.trim() || !stopPlace.stopPlaceType) {
+      if (isNameMissing(stopPlace.name) || !stopPlace.stopPlaceType) {
         onCloseSaveDialog();
         onOpenRequiredFieldsMissing();
         return;
@@ -116,43 +140,83 @@ export const useStopPlaceSave = (
       // first. Parking especially needs the explicit call: shouldMutateParking()
       // is false for an empty list, so removing the last parking would otherwise
       // save nothing.
-      const stagedDeletions = [
+      const completedDeletions = completedDeletionsRef.current;
+      const pendingDeletions = [
         ...findStagedDeletions(originalStopPlace?.quays, stopPlace.quays).map(
-          (quayId) => deleteQuay({ stopPlaceId: stopPlace.id, quayId }),
+          (quayId) => ({
+            key: `quay:${quayId}`,
+            run: deleteStagedQuay(stopPlace.id, quayId),
+          }),
         ),
         ...findStagedDeletions(
           originalStopPlace?.parking,
           stopPlace.parking,
-        ).map((parkingId) => deleteParking(parkingId)),
-      ];
+        ).map((parkingId) => ({
+          key: `parking:${parkingId}`,
+          run: deleteStagedParking(parkingId),
+        })),
+      ].filter(({ key }) => !completedDeletions.has(key));
       await Promise.all(
-        stagedDeletions.map((deletion) => dispatch(deletion)),
+        pendingDeletions.map(async ({ key, run }) => {
+          await dispatch(run);
+          completedDeletions.add(key);
+        }),
       ).catch(failWith(MutationErrorCodes.ERROR_STOP_PLACE));
 
-      const id: string = await dispatch(
-        saveStopPlaceBasedOnType(
-          withNumericMachineCounts(stopPlace),
-          userInput,
-        ),
-      ).catch(failWith(MutationErrorCodes.ERROR_STOP_PLACE));
+      const savedStop = savedStopRef.current;
+      const stopSave =
+        savedStop &&
+        savedStop.id === stopPlace.id &&
+        differsOnlyInParking(stopPlace, originalStopPlace)
+          ? savedStop
+          : await dispatch(
+              saveStopPlaceDeferred(
+                withNumericMachineCounts(stopPlace),
+                userInput,
+              ),
+            ).catch(failWith(MutationErrorCodes.ERROR_STOP_PLACE));
 
-      if (needsPathLinkSave) {
-        await dispatch(savePathLink(pathLinkVariables)).catch(
-          failWith(MutationErrorCodes.ERROR_PATH_LINKS),
+      const laterSaves: DeferredMutation[] = [];
+      try {
+        if (needsPathLinkSave) {
+          laterSaves.push(
+            await dispatch(savePathLinkDeferred(pathLinkVariables)).catch(
+              failWith(MutationErrorCodes.ERROR_PATH_LINKS),
+            ),
+          );
+        }
+        if (needsParkingSave) {
+          const parkingVariables = toModernParkingVariables(
+            stopPlace.parking,
+            stopPlace.id || stopSave.id,
+          );
+          laterSaves.push(
+            await dispatch(saveParkingDeferred(parkingVariables)).catch(
+              failWith(MutationErrorCodes.ERROR_PARKING),
+            ),
+          );
+        }
+      } catch (errorCode) {
+        stopSave.commit();
+        laterSaves.forEach((laterSave) => laterSave.commit());
+        dispatch(
+          keepUnsavedParking(stopPlace.parking, originalStopPlace?.parking),
         );
-      }
-      if (needsParkingSave) {
-        const parkingVariables = toModernParkingVariables(
-          stopPlace.parking,
-          stopPlace.id || id,
-        );
-        await dispatch(saveParking(parkingVariables)).catch(
-          failWith(MutationErrorCodes.ERROR_PARKING),
-        );
+        completedDeletions.clear();
+        savedStopRef.current = stopSave;
+        dispatch(getStopPlaceVersions(stopSave.id)).catch(() => undefined);
+        throw errorCode;
       }
 
+      // Every step succeeded: only now does the server copy replace the draft.
+      stopSave.commit();
+      laterSaves.forEach((laterSave) => laterSave.commit());
+      completedDeletions.clear();
+      savedStopRef.current = null;
+      const { id } = stopSave;
       onCloseSaveDialog();
-      reloadAfterSave(id, !stopPlace.id);
+      showNotice({ messageId: "notice_saved", severity: "success" });
+      reloadAfterSave(id);
     },
     [
       stopPlace,
@@ -163,6 +227,7 @@ export const useStopPlaceSave = (
       onCloseSaveDialog,
       onOpenRequiredFieldsMissing,
       reloadAfterSave,
+      showNotice,
     ],
   );
 };

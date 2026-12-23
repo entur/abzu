@@ -18,8 +18,6 @@ interface UseStopPlaceDialogsReturn {
   confirmSaveDialogOpen: boolean;
   confirmGoBackOpen: boolean;
   confirmUndoOpen: boolean;
-  deleteQuayDialogOpen: boolean;
-  deleteParkingDialogOpen: boolean;
   requiredFieldsMissingOpen: boolean;
   tagsDialogOpen: boolean;
   altNamesDialogOpen: boolean;
@@ -30,10 +28,6 @@ interface UseStopPlaceDialogsReturn {
   handleCloseGoBackDialog: () => void;
   handleOpenUndoDialog: () => void;
   handleCloseUndoDialog: () => void;
-  handleOpenDeleteQuayDialog: () => void;
-  handleCloseDeleteQuayDialog: () => void;
-  handleOpenDeleteParkingDialog: () => void;
-  handleCloseDeleteParkingDialog: () => void;
   handleOpenRequiredFieldsMissing: () => void;
   handleCloseRequiredFieldsMissing: () => void;
   handleOpenTagsDialog: () => void;
@@ -52,8 +46,6 @@ export const useStopPlaceDialogs = (): UseStopPlaceDialogsReturn => {
   const [confirmSaveDialogOpen, setConfirmSaveDialogOpen] = useState(false);
   const [confirmGoBackOpen, setConfirmGoBackOpen] = useState(false);
   const [confirmUndoOpen, setConfirmUndoOpen] = useState(false);
-  const [deleteQuayDialogOpen, setDeleteQuayDialogOpen] = useState(false);
-  const [deleteParkingDialogOpen, setDeleteParkingDialogOpen] = useState(false);
   const [requiredFieldsMissingOpen, setRequiredFieldsMissingOpen] =
     useState(false);
   const [tagsDialogOpen, setTagsDialogOpen] = useState(false);
@@ -85,24 +77,6 @@ export const useStopPlaceDialogs = (): UseStopPlaceDialogsReturn => {
 
   const handleCloseUndoDialog = useCallback(() => {
     setConfirmUndoOpen(false);
-  }, []);
-
-  // Delete quay dialog
-  const handleOpenDeleteQuayDialog = useCallback(() => {
-    setDeleteQuayDialogOpen(true);
-  }, []);
-
-  const handleCloseDeleteQuayDialog = useCallback(() => {
-    setDeleteQuayDialogOpen(false);
-  }, []);
-
-  // Delete parking dialog
-  const handleOpenDeleteParkingDialog = useCallback(() => {
-    setDeleteParkingDialogOpen(true);
-  }, []);
-
-  const handleCloseDeleteParkingDialog = useCallback(() => {
-    setDeleteParkingDialogOpen(false);
   }, []);
 
   // Required fields missing dialog
@@ -145,8 +119,6 @@ export const useStopPlaceDialogs = (): UseStopPlaceDialogsReturn => {
     confirmSaveDialogOpen,
     confirmGoBackOpen,
     confirmUndoOpen,
-    deleteQuayDialogOpen,
-    deleteParkingDialogOpen,
     requiredFieldsMissingOpen,
     tagsDialogOpen,
     handleOpenSaveDialog,
@@ -155,10 +127,6 @@ export const useStopPlaceDialogs = (): UseStopPlaceDialogsReturn => {
     handleCloseGoBackDialog,
     handleOpenUndoDialog,
     handleCloseUndoDialog,
-    handleOpenDeleteQuayDialog,
-    handleCloseDeleteQuayDialog,
-    handleOpenDeleteParkingDialog,
-    handleCloseDeleteParkingDialog,
     handleOpenRequiredFieldsMissing,
     handleCloseRequiredFieldsMissing,
     handleOpenTagsDialog,

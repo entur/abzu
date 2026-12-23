@@ -166,15 +166,6 @@ export const usePlacement = (): Placement => {
     };
   }, [mapRef, placementType, crosshairSetting, dispatch, showNotice]);
 
-  useEffect(() => {
-    if (!placementType) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") cancelPlacement();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [placementType, cancelPlacement]);
-
   return {
     placementType,
     startPlacement,

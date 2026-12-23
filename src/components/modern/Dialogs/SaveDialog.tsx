@@ -12,139 +12,79 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import CloseIcon from "@mui/icons-material/Close";
-import {
-  Alert,
-  Box,
-  Button,
-  CircularProgress,
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  TextField,
-  Typography,
-} from "@mui/material";
+import { TextField } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { useIntl } from "react-intl";
 import { MutationErrorCodes } from "../../../models/ErrorCodes";
 import { TEXT_FIELD_MAX_LENGTH } from "../Shared/fieldLimits";
+import { ActionDialog } from "./ActionDialog";
+
+const COMMENT_ROWS = 3;
 
 const isKnownErrorCode = (error: unknown): error is string =>
   typeof error === "string" &&
   Object.values(MutationErrorCodes).includes(error);
 
+/** A save step rejects with a MutationErrorCodes value; show its text. */
+const describeSaveError = (error: unknown): string | null =>
+  isKnownErrorCode(error) ? `humanReadableErrorCodes.${error}` : null;
+
 export interface SaveDialogProps {
   open: boolean;
   handleClose: () => void;
-  /** May return a promise that rejects with a MutationErrorCodes value; the
-      dialog then stays open, shows the error and lets the user retry. */
+  /** May reject, with a MutationErrorCodes value or anything else; the
+      dialog then stays open, shows why and lets the user retry. */
   handleConfirm: (userInput: { comment: string }) => void | Promise<void>;
-  errorMessage?: string;
+  /** Defaults to the stop place wording. */
+  titleId?: string;
+  failureMessageId?: string;
 }
 
+/**
+ * The one save dialog (C1): a version comment, then Save. Used for stop
+ * places, multimodal stop places and groups; Tiamat takes a version comment
+ * on all three.
+ */
 export const SaveDialog: React.FC<SaveDialogProps> = ({
   open,
   handleClose,
   handleConfirm,
-  errorMessage,
+  titleId = "save_dialog_title",
+  failureMessageId = `humanReadableErrorCodes.${MutationErrorCodes.ERROR_STOP_PLACE}`,
 }) => {
   const { formatMessage } = useIntl();
   const [comment, setComment] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
-  const [saveErrorCode, setSaveErrorCode] = useState("");
 
-  /* The parent closes the dialog through `open`, so every opening starts
-     clean; otherwise a spinner left over from the last save blocks Confirm. */
+  // Every opening starts with an empty comment.
   useEffect(() => {
-    if (!open) return;
-    setComment("");
-    setIsSaving(false);
-    setSaveErrorCode("");
+    if (open) setComment("");
   }, [open]);
 
-  const handleSave = async () => {
-    setIsSaving(true);
-    setSaveErrorCode("");
-    try {
-      await handleConfirm({ comment });
-    } catch (error) {
-      setSaveErrorCode(
-        isKnownErrorCode(error) ? error : MutationErrorCodes.ERROR_STOP_PLACE,
-      );
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleCloseDialog = () => {
-    if (isSaving) return;
-    handleClose();
-  };
-
-  const visibleErrorCode = saveErrorCode || errorMessage;
-  const errorMessageLabel = visibleErrorCode
-    ? formatMessage({ id: `humanReadableErrorCodes.${visibleErrorCode}` })
-    : "";
-
   return (
-    <Dialog open={open} onClose={handleCloseDialog} maxWidth="sm" fullWidth>
-      <DialogTitle sx={{ display: "flex", alignItems: "center", pr: 1 }}>
-        <Typography variant="h6" component="span" sx={{ flex: 1 }}>
-          {formatMessage({ id: "save_dialog_title" })}
-        </Typography>
-        <IconButton
-          aria-label={formatMessage({ id: "close" })}
-          onClick={handleCloseDialog}
-          disabled={isSaving}
-          size="small"
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
-      <DialogContent>
-        <Box sx={{ pt: 1 }}>
-          <TextField
-            label={formatMessage({ id: "comment" })}
-            fullWidth
-            multiline
-            rows={3}
-            autoFocus
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            helperText={`${comment.length}/${TEXT_FIELD_MAX_LENGTH}`}
-            slotProps={{
-              htmlInput: { maxLength: TEXT_FIELD_MAX_LENGTH },
-              formHelperText: { sx: { textAlign: "right" } },
-            }}
-            sx={{ mb: 2 }}
-          />
-
-          {errorMessageLabel && (
-            <Alert severity="error" sx={{ mb: 2 }}>
-              {errorMessageLabel}
-            </Alert>
-          )}
-
-          <Box sx={{ display: "flex", gap: 1, justifyContent: "flex-end" }}>
-            <Button
-              variant="outlined"
-              onClick={handleCloseDialog}
-              disabled={isSaving}
-            >
-              {formatMessage({ id: "cancel" })}
-            </Button>
-            <Button
-              variant="contained"
-              onClick={handleSave}
-              disabled={isSaving}
-              startIcon={isSaving ? <CircularProgress size={20} /> : null}
-            >
-              {formatMessage({ id: "confirm" })}
-            </Button>
-          </Box>
-        </Box>
-      </DialogContent>
-    </Dialog>
+    <ActionDialog
+      open={open}
+      title={formatMessage({ id: titleId })}
+      onClose={handleClose}
+      confirmLabel={formatMessage({ id: "save" })}
+      onConfirm={() => handleConfirm({ comment })}
+      failureMessageId={failureMessageId}
+      describeError={describeSaveError}
+    >
+      <TextField
+        label={formatMessage({ id: "comment" })}
+        fullWidth
+        multiline
+        rows={COMMENT_ROWS}
+        autoFocus
+        value={comment}
+        onChange={(event) => setComment(event.target.value)}
+        helperText={`${comment.length}/${TEXT_FIELD_MAX_LENGTH}`}
+        slotProps={{
+          htmlInput: { maxLength: TEXT_FIELD_MAX_LENGTH },
+          formHelperText: { sx: { textAlign: "right" } },
+        }}
+        sx={{ mt: 1 }}
+      />
+    </ActionDialog>
   );
 };

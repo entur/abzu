@@ -12,15 +12,11 @@
  * See the Licence for the specific language governing permissions and
  * limitations under the Licence. */
 
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-} from "@mui/material";
+import { Box, Dialog, DialogContent } from "@mui/material";
 import { useState } from "react";
 import { useIntl } from "react-intl";
+import { DialogActionsRow } from "../../Dialogs/DialogActionsRow";
+import { DialogHeader } from "../../Dialogs/DialogHeader";
 import {
   isModalityAllowed,
   isStopPlaceTypeValid,
@@ -76,42 +72,32 @@ export const NewStopWizard = ({
         if (reason === "escapeKeyDown") handleCancel();
       }}
     >
-      <DialogTitle>
-        {formatMessage({ id: "new_stop_wizard_title" })}
-      </DialogTitle>
-      <DialogContent
-        sx={{
-          display: "flex",
-          flexDirection: "column",
-          gap: 2,
-          pt: "16px !important",
-        }}
-      >
-        <StopNameAndTypeFields
-          name={name}
-          stopType={stopType}
-          submode={submode}
-          onNameChange={setName}
-          onModalityChange={(nextType, nextSubmode) => {
-            setStopType(nextType);
-            setSubmode(nextSubmode);
-          }}
-          autoFocus
-          allowance={allowance}
+      <DialogHeader
+        title={formatMessage({ id: "new_stop_wizard_title" })}
+        onClose={handleCancel}
+      />
+      <DialogContent sx={{ pt: "16px !important" }}>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          <StopNameAndTypeFields
+            name={name}
+            stopType={stopType}
+            submode={submode}
+            onNameChange={setName}
+            onModalityChange={(nextType, nextSubmode) => {
+              setStopType(nextType);
+              setSubmode(nextSubmode);
+            }}
+            autoFocus
+            allowance={allowance}
+          />
+        </Box>
+        <DialogActionsRow
+          onCancel={handleCancel}
+          onConfirm={handleConfirm}
+          confirmLabel={formatMessage({ id: "new_stop_wizard_confirm" })}
+          confirmDisabled={!canConfirm}
         />
       </DialogContent>
-      <DialogActions>
-        <Button onClick={handleCancel} color="inherit">
-          {formatMessage({ id: "cancel" })}
-        </Button>
-        <Button
-          onClick={handleConfirm}
-          variant="contained"
-          disabled={!canConfirm}
-        >
-          {formatMessage({ id: "new_stop_wizard_confirm" })}
-        </Button>
-      </DialogActions>
     </Dialog>
   );
 };

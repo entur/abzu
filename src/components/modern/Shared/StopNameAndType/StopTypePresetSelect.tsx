@@ -35,9 +35,9 @@ import {
   presetLabelId,
   StopTypePreset,
 } from "./stopTypePresets";
+import { modalityIconStyle } from "../modalityIconSizes";
 
-const OPTION_ICON_SIZE = 20;
-const optionIconStyle = { width: OPTION_ICON_SIZE, height: OPTION_ICON_SIZE };
+const optionIconStyle = modalityIconStyle("medium");
 
 interface StopTypePresetSelectProps {
   /** The current type and submode; an empty type means none chosen yet. */

@@ -13,26 +13,19 @@ See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
 import { IntlShape } from "react-intl";
-import { StopPlacesDialog } from ".";
-import { ConfirmDialog, SaveGroupDialog } from "../../Dialogs";
+import { ConfirmDialog, SaveDialog } from "../../Dialogs";
 
 interface GroupOfStopPlacesDialogsProps {
-  groupOfStopPlaces: any;
-  originalGOS: any;
-  centerPosition: [number, number] | undefined;
-  canEdit: boolean;
   formatMessage: IntlShape["formatMessage"];
 
   // Dialog states
-  stopPlacesDialogOpen: boolean;
   confirmSaveDialogOpen: boolean;
   confirmGoBackOpen: boolean;
   confirmUndoOpen: boolean;
   confirmDeleteDialogOpen: boolean;
-  removeMemberDialogOpen: boolean;
 
   // Dialog handlers
-  handleSave: () => Promise<unknown>;
+  handleSave: (userInput: { comment: string }) => Promise<void>;
   handleCloseSaveDialog: () => void;
   handleGoBack: () => void;
   handleCancelGoBack: () => void;
@@ -40,13 +33,6 @@ interface GroupOfStopPlacesDialogsProps {
   handleCloseUndoDialog: () => void;
   handleDelete: () => Promise<unknown>;
   handleCloseDeleteDialog: () => void;
-  handleConfirmRemoveMember: () => void;
-  handleCloseRemoveMemberDialog: () => void;
-  handleNameChange: (value: string) => void;
-  handleDescriptionChange: (value: string) => void;
-  handleAddMembers: (memberIds: string[]) => void;
-  handleRemoveMember: (memberId: string) => void;
-  onCloseStopPlacesDialog: () => void;
 }
 
 /**
@@ -56,17 +42,11 @@ interface GroupOfStopPlacesDialogsProps {
 export const GroupOfStopPlacesDialogs: React.FC<
   GroupOfStopPlacesDialogsProps
 > = ({
-  groupOfStopPlaces,
-  originalGOS,
-  centerPosition,
-  canEdit,
   formatMessage,
-  stopPlacesDialogOpen,
   confirmSaveDialogOpen,
   confirmGoBackOpen,
   confirmUndoOpen,
   confirmDeleteDialogOpen,
-  removeMemberDialogOpen,
   handleSave,
   handleCloseSaveDialog,
   handleGoBack,
@@ -75,35 +55,21 @@ export const GroupOfStopPlacesDialogs: React.FC<
   handleCloseUndoDialog,
   handleDelete,
   handleCloseDeleteDialog,
-  handleConfirmRemoveMember,
-  handleCloseRemoveMemberDialog,
-  handleNameChange,
-  handleDescriptionChange,
-  handleAddMembers,
-  handleRemoveMember,
-  onCloseStopPlacesDialog,
 }) => {
   return (
     <>
-      {/* Stop Places Dialog */}
-      <StopPlacesDialog
-        open={stopPlacesDialogOpen}
-        stopPlaces={groupOfStopPlaces.members || []}
-        canEdit={canEdit}
-        onClose={onCloseStopPlacesDialog}
-        onAddMembers={handleAddMembers}
-        onRemoveMember={handleRemoveMember}
-      />
-
       {/* Save Confirmation Dialog */}
-      <SaveGroupDialog
+      <SaveDialog
         open={confirmSaveDialogOpen}
-        onSave={handleSave}
-        onClose={handleCloseSaveDialog}
+        handleConfirm={handleSave}
+        handleClose={handleCloseSaveDialog}
+        titleId="save_group_of_stop_places"
+        failureMessageId="save_group_failed"
       />
 
       {/* Go Back Confirmation Dialog */}
       <ConfirmDialog
+        destructive
         open={confirmGoBackOpen}
         title={formatMessage({ id: "discard_changes_title" })}
         body={formatMessage({ id: "discard_changes_group_body" })}
@@ -115,6 +81,7 @@ export const GroupOfStopPlacesDialogs: React.FC<
 
       {/* Undo Confirmation Dialog */}
       <ConfirmDialog
+        destructive
         open={confirmUndoOpen}
         title={formatMessage({ id: "discard_changes_title" })}
         body={formatMessage({ id: "discard_changes_group_body" })}
@@ -126,25 +93,15 @@ export const GroupOfStopPlacesDialogs: React.FC<
 
       {/* Delete Confirmation Dialog */}
       <ConfirmDialog
+        destructive
         open={confirmDeleteDialogOpen}
         title={formatMessage({ id: "delete_group_title" })}
         body={formatMessage({ id: "delete_group_body" })}
-        confirmText={formatMessage({ id: "delete_group_confirm" })}
+        confirmText={formatMessage({ id: "delete_group" })}
         cancelText={formatMessage({ id: "delete_group_cancel" })}
         onConfirm={handleDelete}
         onClose={handleCloseDeleteDialog}
         failureMessageId="delete_group_failed"
-      />
-
-      {/* Removing a member from the group */}
-      <ConfirmDialog
-        open={removeMemberDialogOpen}
-        title={formatMessage({ id: "remove_stop_from_group_title" })}
-        body={formatMessage({ id: "remove_stop_from_group_confirm" })}
-        confirmText={formatMessage({ id: "remove" })}
-        cancelText={formatMessage({ id: "cancel" })}
-        onConfirm={handleConfirmRemoveMember}
-        onClose={handleCloseRemoveMemberDialog}
       />
     </>
   );

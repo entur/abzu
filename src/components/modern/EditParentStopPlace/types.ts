@@ -19,6 +19,8 @@ export interface ChildStopPlace {
   stopPlaceType: string;
   submode?: string;
   notSaved?: boolean;
+  /** Links to sibling children; stored on both children of a pair. */
+  adjacentSites?: Array<{ ref: string }> | null;
 }
 
 export interface AdjacentSite {
@@ -118,7 +120,6 @@ export interface ParentStopPlaceDetailsProps {
   description?: string;
   url?: string;
   location?: [number, number];
-  hasExpired?: boolean;
   version?: number;
   tags?: Tag[];
   importedId?: string;
@@ -137,8 +138,9 @@ export interface ParentStopPlaceDetailsProps {
 
 export interface ParentStopPlaceChildrenProps {
   children: ChildStopPlace[];
-  adjacentSites?: AdjacentSite[];
   canEdit: boolean;
+  /** False until the multimodal stop is saved: creating it stores no links. */
+  canLinkChildren: boolean;
   isLoading?: boolean;
   onAddChildren: () => void;
   onRemoveChild: (stopPlaceId: string) => void;
@@ -157,20 +159,20 @@ export interface ParentStopPlaceActionsProps {
   onTerminate: () => void;
   onUndo: () => void;
   onSave: () => void;
+  /** Draws the divider above the bar; it goes away with the bar. */
+  withDivider?: boolean;
 }
 
 export interface ChildStopPlaceListItemProps {
   child: ChildStopPlace;
   onNavigate: (id: string, name: string) => void;
   onRemove?: (stopPlaceId: string) => void;
-  disabled?: boolean;
 }
 
 export interface AdjacentSiteListItemProps {
   site: AdjacentSite;
   onNavigate: (id: string, name: string) => void;
   onRemove?: (stopPlaceId: string, adjacentRef: string) => void;
-  disabled?: boolean;
 }
 
 // Hook return types
@@ -190,7 +192,6 @@ export interface UseEditParentStopPlaceReturn {
   confirmGoBackOpen: boolean;
   confirmUndoOpen: boolean;
   terminateStopDialogOpen: boolean;
-  removeChildDialogOpen: boolean;
   addChildDialogOpen: boolean;
   altNamesDialogOpen: boolean;
   tagsDialogOpen: boolean;
@@ -219,13 +220,11 @@ export interface UseEditParentStopPlaceReturn {
     dateTime: string,
   ) => void;
 
-  handleOpenRemoveChildDialog: (stopPlaceId: string) => void;
-  handleCloseRemoveChildDialog: () => void;
-  handleRemoveChild: () => void;
+  handleRemoveChild: (stopPlaceId: string) => void;
 
   handleOpenAddChildDialog: () => void;
   handleCloseAddChildDialog: () => void;
-  handleAddChildren: (stopPlaceIds: string[]) => void;
+  handleAddChildren: (stopPlaceIds: string[]) => Promise<void>;
 
   handleOpenAddAdjacentDialog: () => void;
 
@@ -249,8 +248,6 @@ export interface UseEditParentStopPlaceReturn {
   handleGetTags: (idReference: string) => any;
   handleRemoveTag: (name: string, idReference: string) => any;
   handleFindTagByName: (name: string) => any;
-
-  removingChildId: string;
 }
 
 export interface MinimizedBarProps {

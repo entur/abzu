@@ -12,15 +12,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import AccountTreeIcon from "@mui/icons-material/AccountTree";
-import LinkIcon from "@mui/icons-material/Link";
-import {
-  Box,
-  CircularProgress,
-  Collapse,
-  Divider,
-  Typography,
-} from "@mui/material";
+import { Box, CircularProgress, Collapse, Divider } from "@mui/material";
 import { useState } from "react";
 import { useIntl } from "react-intl";
 import { ChildStopPlace } from "../types";
@@ -29,8 +21,14 @@ import { CollapsibleSectionHeader } from "../../Shared/CollapsibleSectionHeader"
 import { useStagedChildMarkers } from "../../Map/hooks/useStagedChildMarkers";
 import {
   DirtyBadge,
+  PendingRemovalRow,
   useElementStatusEnabled,
 } from "../../Shared/ElementStatus";
+import { useRemovedChildren } from "../hooks/useRemovedChildren";
+import { ChildStopLabel } from "./ChildStopLabel";
+import { LastChildWarning } from "./LastChildWarning";
+import { AttachIcon, MultimodalStopIcon } from "../../Shared/entityIcons";
+import { EmptyListMessage } from "../../Shared/EmptyListMessage";
 
 interface ChildrenSectionProps {
   children: ChildStopPlace[];
@@ -55,14 +53,18 @@ export const ChildrenSection: React.FC<ChildrenSectionProps> = ({
   const { addedChildIds, detachedChildren } = useStagedChildMarkers();
   const hasStagedChildChanges =
     isStatusEnabled && (addedChildIds.size > 0 || detachedChildren.length > 0);
+  const { removedChildren, isLastSavedChildRemoved, restoreChild } =
+    useRemovedChildren();
   const [expanded, setExpanded] = useState(false);
+  const isEmpty = children.length === 0 && removedChildren.length === 0;
 
   return (
     <>
+      <Divider />
       <CollapsibleSectionHeader
         icon={
           <DirtyBadge dirty={hasStagedChildChanges}>
-            <AccountTreeIcon fontSize="small" color="action" />
+            <MultimodalStopIcon fontSize="small" color="action" />
           </DirtyBadge>
         }
         title={formatMessage({ id: "children" })}
@@ -71,8 +73,8 @@ export const ChildrenSection: React.FC<ChildrenSectionProps> = ({
         onToggle={() => setExpanded((v) => !v)}
         action={{
           label: formatMessage({ id: "attach" }),
-          tooltip: formatMessage({ id: "add_stop_place" }),
-          icon: <LinkIcon fontSize="small" />,
+          tooltip: formatMessage({ id: "attach_stop_place" }),
+          icon: <AttachIcon fontSize="small" />,
           onClick: onAddChildren,
           disabled: !canEdit || isLoading,
         }}
@@ -85,13 +87,7 @@ export const ChildrenSection: React.FC<ChildrenSectionProps> = ({
             <CircularProgress size={24} />
           </Box>
         )}
-        {!isLoading && children.length === 0 && (
-          <Box sx={{ p: 3, textAlign: "center", color: "text.secondary" }}>
-            <Typography variant="body2">
-              {formatMessage({ id: "no_children" })}
-            </Typography>
-          </Box>
-        )}
+        {!isLoading && isEmpty && <EmptyListMessage messageId="no_children" />}
         {children.map((child) => (
           <ChildStopItem
             key={child.id}
@@ -99,6 +95,21 @@ export const ChildrenSection: React.FC<ChildrenSectionProps> = ({
             onNavigate={navigateTo}
             onRemove={canEdit ? onRemoveChild : undefined}
           />
+        ))}
+        {/* Detached children stay listed until Save; the last-child warning
+            sits on the first of them when no saved child is left (W3). */}
+        {removedChildren.map((child, position) => (
+          <PendingRemovalRow
+            key={`removed-${child.id}`}
+            onRestore={canEdit ? () => restoreChild(child.id) : undefined}
+            consequence={
+              isLastSavedChildRemoved && position === 0 ? (
+                <LastChildWarning />
+              ) : undefined
+            }
+          >
+            <ChildStopLabel child={child} />
+          </PendingRemovalRow>
         ))}
       </Collapse>
     </>

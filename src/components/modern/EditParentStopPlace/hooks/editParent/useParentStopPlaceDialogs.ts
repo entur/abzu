@@ -16,19 +16,17 @@ import { useCallback, useState } from "react";
 
 /**
  * Hook for managing all dialog states in parent stop place editor
- * Handles open/close state for all dialogs and removal tracking
+ * Handles open/close state for all dialogs
  */
 export const useParentStopPlaceDialogs = () => {
   const [confirmSaveDialogOpen, setConfirmSaveDialogOpen] = useState(false);
   const [confirmGoBackOpen, setConfirmGoBackOpen] = useState(false);
   const [confirmUndoOpen, setConfirmUndoOpen] = useState(false);
-  const [removeChildDialogOpen, setRemoveChildDialogOpen] = useState(false);
   const [addChildDialogOpen, setAddChildDialogOpen] = useState(false);
   const [altNamesDialogOpen, setAltNamesDialogOpen] = useState(false);
   const [tagsDialogOpen, setTagsDialogOpen] = useState(false);
   const [coordinatesDialogOpen, setCoordinatesDialogOpen] = useState(false);
   const [versionsDialogOpen, setVersionsDialogOpen] = useState(false);
-  const [removingChildId, setRemovingChildId] = useState("");
 
   // Save dialog
   const handleOpenSaveDialog = useCallback(() => {
@@ -55,17 +53,6 @@ export const useParentStopPlaceDialogs = () => {
 
   const handleCloseUndoDialog = useCallback(() => {
     setConfirmUndoOpen(false);
-  }, []);
-
-  // Remove child dialog
-  const handleOpenRemoveChildDialog = useCallback((stopPlaceId: string) => {
-    setRemovingChildId(stopPlaceId);
-    setRemoveChildDialogOpen(true);
-  }, []);
-
-  const handleCloseRemoveChildDialog = useCallback(() => {
-    setRemoveChildDialogOpen(false);
-    setRemovingChildId("");
   }, []);
 
   // Add child dialog
@@ -118,13 +105,11 @@ export const useParentStopPlaceDialogs = () => {
     confirmSaveDialogOpen,
     confirmGoBackOpen,
     confirmUndoOpen,
-    removeChildDialogOpen,
     addChildDialogOpen,
     altNamesDialogOpen,
     tagsDialogOpen,
     coordinatesDialogOpen,
     versionsDialogOpen,
-    removingChildId,
 
     // Handlers
     handleOpenSaveDialog,
@@ -133,8 +118,6 @@ export const useParentStopPlaceDialogs = () => {
     handleCloseGoBackDialog,
     handleOpenUndoDialog,
     handleCloseUndoDialog,
-    handleOpenRemoveChildDialog,
-    handleCloseRemoveChildDialog,
     handleOpenAddChildDialog,
     handleCloseAddChildDialog,
     handleOpenAltNamesDialog,

@@ -12,17 +12,21 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import LinkIcon from "@mui/icons-material/Link";
-import CompareArrowsIcon from "@mui/icons-material/CompareArrows";
-import { Collapse, Divider } from "@mui/material";
+import { Collapse, Divider, Typography } from "@mui/material";
 import { useState } from "react";
 import { useIntl } from "react-intl";
 import { AdjacentSite } from "../types";
 import { AdjacentSiteItem } from "./AdjacentSiteItem";
 import { CollapsibleSectionHeader } from "../../Shared/CollapsibleSectionHeader";
+import { PendingRemovalRow } from "../../Shared/ElementStatus";
+import { AdjacentStopsIcon, AttachIcon } from "../../Shared/entityIcons";
+import { EmptyListMessage } from "../../Shared/EmptyListMessage";
 
 interface AdjacentSitesSectionProps {
   adjacentSites: AdjacentSite[];
+  /** Saved links unlinked in the draft, listed as pending rows (W3). */
+  removedLinks: AdjacentSite[];
+  onRestoreLink: (link: AdjacentSite) => void;
   canEdit: boolean;
   onRemoveAdjacentSite: (stopPlaceId: string, adjacentRef: string) => void;
   onAddAdjacentSite: () => void;
@@ -31,6 +35,8 @@ interface AdjacentSitesSectionProps {
 
 export const AdjacentSitesSection: React.FC<AdjacentSitesSectionProps> = ({
   adjacentSites,
+  removedLinks,
+  onRestoreLink,
   canEdit,
   onRemoveAdjacentSite,
   onAddAdjacentSite,
@@ -43,15 +49,15 @@ export const AdjacentSitesSection: React.FC<AdjacentSitesSectionProps> = ({
     <>
       <Divider />
       <CollapsibleSectionHeader
-        icon={<CompareArrowsIcon fontSize="small" color="action" />}
+        icon={<AdjacentStopsIcon fontSize="small" color="action" />}
         title={formatMessage({ id: "connected_with_adjacent_stop_places" })}
         count={adjacentSites.length}
         expanded={expanded}
         onToggle={() => setExpanded((v) => !v)}
         action={{
-          label: formatMessage({ id: "attach" }),
+          label: formatMessage({ id: "connect_adjacent_confirm" }),
           tooltip: formatMessage({ id: "connect_to_adjacent_stop" }),
-          icon: <LinkIcon fontSize="small" />,
+          icon: <AttachIcon fontSize="small" />,
           onClick: onAddAdjacentSite,
           disabled: !canEdit,
         }}
@@ -59,6 +65,9 @@ export const AdjacentSitesSection: React.FC<AdjacentSitesSectionProps> = ({
 
       <Collapse in={expanded}>
         <Divider />
+        {adjacentSites.length === 0 && removedLinks.length === 0 && (
+          <EmptyListMessage messageId="no_adjacent_stop_places" />
+        )}
         {adjacentSites.map((site) => (
           <AdjacentSiteItem
             key={site.ref}
@@ -66,6 +75,16 @@ export const AdjacentSitesSection: React.FC<AdjacentSitesSectionProps> = ({
             onNavigate={navigateTo}
             onRemove={canEdit ? onRemoveAdjacentSite : undefined}
           />
+        ))}
+        {removedLinks.map((link) => (
+          <PendingRemovalRow
+            key={`removed-${link.id}-${link.ref}`}
+            onRestore={canEdit ? () => onRestoreLink(link) : undefined}
+          >
+            <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
+              {link.name}
+            </Typography>
+          </PendingRemovalRow>
         ))}
       </Collapse>
     </>

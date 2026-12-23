@@ -85,7 +85,10 @@ export interface EditGroupOfStopPlacesProps {
 }
 
 export interface GroupOfStopPlacesHeaderProps {
+  /** The live group, so the header shows the name being typed. */
   groupOfStopPlaces: GroupOfStopPlaces;
+  /** The saved group, for the favourite's name. */
+  originalGOS?: GroupOfStopPlaces;
   centerPosition?: [number, number];
   onGoBack: () => void;
   /** Called to toggle the drawer open/closed. */
@@ -122,12 +125,13 @@ export interface GroupOfStopPlacesActionsProps {
   onRemove: () => void;
   onUndo: () => void;
   onSave: () => void;
+  /** Draws the divider above the bar; it goes away with the bar. */
+  withDivider?: boolean;
 }
 
 export interface StopPlaceListItemProps {
   stopPlace: StopPlace;
   onRemove?: (stopPlaceId: string) => void;
-  disabled?: boolean;
 }
 
 // Dialog Props interfaces
@@ -136,7 +140,8 @@ export interface ConfirmDialogProps {
   title: string;
   body: string;
   confirmText: string;
-  cancelText: string;
+  /** No Cancel button without it, e.g. for a notice with only Close. */
+  cancelText?: string;
   /** A returned promise that rejects keeps the dialog open with an error. */
   onConfirm: () => void | Promise<unknown>;
   onClose: () => void;
@@ -144,13 +149,8 @@ export interface ConfirmDialogProps {
   additionalContent?: React.ReactNode;
   /** Shown when `onConfirm` rejects; defaults to a generic message. */
   failureMessageId?: string;
-}
-
-export interface SaveGroupDialogProps {
-  open: boolean;
-  /** Rejects when the save failed; the dialog then shows why. */
-  onSave: () => Promise<unknown>;
-  onClose: () => void;
+  /** Irreversible: the confirm button is red (D1). */
+  destructive?: boolean;
 }
 
 export interface AddMemberToGroupProps {
@@ -177,7 +177,7 @@ export interface UseEditGroupOfStopPlacesReturn {
   // Handlers
   handleOpenSaveDialog: () => void;
   handleCloseSaveDialog: () => void;
-  handleSave: () => Promise<unknown>;
+  handleSave: (userInput: { comment: string }) => Promise<void>;
 
   handleAllowUserToGoBack: () => void;
   handleGoBack: () => void;

@@ -24,3 +24,26 @@ export const requireMutationResult =
     if (!result) throw failure;
     return result as NonNullable<Result>;
   };
+
+interface MutationResult {
+  data?: Record<string, unknown> | null;
+}
+
+/**
+ * Like requireMutationResult, but also needs the mutation's own field in
+ * `data` (W1): a merge or move that Tiamat answered without its result is
+ * a failure, not a success. `isDone` checks the field's value when it is
+ * more than "present", e.g. `{ removed: true }`.
+ */
+export const requireMutationData =
+  (
+    field: string,
+    failure: unknown,
+    isDone: (value: unknown) => boolean = Boolean,
+  ) =>
+  <Result extends MutationResult | null | undefined>(
+    result: Result,
+  ): NonNullable<Result> => {
+    if (!result || !isDone(result.data?.[field])) throw failure;
+    return result as NonNullable<Result>;
+  };
