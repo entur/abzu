@@ -12,7 +12,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import { Alert, Typography } from "@mui/material";
+import { Alert, AlertTitle, Typography } from "@mui/material";
 import { useIntl } from "react-intl";
 
 interface DialogErrorAlertProps {
@@ -30,11 +30,12 @@ export const DialogErrorAlert = ({
   if (!messageId) return null;
   return (
     <Alert severity="error" sx={{ mt: 1.5 }}>
-      {formatMessage({ id: messageId })}
+      <AlertTitle>{formatMessage({ id: messageId })}</AlertTitle>
       {detail && (
         <Typography
           variant="body2"
           component="div"
+          lang="en"
           sx={{ whiteSpace: "pre-line" }}
         >
           {detail}

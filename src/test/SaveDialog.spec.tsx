@@ -72,7 +72,7 @@ describe("SaveDialog failure", () => {
 
     expect(await screen.findByText(CODE_MESSAGE_ID)).toBeTruthy();
     expect(
-      container.ownerDocument.querySelectorAll(".MuiAlert-message > div"),
+      container.ownerDocument.querySelectorAll(".MuiAlert-message [lang]"),
     ).toHaveLength(0);
   });
 });

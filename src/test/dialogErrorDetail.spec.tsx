@@ -76,6 +76,18 @@ describe("DialogErrorAlert", () => {
     expect(screen.getByText("<b>raw</b>")).toBeTruthy();
   });
 
+  test("renders the headline as the alert title and marks the detail as English", () => {
+    const { container } = render(
+      <DialogErrorAlert messageId={FALLBACK_ID} detail="Stop is terminated" />,
+    );
+
+    const title = container.querySelector(".MuiAlertTitle-root");
+    expect(title?.textContent).toBe(FALLBACK_ID);
+    expect(screen.getByText("Stop is terminated").getAttribute("lang")).toBe(
+      "en",
+    );
+  });
+
   test("shows nothing without a message id", () => {
     const { container } = render(
       <DialogErrorAlert messageId={null} detail="ignored" />,
