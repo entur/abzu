@@ -63,6 +63,13 @@ export const accessibilityAssessments: Record<
       AccessibilityLimitationType.UNKNOWN,
     ],
   },
+  tactileGuidanceAvailable: {
+    options: [
+      AccessibilityLimitationType.TRUE,
+      AccessibilityLimitationType.FALSE,
+      AccessibilityLimitationType.UNKNOWN,
+    ],
+  },
   escalatorFreeAccess: {
     options: [
       AccessibilityLimitationType.TRUE,

@@ -40,6 +40,10 @@ helpers.mapQuayToVariables = (quay) => {
     placeEquipments: netexifyPlaceEquipment(quay.placeEquipments),
     facilities: quay.facilities,
     lighting: quay.lighting || null,
+    covered: quay.covered || null,
+    platformHeight: quay.platformHeight ?? null,
+    length: quay.length ?? null,
+    width: quay.width ?? null,
     description: quay.description
       ? createEmbeddableMultilingualString(quay.description)
       : null,

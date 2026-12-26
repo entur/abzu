@@ -54,6 +54,15 @@ AssessmentActions.setStopVisualSignsAvailable = (value) => (dispatch) => {
   );
 };
 
+AssessmentActions.setStopTactileGuidanceAvailable = (value) => (dispatch) => {
+  dispatch(
+    createThunk(types.CHANGED_STOP_ACCESSIBLITY_ASSESSMENT, {
+      value: value,
+      limitationType: AccessibilityLimitation.TACTILE_GUIDANCE_AVAILABLE,
+    }),
+  );
+};
+
 AssessmentActions.setStopEscalatorFreeAccess = (value) => (dispatch) => {
   dispatch(
     createThunk(types.CHANGED_STOP_ACCESSIBLITY_ASSESSMENT, {
@@ -110,6 +119,17 @@ AssessmentActions.setQuayVisibleSignsAvailable =
         value: value,
         index: index,
         limitationType: AccessibilityLimitation.VISUAL_SIGNS_AVAILABLE,
+      }),
+    );
+  };
+
+AssessmentActions.setQuayTactileGuidanceAvailable =
+  (value, index) => (dispatch) => {
+    dispatch(
+      createThunk(types.CHANGED_QUAY_ACCESSIBLITY_ASSESSMENT, {
+        value: value,
+        index: index,
+        limitationType: AccessibilityLimitation.TACTILE_GUIDANCE_AVAILABLE,
       }),
     );
   };

@@ -24,6 +24,7 @@ export enum AccessibilityLimitation {
   STEP_FREE_ACCESS = "stepFreeAccess",
   AUDIBLE_SIGNALS_AVAILABLE = "audibleSignalsAvailable",
   VISUAL_SIGNS_AVAILABLE = "visualSignsAvailable",
+  TACTILE_GUIDANCE_AVAILABLE = "tactileGuidanceAvailable",
   ESCALATOR_FREE_ACCESS = "escalatorFreeAccess",
   LIFT_FREE_ACCESS = "liftFreeAccess",
 }
@@ -38,4 +39,5 @@ export const defaultLimitations: Record<
   liftFreeAccess: AccessibilityLimitationType.UNKNOWN,
   audibleSignalsAvailable: AccessibilityLimitationType.UNKNOWN,
   visualSignsAvailable: AccessibilityLimitationType.UNKNOWN,
+  tactileGuidanceAvailable: AccessibilityLimitationType.UNKNOWN,
 };

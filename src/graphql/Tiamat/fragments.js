@@ -26,6 +26,7 @@ Fragments.accessibilityAssessment = {
         liftFreeAccess
         audibleSignalsAvailable
         visualSignsAvailable
+        tactileGuidanceAvailable
       }
     }
   `,
@@ -250,6 +251,10 @@ Fragments.quay = {
             ...SiteFacilitySet
           }
           lighting
+          covered
+          platformHeight
+          length
+          width
           boardingPositions {
               ...VerboseBoardingPosition
           }

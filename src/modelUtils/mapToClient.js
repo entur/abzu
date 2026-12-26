@@ -773,6 +773,16 @@ helpers.updateQuayLighting = (current, payload) => {
   };
 };
 
+helpers.updateQuayPhysicalProperty = (current, payload) => {
+  const { property, value, index } = payload;
+  return {
+    ...current,
+    quays: current.quays.map((quay, quayIndex) =>
+      quayIndex === index ? { ...quay, [property]: value } : quay,
+    ),
+  };
+};
+
 helpers.updateCurrentWithElementDescriptionChange = (current, payload) => {
   const { index, type, description } = payload;
   const copy = JSON.parse(JSON.stringify(current));

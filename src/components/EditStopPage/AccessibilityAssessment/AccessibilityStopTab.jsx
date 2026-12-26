@@ -16,6 +16,7 @@ import WheelChair from "@mui/icons-material/Accessible";
 import ElevatorIcon from "@mui/icons-material/Elevator";
 import EscalatorIcon from "@mui/icons-material/Escalator";
 import FollowTheSignsIcon from "@mui/icons-material/FollowTheSigns";
+import TextureIcon from "@mui/icons-material/Texture";
 import VolumeUpIcon from "@mui/icons-material/VolumeUp";
 import React from "react";
 import { connect } from "react-redux";
@@ -48,6 +49,15 @@ class AccessibilityStopTab extends React.Component {
   handleVisualSignsChange(value) {
     this.props.dispatch(
       AssessmentActions.setStopVisualSignsAvailable(value, this.props.index),
+    );
+  }
+
+  handleTactileGuidanceChange(value) {
+    this.props.dispatch(
+      AssessmentActions.setStopTactileGuidanceAvailable(
+        value,
+        this.props.index,
+      ),
     );
   }
 
@@ -91,6 +101,13 @@ class AccessibilityStopTab extends React.Component {
       stopPlace,
       accessibilityLimitationsKeys.concat(
         AccessibilityLimitationEnum.VISUAL_SIGNS_AVAILABLE,
+      ),
+      AccessibilityLimitationType.UNKNOWN,
+    );
+    const tactileGuidanceAvailable = getIn(
+      stopPlace,
+      accessibilityLimitationsKeys.concat(
+        AccessibilityLimitationEnum.TACTILE_GUIDANCE_AVAILABLE,
       ),
       AccessibilityLimitationType.UNKNOWN,
     );
@@ -173,6 +190,22 @@ class AccessibilityStopTab extends React.Component {
                 AccessibilityLimitationEnum.VISUAL_SIGNS_AVAILABLE
               }
               icon={<FollowTheSignsIcon />}
+            />
+          }
+        />
+        <PlaceFeatures
+          name={AccessibilityLimitationEnum.TACTILE_GUIDANCE_AVAILABLE}
+          entityType={entityType}
+          feature={
+            <AccessibilityLimitationPopover
+              disabled={disabled}
+              displayLabel={true}
+              accessibilityLimitationState={tactileGuidanceAvailable}
+              handleChange={this.handleTactileGuidanceChange.bind(this)}
+              accessibilityLimitationName={
+                AccessibilityLimitationEnum.TACTILE_GUIDANCE_AVAILABLE
+              }
+              icon={<TextureIcon />}
             />
           }
         />
