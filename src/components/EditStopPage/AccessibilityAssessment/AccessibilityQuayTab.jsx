@@ -16,6 +16,7 @@ import WheelChair from "@mui/icons-material/Accessible";
 import ElevatorIcon from "@mui/icons-material/Elevator";
 import EscalatorIcon from "@mui/icons-material/Escalator";
 import FollowTheSignsIcon from "@mui/icons-material/FollowTheSigns";
+import TextureIcon from "@mui/icons-material/Texture";
 import VolumeUpIcon from "@mui/icons-material/VolumeUp";
 import React from "react";
 import { connect } from "react-redux";
@@ -62,6 +63,15 @@ class AccessibilityQuayTab extends React.Component {
     );
   }
 
+  handleTactileGuidanceChange(value) {
+    this.props.dispatch(
+      AssessmentActions.setQuayTactileGuidanceAvailable(
+        value,
+        this.props.index,
+      ),
+    );
+  }
+
   handleEscalatorFreeAccessChange(value) {
     this.props.dispatch(
       AssessmentActions.setQuayEscalatorFreeAccess(value, this.props.index),
@@ -102,6 +112,13 @@ class AccessibilityQuayTab extends React.Component {
       quay,
       accessibilityLimitationsKeys.concat(
         AccessibilityLimitationEnum.VISUAL_SIGNS_AVAILABLE,
+      ),
+      AccessibilityLimitationType.UNKNOWN,
+    );
+    const tactileGuidanceAvailable = getIn(
+      quay,
+      accessibilityLimitationsKeys.concat(
+        AccessibilityLimitationEnum.TACTILE_GUIDANCE_AVAILABLE,
       ),
       AccessibilityLimitationType.UNKNOWN,
     );
@@ -187,6 +204,23 @@ class AccessibilityQuayTab extends React.Component {
                 AccessibilityLimitationEnum.VISUAL_SIGNS_AVAILABLE
               }
               icon={<FollowTheSignsIcon />}
+              quayId={quay.id}
+            />
+          }
+        />
+        <PlaceFeatures
+          name={AccessibilityLimitationEnum.TACTILE_GUIDANCE_AVAILABLE}
+          entityType={entityType}
+          feature={
+            <AccessibilityLimitationPopover
+              disabled={disabled}
+              displayLabel={true}
+              accessibilityLimitationState={tactileGuidanceAvailable}
+              handleChange={this.handleTactileGuidanceChange.bind(this)}
+              accessibilityLimitationName={
+                AccessibilityLimitationEnum.TACTILE_GUIDANCE_AVAILABLE
+              }
+              icon={<TextureIcon />}
               quayId={quay.id}
             />
           }

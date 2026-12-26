@@ -18,6 +18,8 @@ export enum FacilityTabItem {
   WALKING_SURFACE_INDICATORS = "mobilityFacility_tactile",
   PASSENGER_INFORMATION_DISPLAY = "passengerInformationDisplay",
   LIGHTING = "lighting",
+  COVERED = "covered",
+  PLATFORM_DIMENSIONS = "platformDimensions",
 }
 
 /**

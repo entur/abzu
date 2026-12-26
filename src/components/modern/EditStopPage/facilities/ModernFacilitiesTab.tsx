@@ -13,9 +13,11 @@ See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
 import { ComponentType, useState } from "react";
+import Covered from "../../../EditStopPage/Facility/Covered";
 import GeneralSign from "../../../EditStopPage/Facility/GeneralSign";
 import Lighting from "../../../EditStopPage/Facility/Lighting";
 import PassengerInformationDisplay from "../../../EditStopPage/Facility/PassengerInformationDisplay";
+import PlatformDimensions from "../../../EditStopPage/Facility/PlatformDimensions";
 import TicketCounter from "../../../EditStopPage/Facility/TicketCounter";
 import TicketCounterDetails from "../../../EditStopPage/Facility/TicketCounterDetails";
 import TicketMachine from "../../../EditStopPage/Facility/TicketMachine";
@@ -84,6 +86,11 @@ const ROWS_BY_ENTITY: Record<"stopPlace" | "quay", FacilityRow[]> = {
       Feature: WalkingSurfaceIndicators,
     },
     { name: FacilityTabItem.LIGHTING, Feature: Lighting },
+    { name: FacilityTabItem.COVERED, Feature: Covered },
+    {
+      name: FacilityTabItem.PLATFORM_DIMENSIONS,
+      Feature: PlatformDimensions,
+    },
   ],
 };
 

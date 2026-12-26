@@ -35,6 +35,7 @@ const accessibilityAssessmentFragment = gql`
       liftFreeAccess
       audibleSignalsAvailable
       visualSignsAvailable
+      tactileGuidanceAvailable
     }
   }
 `;
@@ -149,6 +150,10 @@ const verboseQuayFragment = gql`
       ...SiteFacilitySet
     }
     lighting
+    covered
+    platformHeight
+    length
+    width
     boardingPositions {
       ...VerboseBoardingPosition
     }

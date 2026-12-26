@@ -44,6 +44,7 @@ export interface Quay {
       stepFreeAccess?: string;
       audibleSignalsAvailable?: string;
       visualSignsAvailable?: string;
+      tactileGuidanceAvailable?: string;
       escalatorFreeAccess?: string;
       liftFreeAccess?: string;
     };
@@ -57,6 +58,11 @@ export interface Quay {
   placeEquipments?: any;
   mobilityFacilities?: any[];
   facilities?: any[];
+  covered?: string | null;
+  /** Metres. */
+  platformHeight?: number | null;
+  length?: number | null;
+  width?: number | null;
 }
 
 export interface CapacityEntry {

@@ -314,6 +314,7 @@ describe("mapParkingToVariables - accessibility limitations", () => {
     liftFreeAccess: "UNKNOWN",
     audibleSignalsAvailable: "UNKNOWN",
     visualSignsAvailable: "UNKNOWN",
+    tactileGuidanceAvailable: "UNKNOWN",
     ...overrides,
   });
 

@@ -16,8 +16,10 @@ import { useState } from "react";
 import { EntityType } from "../../../models/Entities";
 import Quay from "../../../models/Quay";
 import PlaceFeatures from "../PlaceFeatures/PlaceFeatures";
+import Covered from "./Covered";
 import GeneralSign from "./GeneralSign";
 import Lighting from "./Lighting";
+import PlatformDimensions from "./PlatformDimensions";
 import Shelter from "./Shelter";
 import ShelterDetails from "./ShelterDetails";
 import TicketCounter from "./TicketCounter";
@@ -208,6 +210,32 @@ const FacilitiesQuayTab = ({ disabled, quay, index }: Props) => {
         name={FacilityTabItem.LIGHTING}
         feature={
           <Lighting
+            entity={quay}
+            disabled={disabled}
+            index={index}
+            entityType={entityType}
+          />
+        }
+      />
+
+      <PlaceFeatures
+        entityType={entityType}
+        name={FacilityTabItem.COVERED}
+        feature={
+          <Covered
+            entity={quay}
+            disabled={disabled}
+            index={index}
+            entityType={entityType}
+          />
+        }
+      />
+
+      <PlaceFeatures
+        entityType={entityType}
+        name={FacilityTabItem.PLATFORM_DIMENSIONS}
+        feature={
+          <PlatformDimensions
             entity={quay}
             disabled={disabled}
             index={index}

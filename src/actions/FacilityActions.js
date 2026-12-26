@@ -50,4 +50,15 @@ FacilityActions.updateQuayLighting = (lighting, index) => (dispatch) => {
   );
 };
 
+FacilityActions.updateQuayPhysicalProperty =
+  (property, value, index) => (dispatch) => {
+    dispatch(
+      createThunk(types.CHANGED_QUAY_PHYSICAL_PROPERTY, {
+        property,
+        value,
+        index,
+      }),
+    );
+  };
+
 export default FacilityActions;

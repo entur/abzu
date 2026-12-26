@@ -69,6 +69,12 @@ class Quay {
       clientQuay.lighting = quay.lighting;
     }
 
+    ["covered", "platformHeight", "length", "width"].forEach((property) => {
+      if (quay[property] != null) {
+        clientQuay[property] = quay[property];
+      }
+    });
+
     return clientQuay;
   }
 }
