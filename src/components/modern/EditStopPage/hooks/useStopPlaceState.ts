@@ -15,6 +15,13 @@ limitations under the Licence. */
 import { useSelector } from "react-redux";
 import { getStopPermissions } from "../../../../utils/permissionsUtils";
 import { useIsViewingOlderVersion } from "../../Shared/StopStatus";
+import {
+  canAddParking,
+  canDeleteParking,
+  canEditParking,
+} from "../../Shared/parkingPermissions";
+import type { Parking } from "../types";
+import { hasParkingChanges, needsStopPlaceSave } from "../utils/saveScope";
 
 /**
  * Hook for managing stop place state from Redux
@@ -47,6 +54,15 @@ export const useStopPlaceState = () => {
     (permissions.canDelete || permissions.canDeleteStop || false) &&
     !isViewingOlderVersion;
 
+  const canAddNewParking = canAddParking(stopPlace, isViewingOlderVersion);
+  // Only a parking changed: the stop place is neither saved nor commented.
+  const hasParkingOnlyChanges =
+    !!stopPlace &&
+    hasParkingChanges(stopPlace, originalStopPlace) &&
+    !needsStopPlaceSave(stopPlace, originalStopPlace);
+  const canSaveParkingChanges = canAddNewParking && hasParkingOnlyChanges;
+  const showSaveComment = !hasParkingOnlyChanges;
+
   return {
     stopPlace,
     originalStopPlace,
@@ -55,6 +71,13 @@ export const useStopPlaceState = () => {
     activeMap,
     canEdit,
     canDelete,
+    canAddParking: canAddNewParking,
+    canSaveParkingChanges,
+    showSaveComment,
+    canEditParking: (parking: Parking) =>
+      canEditParking(parking, canEdit, canAddNewParking),
+    canDeleteParking: (parking: Parking) =>
+      canDeleteParking(parking, canEdit, canAddNewParking),
     terminateStopDialogOpen,
   };
 };

@@ -38,6 +38,7 @@ export const StopPlaceDialogs: React.FC<StopPlaceDialogsProps> = ({
   stopPlace,
   canEdit,
   canDelete,
+  showSaveComment = true,
   formatMessage,
   confirmSaveDialogOpen,
   confirmGoBackOpen,
@@ -89,6 +90,7 @@ export const StopPlaceDialogs: React.FC<StopPlaceDialogsProps> = ({
         open={confirmSaveDialogOpen}
         handleConfirm={handleSave}
         handleClose={handleCloseSaveDialog}
+        showComment={showSaveComment}
       />
 
       {/* 2. Go Back Confirmation */}

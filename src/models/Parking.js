@@ -109,6 +109,7 @@ class Parking {
       covered: parking.covered,
       organisationRef: parking.organisationRef,
       organisationRefChanged: false,
+      permissions: parking.permissions ?? null,
       totalCapacity: parking.totalCapacity,
       parkingVehicleTypes: parking.parkingVehicleTypes,
       hasExpired: hasExpired(parking.validBetween),

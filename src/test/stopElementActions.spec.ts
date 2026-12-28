@@ -30,6 +30,13 @@ describe("stop element actions", () => {
     );
   });
 
+  test("a user who may add only a parking is offered nothing else", () => {
+    expect(actionsFor(true, true).map((a) => a.elementType)).toEqual([
+      "parkAndRide",
+      "bikeParking",
+    ]);
+  });
+
   test("placement labels name what is being placed", () => {
     expect(placementLabelKey("stopPlace")).toBe("map_add_stop_place");
     expect(placementLabelKey("quay")).toBe("map_add_quay");

@@ -15,6 +15,8 @@ limitations under the Licence. */
 import { useAppSelector } from "../../../../../store/hooks";
 import { useDrawerOpen } from "../../../Shared/hooks/useDrawerOpen";
 import { useDrawerWidth } from "../../../Shared/hooks/useDrawerWidth";
+import { canAddParking } from "../../../Shared/parkingPermissions";
+import { useIsViewingOlderVersion } from "../../../Shared/StopStatus";
 import { useCanEditOnMap } from "../../hooks/useCanEditOnMap";
 import { useIsEditingGroup } from "../../hooks/useIsEditingGroup";
 import { useMapCurrentStop } from "../../hooks/useMapCurrentStop";
@@ -24,6 +26,8 @@ export interface AddElementAvailability {
   /** False when the + has nothing to offer here; it then isn't shown. */
   isAvailable: boolean;
   isEditorOpen: boolean;
+  /** True when the open stop is read-only for the user but takes a parking. */
+  canAddOnlyParking: boolean;
   isQuayFocused: boolean;
   /** Left edge of the + in pixels (only meaningful when available). */
   fabLeft: number;
@@ -42,6 +46,13 @@ export const useAddElementAvailability = (): AddElementAvailability => {
      "open" means current is set, not that it has an id (F-16). */
   const current = useMapCurrentStop();
   const canEditOpenStop = useCanEditOnMap(current);
+  const isViewingOlderVersion = useIsViewingOlderVersion();
+  /* A parking is authorized by its own point, not by its stop, so a user
+     without the right on the stop can still add one (see canAddParking). */
+  const canAddOnlyParking =
+    !!current &&
+    !canEditOpenStop &&
+    canAddParking(current, isViewingOlderVersion);
   const isEditingGroup = useIsEditingGroup();
   // The + follows the editor drawer's real width and open state (F-10d).
   const { isDrawerOpen } = useDrawerOpen();
@@ -60,14 +71,16 @@ export const useAddElementAvailability = (): AddElementAvailability => {
     !current?.isParent &&
     // Nothing to add to a group; the previous stop is no longer open (F-88).
     !isEditingGroup &&
-    // A read-only stop or an older version gets no new elements (F-96).
-    (!isEditorOpen || canEditOpenStop) &&
+    // A read-only stop or an older version gets no new elements (F-96),
+    // except a parking, which follows its own right.
+    (!isEditorOpen || canEditOpenStop || canAddOnlyParking) &&
     // A phone-wide drawer covers the map: nothing to place on (F-10d).
     fabLeft !== null;
 
   return {
     isAvailable,
     isEditorOpen,
+    canAddOnlyParking,
     isQuayFocused:
       focusedElement?.type === "quay" && (focusedElement?.index ?? -1) >= 0,
     fabLeft: fabLeft ?? 0,

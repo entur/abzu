@@ -33,6 +33,7 @@ export const ParkingItem: React.FC<ParkingItemProps> = ({
   parking,
   index,
   canEdit,
+  canDelete = canEdit,
   focused,
   onDelete,
   onNavigate,
@@ -100,7 +101,7 @@ export const ParkingItem: React.FC<ParkingItemProps> = ({
         )}
       </Box>
 
-      {canEdit && !isGhost && (
+      {canDelete && !isGhost && (
         <Tooltip title={formatMessage({ id: "delete_parking" })}>
           <IconButton
             size="small"

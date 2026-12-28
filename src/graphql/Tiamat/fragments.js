@@ -641,6 +641,10 @@ Fragments.parking = {
       lighting
       covered
       organisationRef
+      permissions {
+        canEdit
+        canDelete
+      }
       parkingProperties {
         id
         spaces {

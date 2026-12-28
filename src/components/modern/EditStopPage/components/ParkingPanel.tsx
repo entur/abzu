@@ -57,6 +57,7 @@ export const ParkingPanel: React.FC<ParkingPanelProps> = ({
   parkingIndex,
   stopPlace,
   canEdit,
+  canDelete = canEdit,
   onBack,
   onDelete,
   onNameChange,
@@ -241,7 +242,7 @@ export const ParkingPanel: React.FC<ParkingPanelProps> = ({
 
       {/* Footer, only with something in it: an empty one left a blank band
           on read-only views (older version, F-96). */}
-      {canEdit && (
+      {canDelete && (
         <>
           <Divider />
           <Box

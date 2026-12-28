@@ -186,6 +186,11 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
     isModified,
     canEdit,
     canDelete,
+    canAddParking,
+    canSaveParkingChanges,
+    showSaveComment,
+    canEditParking,
+    canDeleteParking,
     versions,
     versionsLoading,
     confirmSaveDialogOpen,
@@ -294,6 +299,7 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
         stopPlace={stopPlace}
         canEdit={canEdit}
         canDelete={canDelete}
+        canSaveParkingChanges={canSaveParkingChanges}
         showTerminate={false}
         isModified={isModified}
         onOpenTerminateDialog={handleOpenTerminateDialog}
@@ -326,7 +332,8 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
         <ParkingPanel
           parkingIndex={view.index}
           stopPlace={stopPlace}
-          canEdit={canEdit}
+          canEdit={canEditParking(stopPlace.parking?.[view.index] ?? {})}
+          canDelete={canDeleteParking(stopPlace.parking?.[view.index] ?? {})}
           onBack={() =>
             handleBackFromElement({ type: "parking", index: view.index })
           }
@@ -349,6 +356,8 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
         onReturnTargetScrolled={handleReturnTargetScrolled}
         canEdit={canEdit}
         canDelete={canDelete}
+        canAddParking={canAddParking}
+        canSaveParkingChanges={canSaveParkingChanges}
         isModified={isModified}
         onGoBack={handleAllowUserToGoBack}
         onToggle={handleToggle}
@@ -392,6 +401,7 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
           stopPlace={stopPlace}
           canEdit={canEdit}
           canDelete={canDelete}
+          canSaveParkingChanges={canSaveParkingChanges}
           isModified={isModified}
           onOpenTerminateDialog={handleOpenTerminateDialog}
           onOpenUndoDialog={handleOpenUndoDialog}
@@ -481,6 +491,7 @@ export const EditStopPage: React.FC<EditStopPageProps> = ({
         stopPlace={stopPlace}
         canEdit={canEdit}
         canDelete={canDelete}
+        showSaveComment={showSaveComment}
         formatMessage={formatMessage}
         confirmSaveDialogOpen={confirmSaveDialogOpen}
         confirmGoBackOpen={confirmGoBackOpen}

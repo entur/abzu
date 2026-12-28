@@ -33,6 +33,7 @@ import {
 } from "../../../../modelUtils/shouldMutate";
 import AppRoutes from "../../../../routes";
 import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
+import { needsStopPlaceSave } from "../utils/saveScope";
 import { findStagedDeletions } from "../utils/stagedDeletions";
 import { withNumericMachineCounts } from "../utils/numericMachineCounts";
 
@@ -129,12 +130,15 @@ export const useStopPlaceSave = (
         stagedDeletions.map((deletion) => dispatch(deletion)),
       ).catch(failWith(MutationErrorCodes.ERROR_STOP_PLACE));
 
-      const id: string = await dispatch(
-        saveStopPlaceBasedOnType(
-          withNumericMachineCounts(stopPlace),
-          userInput,
-        ),
-      ).catch(failWith(MutationErrorCodes.ERROR_STOP_PLACE));
+      // A parking-only change needs no stop place right and no stop version.
+      const id: string = needsStopPlaceSave(stopPlace, originalStopPlace)
+        ? await dispatch(
+            saveStopPlaceBasedOnType(
+              withNumericMachineCounts(stopPlace),
+              userInput,
+            ),
+          ).catch(failWith(MutationErrorCodes.ERROR_STOP_PLACE))
+        : stopPlace.id;
 
       if (needsPathLinkSave) {
         await dispatch(savePathLink(pathLinkVariables)).catch(
