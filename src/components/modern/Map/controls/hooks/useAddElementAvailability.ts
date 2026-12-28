@@ -43,7 +43,10 @@ type Position = [number, number];
  * the placement and move guards use. Nothing is asked while `position` is
  * undefined, and the answer counts only for the position it was asked for.
  */
-const useIsInEditArea = (position: Position | undefined): boolean => {
+const useIsInEditArea = (
+  position: Position | undefined,
+  isAuthenticated: boolean,
+): boolean => {
   const dispatch = useAppDispatch();
   const [answer, setAnswer] = useState<{ key: string; allowed: boolean }>();
   const key = position ? `${position[0]},${position[1]}` : undefined;
@@ -51,7 +54,8 @@ const useIsInEditArea = (position: Position | undefined): boolean => {
   const longitude = position?.[1];
 
   useEffect(() => {
-    if (latitude === undefined || longitude === undefined) return;
+    if (!isAuthenticated || latitude === undefined || longitude === undefined)
+      return;
     // A newer position wins; the answer for an older one is dropped.
     let isCurrent = true;
     dispatch(fetchCanEditAt([latitude, longitude]))
@@ -62,9 +66,9 @@ const useIsInEditArea = (position: Position | undefined): boolean => {
     return () => {
       isCurrent = false;
     };
-  }, [dispatch, latitude, longitude]);
+  }, [dispatch, isAuthenticated, latitude, longitude]);
 
-  return !!key && answer?.key === key && answer.allowed;
+  return isAuthenticated && !!key && answer?.key === key && answer.allowed;
 };
 
 /**
@@ -90,6 +94,7 @@ export const useAddElementAvailability = (): AddElementAvailability => {
     canAddParking(current, isViewingOlderVersion);
   const isInEditArea = useIsInEditArea(
     mayAddParking ? (current?.location as Position | undefined) : undefined,
+    !!isAuthenticated,
   );
   const canAddOnlyParking = mayAddParking && isInEditArea;
   const isEditingGroup = useIsEditingGroup();

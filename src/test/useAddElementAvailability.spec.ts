@@ -23,7 +23,7 @@ const control = {
 };
 const asked: Array<[number, number]> = [];
 const state = {
-  user: { auth: { isAuthenticated: true } },
+  user: { auth: { isAuthenticated: true as boolean | undefined } },
   mapUtils: { focusedElement: undefined },
 };
 
@@ -72,6 +72,20 @@ describe("useAddElementAvailability: parking-only + for a read-only stop", () =>
     control.allowedAtLocation = true;
     control.rejectAreaCheck = false;
     control.stop = openStop;
+    state.user.auth.isAuthenticated = true;
+  });
+
+  test("asks again when the user logs in with the same stop open", async () => {
+    state.user.auth.isAuthenticated = false;
+    const { result, rerender } = renderHook(() => useAddElementAvailability());
+    await Promise.resolve();
+    expect(asked).toEqual([]);
+    expect(result.current.canAddOnlyParking).toBe(false);
+
+    state.user.auth.isAuthenticated = true;
+    rerender();
+    await waitFor(() => expect(result.current.canAddOnlyParking).toBe(true));
+    expect(asked).toEqual([[60.1, 24.9]]);
   });
 
   test("shows the + for parking when the edit area covers the stop's location", async () => {
