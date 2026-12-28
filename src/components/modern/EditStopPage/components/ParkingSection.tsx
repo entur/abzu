@@ -27,10 +27,15 @@ import { useScrollToReturnedRow } from "../hooks/useScrollToReturnedRow";
 import { ParkingSectionProps } from "../types";
 import { ParkingItem } from "./ParkingItem";
 import { CollapsibleSectionHeader } from "../../Shared/CollapsibleSectionHeader";
+import {
+  canDeleteParking,
+  canEditParking,
+} from "../../Shared/parkingPermissions";
 
 export const ParkingSection: React.FC<ParkingSectionProps> = ({
   parking,
   canEdit,
+  canAddParking = false,
   expanded,
   onExpandedChange,
   scrollToIndex,
@@ -86,7 +91,8 @@ export const ParkingSection: React.FC<ParkingSectionProps> = ({
             key={entry.element.id || `parking-${position}`}
             parking={entry.element}
             index={entry.index ?? position}
-            canEdit={canEdit}
+            canEdit={canEditParking(entry.element, canEdit, canAddParking)}
+            canDelete={canDeleteParking(entry.element, canEdit, canAddParking)}
             status={entry.status}
             rowRef={
               entry.index !== null && entry.index === scrollToIndex

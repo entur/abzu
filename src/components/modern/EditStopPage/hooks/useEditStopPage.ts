@@ -39,6 +39,11 @@ export const useEditStopPage = (): UseEditStopPageReturn => {
     activeMap,
     canEdit,
     canDelete,
+    canAddParking,
+    canSaveParkingChanges,
+    showSaveComment,
+    canEditParking,
+    canDeleteParking,
     terminateStopDialogOpen,
   } = useStopPlaceState();
 
@@ -175,6 +180,11 @@ export const useEditStopPage = (): UseEditStopPageReturn => {
     isModified,
     canEdit,
     canDelete,
+    canAddParking,
+    canSaveParkingChanges,
+    showSaveComment,
+    canEditParking,
+    canDeleteParking,
 
     versions,
     versionsLoading,

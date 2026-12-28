@@ -35,6 +35,8 @@ interface StopPlaceActionBarProps {
   stopPlace: StopPlace;
   canEdit: boolean;
   canDelete: boolean;
+  /** True when the user changed a parking and may save that change. */
+  canSaveParkingChanges?: boolean;
   isModified: boolean;
   onOpenTerminateDialog: () => void;
   onOpenUndoDialog: () => void;
@@ -56,6 +58,7 @@ export const StopPlaceActionBar = ({
   stopPlace,
   canEdit,
   canDelete,
+  canSaveParkingChanges = false,
   isModified,
   onOpenTerminateDialog,
   onOpenUndoDialog,
@@ -75,11 +78,12 @@ export const StopPlaceActionBar = ({
     isStopPlaceTypeValid(stopPlace.stopPlaceType, hiddenStopTypes);
   const showDelete =
     showTerminate && canOfferTerminate(stopPlace, canEdit, canDelete);
+  const showSave = canEdit || canSaveParkingChanges;
   const showUndo = canEdit || isModified;
 
   /* Nothing to offer (e.g. an older version, or a read-only stop): no bar,
      rather than an empty band at the bottom of the drawer. */
-  if (!showDelete && !showUndo && !canEdit) return null;
+  if (!showDelete && !showUndo && !showSave) return null;
 
   return (
     <>
@@ -134,7 +138,7 @@ export const StopPlaceActionBar = ({
             {formatMessage({ id: "undo_changes" })}
           </Button>
         )}
-        {canEdit && (
+        {showSave && (
           <Button
             variant="contained"
             color="primary"

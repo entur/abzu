@@ -407,6 +407,10 @@ const verboseParkingFragment = gql`
     lighting
     covered
     organisationRef
+    permissions {
+      canEdit
+      canDelete
+    }
     parkingProperties {
       id
       spaces {

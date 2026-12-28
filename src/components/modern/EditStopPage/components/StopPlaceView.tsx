@@ -49,6 +49,8 @@ export const StopPlaceView: React.FC<StopPlaceViewProps> = ({
   onReturnTargetScrolled,
   canEdit,
   canDelete,
+  canAddParking = false,
+  canSaveParkingChanges = false,
   isModified,
   onGoBack,
   onToggle,
@@ -122,6 +124,7 @@ export const StopPlaceView: React.FC<StopPlaceViewProps> = ({
             <ParkingSection
               parking={stopPlace.parking || []}
               canEdit={canEdit}
+              canAddParking={canAddParking}
               expanded={openLists.parking}
               onExpandedChange={(parking) => onOpenListsChange({ parking })}
               scrollToIndex={
@@ -168,6 +171,7 @@ export const StopPlaceView: React.FC<StopPlaceViewProps> = ({
         stopPlace={stopPlace}
         canEdit={canEdit}
         canDelete={canDelete}
+        canSaveParkingChanges={canSaveParkingChanges}
         isModified={isModified}
         onOpenTerminateDialog={onOpenTerminateDialog}
         onOpenUndoDialog={onOpenUndoDialog}

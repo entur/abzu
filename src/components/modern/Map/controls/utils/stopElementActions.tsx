@@ -46,6 +46,8 @@ export const STOP_ELEMENT_ACTIONS: StopElementAction[] = [
   },
 ];
 
+const PARKING_ELEMENT_TYPES: ElementType[] = ["parkAndRide", "bikeParking"];
+
 /** The name of what is being placed, for the placement hint. */
 export const placementLabelKey = (type: string): string =>
   type === "stopPlace"
@@ -53,8 +55,13 @@ export const placementLabelKey = (type: string): string =>
     : (STOP_ELEMENT_ACTIONS.find((action) => action.elementType === type)
         ?.labelKey ?? "map_add_element");
 
-/** A boarding position belongs to a quay, so it needs a focused quay. */
-export const actionsFor = (isQuayFocused: boolean): StopElementAction[] =>
-  STOP_ELEMENT_ACTIONS.filter(
-    (action) => action.elementType !== "boardingPosition" || isQuayFocused,
-  );
+/** A boarding position belongs to a quay, so it needs a focused quay. When
+    the user may add only a parking, the menu holds nothing else. */
+export const actionsFor = (
+  isQuayFocused: boolean,
+  parkingOnly = false,
+): StopElementAction[] =>
+  STOP_ELEMENT_ACTIONS.filter((action) => {
+    if (parkingOnly) return PARKING_ELEMENT_TYPES.includes(action.elementType);
+    return action.elementType !== "boardingPosition" || isQuayFocused;
+  });

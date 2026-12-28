@@ -32,6 +32,8 @@ import {
 import type { CrosshairSetting } from "../crosshair";
 import { DragCrosshair, getCrosshairPreference } from "../crosshair";
 import { useCanEditOnMap } from "../hooks/useCanEditOnMap";
+import { canAddParking, canEditParking } from "../../Shared/parkingPermissions";
+import { useIsViewingOlderVersion } from "../../Shared/StopStatus";
 import { useCheckedMove } from "../hooks/useCheckedMove";
 import { useMapCurrentStop } from "../hooks/useMapCurrentStop";
 import { useMarkerScale } from "../hooks/useMarkerScale";
@@ -238,6 +240,8 @@ const ParkingMarkerItem = ({
 export const ParkingMarkers = () => {
   const current = useMapCurrentStop();
   const canEditOnMap = useCanEditOnMap(current);
+  const isViewingOlderVersion = useIsViewingOlderVersion();
+  const canAdd = canAddParking(current, isViewingOlderVersion);
   const focusedElement = useAppSelector(
     (state) =>
       (state as any).mapUtils?.focusedElement as FocusedElement | undefined,
@@ -265,7 +269,7 @@ export const ParkingMarkers = () => {
           key={parking.id || index}
           parking={parking}
           index={index}
-          disabled={!canEditOnMap}
+          disabled={!canEditParking(parking, canEditOnMap, canAdd)}
           stopLocation={current.location}
           focused={
             (focusedElement?.type === "parkAndRide" ||

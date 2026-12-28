@@ -29,6 +29,8 @@ interface EditorSpeedDialProps {
   left: number;
   isPlacing: boolean;
   isQuayFocused: boolean;
+  /** Offer only the parking items. */
+  parkingOnly?: boolean;
   onStartElement: (elementType: ElementType) => void;
   onCancelPlacement: () => void;
 }
@@ -42,6 +44,7 @@ export const EditorSpeedDial = ({
   left,
   isPlacing,
   isQuayFocused,
+  parkingOnly = false,
   onStartElement,
   onCancelPlacement,
 }: EditorSpeedDialProps) => {
@@ -90,7 +93,7 @@ export const EditorSpeedDial = ({
         "& .MuiSpeedDial-fab": addElementFabSx(isPlacing),
       }}
     >
-      {actionsFor(isQuayFocused).map((action) => (
+      {actionsFor(isQuayFocused, parkingOnly).map((action) => (
         <SpeedDialAction
           key={action.elementType}
           icon={action.icon}

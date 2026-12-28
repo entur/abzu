@@ -46,6 +46,8 @@ export interface MapParking {
   location?: LatLng;
   totalCapacity?: number;
   hasExpired?: boolean;
+  /** Tiamat's rights for this saved parking. */
+  permissions?: { canEdit?: boolean | null; canDelete?: boolean | null } | null;
 }
 
 export interface ChildStop {

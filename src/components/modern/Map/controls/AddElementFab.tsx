@@ -41,8 +41,13 @@ export const AddElementFab = () => {
     crosshairSetting,
     pointerPosition,
   } = usePlacement();
-  const { isAvailable, isEditorOpen, isQuayFocused, fabLeft } =
-    useAddElementAvailability();
+  const {
+    isAvailable,
+    isEditorOpen,
+    canAddOnlyParking,
+    isQuayFocused,
+    fabLeft,
+  } = useAddElementAvailability();
 
   // Opening or closing an editor changes what + places; don't carry it over.
   useEffect(() => {
@@ -87,6 +92,7 @@ export const AddElementFab = () => {
           left={fabLeft}
           isPlacing={isPlacing}
           isQuayFocused={isQuayFocused}
+          parkingOnly={canAddOnlyParking}
           onStartElement={startPlacement}
           onCancelPlacement={cancelPlacement}
         />

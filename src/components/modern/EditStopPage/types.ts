@@ -78,6 +78,8 @@ export interface CycleStorageEntry {
 export interface Parking {
   id?: string;
   name?: string;
+  /** Tiamat's rights for this saved parking. Absent on an unsaved one. */
+  permissions?: { canEdit?: boolean | null; canDelete?: boolean | null } | null;
   parkingType?: string;
   hasFullFieldSet?: boolean;
   isForPedalCycle?: boolean;
@@ -215,7 +217,10 @@ export interface QuayItemProps {
 
 export interface ParkingSectionProps {
   parking: Parking[];
+  /** The right to edit the stop place itself. */
   canEdit: boolean;
+  /** True when a parking can be added, whatever the right on the stop place. */
+  canAddParking?: boolean;
   /** Controlled by EditStopPage so the list survives a visit to a parking panel. */
   expanded: boolean;
   onExpandedChange: (expanded: boolean) => void;
@@ -230,6 +235,8 @@ export interface ParkingItemProps {
   parking: Parking;
   index: number;
   canEdit: boolean;
+  /** Shows the delete button. Follows `canEdit` when not given. */
+  canDelete?: boolean;
   focused: boolean;
   onDelete: () => void;
   onNavigate: () => void;
@@ -254,6 +261,8 @@ export interface ParkingPanelProps {
   parkingIndex: number;
   stopPlace: StopPlace;
   canEdit: boolean;
+  /** Shows the delete button. Follows `canEdit` when not given. */
+  canDelete?: boolean;
   onBack: () => void;
   onDelete: (index: number) => void;
   onNameChange: (index: number, value: string) => void;
@@ -274,6 +283,10 @@ export interface StopPlaceViewProps {
   onReturnTargetScrolled: () => void;
   canEdit: boolean;
   canDelete: boolean;
+  /** True when a parking can be added, whatever the right on the stop place. */
+  canAddParking?: boolean;
+  /** True when the user changed a parking and may save that change. */
+  canSaveParkingChanges?: boolean;
   isModified: boolean;
   onGoBack: () => void;
   onToggle: () => void;
@@ -295,6 +308,8 @@ export interface StopPlaceDialogsProps {
   stopPlace: StopPlace | null;
   canEdit: boolean;
   canDelete: boolean;
+  /** False hides the version comment: only parkings changed, so no stop version is saved. */
+  showSaveComment?: boolean;
   formatMessage: (descriptor: { id: string }) => string;
   confirmSaveDialogOpen: boolean;
   confirmGoBackOpen: boolean;
@@ -346,6 +361,12 @@ export interface UseEditStopPageReturn {
   isModified: boolean;
   canEdit: boolean;
   canDelete: boolean;
+  canAddParking: boolean;
+  canSaveParkingChanges: boolean;
+  showSaveComment: boolean;
+  /** Per-parking rights, see `parkingPermissions`. */
+  canEditParking: (parking: Parking) => boolean;
+  canDeleteParking: (parking: Parking) => boolean;
 
   // Versions
   versions: any[];

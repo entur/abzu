@@ -41,6 +41,8 @@ export interface SaveDialogProps {
       dialog then stays open, shows the error and lets the user retry. */
   handleConfirm: (userInput: { comment: string }) => void | Promise<void>;
   errorMessage?: string;
+  /** False hides the comment field, which belongs to a stop place version. */
+  showComment?: boolean;
 }
 
 export const SaveDialog: React.FC<SaveDialogProps> = ({
@@ -48,6 +50,7 @@ export const SaveDialog: React.FC<SaveDialogProps> = ({
   handleClose,
   handleConfirm,
   errorMessage,
+  showComment = true,
 }) => {
   const { formatMessage } = useIntl();
   const [comment, setComment] = useState("");
@@ -104,22 +107,23 @@ export const SaveDialog: React.FC<SaveDialogProps> = ({
       </DialogTitle>
       <DialogContent>
         <Box sx={{ pt: 1 }}>
-          <TextField
-            label={formatMessage({ id: "comment" })}
-            fullWidth
-            multiline
-            rows={3}
-            autoFocus
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            helperText={`${comment.length}/${TEXT_FIELD_MAX_LENGTH}`}
-            slotProps={{
-              htmlInput: { maxLength: TEXT_FIELD_MAX_LENGTH },
-              formHelperText: { sx: { textAlign: "right" } },
-            }}
-            sx={{ mb: 2 }}
-          />
-
+          {showComment && (
+            <TextField
+              label={formatMessage({ id: "comment" })}
+              fullWidth
+              multiline
+              rows={3}
+              autoFocus
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              helperText={`${comment.length}/${TEXT_FIELD_MAX_LENGTH}`}
+              slotProps={{
+                htmlInput: { maxLength: TEXT_FIELD_MAX_LENGTH },
+                formHelperText: { sx: { textAlign: "right" } },
+              }}
+              sx={{ mb: 2 }}
+            />
+          )}
           {errorMessageLabel && (
             <Alert severity="error" sx={{ mb: 2 }}>
               {errorMessageLabel}
