@@ -12,7 +12,9 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the Licence for the specific language governing permissions and
 limitations under the Licence. */
 
-import { useAppSelector } from "../../../../../store/hooks";
+import { useEffect, useState } from "react";
+import { fetchCanEditAt } from "../../../../../actions/StopPlaceActions.modern";
+import { useAppDispatch, useAppSelector } from "../../../../../store/hooks";
 import { useDrawerOpen } from "../../../Shared/hooks/useDrawerOpen";
 import { useDrawerWidth } from "../../../Shared/hooks/useDrawerWidth";
 import { canAddParking } from "../../../Shared/parkingPermissions";
@@ -33,6 +35,38 @@ export interface AddElementAvailability {
   fabLeft: number;
 }
 
+/** `[lat, lng]`, the order Redux stores positions in. */
+type Position = [number, number];
+
+/**
+ * Whether the user's edit area covers a position, asked with the same check
+ * the placement and move guards use. Nothing is asked while `position` is
+ * undefined, and the answer counts only for the position it was asked for.
+ */
+const useIsInEditArea = (position: Position | undefined): boolean => {
+  const dispatch = useAppDispatch();
+  const [answer, setAnswer] = useState<{ key: string; allowed: boolean }>();
+  const key = position ? `${position[0]},${position[1]}` : undefined;
+  const latitude = position?.[0];
+  const longitude = position?.[1];
+
+  useEffect(() => {
+    if (latitude === undefined || longitude === undefined) return;
+    // A newer position wins; the answer for an older one is dropped.
+    let isCurrent = true;
+    dispatch(fetchCanEditAt([latitude, longitude]))
+      .catch(() => false)
+      .then((allowed) => {
+        if (isCurrent) setAnswer({ key: `${latitude},${longitude}`, allowed });
+      });
+    return () => {
+      isCurrent = false;
+    };
+  }, [dispatch, latitude, longitude]);
+
+  return !!key && answer?.key === key && answer.allowed;
+};
+
 /**
  * Whether the map's + is shown, what it adds and where it sits. All the
  * hooks run on every render (no early return): the map stays mounted across
@@ -48,11 +82,16 @@ export const useAddElementAvailability = (): AddElementAvailability => {
   const canEditOpenStop = useCanEditOnMap(current);
   const isViewingOlderVersion = useIsViewingOlderVersion();
   /* A parking is authorized by its own point, not by its stop, so a user
-     without the right on the stop can still add one (see canAddParking). */
-  const canAddOnlyParking =
+     without the right on the stop can still add one (see canAddParking), but
+     only where their edit area reaches the stop's location. */
+  const mayAddParking =
     !!current &&
     !canEditOpenStop &&
     canAddParking(current, isViewingOlderVersion);
+  const isInEditArea = useIsInEditArea(
+    mayAddParking ? (current?.location as Position | undefined) : undefined,
+  );
+  const canAddOnlyParking = mayAddParking && isInEditArea;
   const isEditingGroup = useIsEditingGroup();
   // The + follows the editor drawer's real width and open state (F-10d).
   const { isDrawerOpen } = useDrawerOpen();
